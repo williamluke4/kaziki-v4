@@ -27,7 +27,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      data: departments.map(dept => ({
+      data: departments.map((dept: { id: string; name: string; labels: unknown[]; _count: { users: number; tasks: number } }) => ({
         id: dept.id,
         name: dept.name,
         labels: dept.labels,

@@ -40,7 +40,7 @@ export async function POST(
     }
 
     // Check if user can complete this task
-    const userDepartmentIds = user.departments.map(d => d.departmentId)
+    const userDepartmentIds = user.departments.map((d: { departmentId: string }) => d.departmentId)
     const canComplete =
       instance.task.assignedToUserId === user.id ||
       (instance.task.assignedToType === 'department' &&

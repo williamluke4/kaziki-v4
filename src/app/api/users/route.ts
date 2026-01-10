@@ -36,9 +36,9 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      data: users.map(user => ({
+      data: users.map((user: { id: string; name: string; email: string | null; role: string; permissions: unknown; departments: { department: { id: string; name: string } }[]; createdAt: Date }) => ({
         ...user,
-        departments: user.departments.map(d => ({
+        departments: user.departments.map((d: { department: { id: string; name: string } }) => ({
           id: d.department.id,
           name: d.department.name
         }))

@@ -15,7 +15,7 @@ export async function GET() {
     }
 
     const now = new Date()
-    const userDepartmentIds = user.departments.map(d => d.departmentId)
+    const userDepartmentIds = user.departments.map((d: { departmentId: string }) => d.departmentId)
 
     // Get tasks assigned to user or user's departments
     const tasks = await prisma.task.findMany({
@@ -34,7 +34,7 @@ export async function GET() {
       select: { id: true }
     })
 
-    const taskIds = tasks.map(t => t.id)
+    const taskIds = tasks.map((t: { id: string }) => t.id)
 
     // Get overdue instances (past due date, not completed)
     const overdueInstances = await prisma.taskInstance.findMany({
