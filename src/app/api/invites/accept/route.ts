@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
 
     const pinHash = await hashPin(pin)
 
-    const user = await prisma.$transaction(async (tx) => {
+    const user = await prisma.$transaction(async (tx: typeof prisma) => {
       // Create user
       const newUser = await tx.user.create({
         data: {
