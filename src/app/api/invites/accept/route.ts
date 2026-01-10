@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
       // Assign to departments
       if (invite.departmentIds.length > 0) {
         await tx.userDepartment.createMany({
-          data: invite.departmentIds.map(deptId => ({
+          data: invite.departmentIds.map((deptId: string) => ({
             userId: newUser.id,
             departmentId: deptId
           }))
