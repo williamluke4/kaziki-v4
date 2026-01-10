@@ -1,0 +1,181 @@
+'use client'
+
+import { useState, useEffect, use } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { PinPad } from '@/components/pin-pad'
+
+interface InviteData {
+  organisation: { id: string; name: string }
+  role: string
+}
+
+type Step = 'loading' | 'invalid' | 'details' | 'pin'
+
+export default function InvitePage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = use(params)
+  const router = useRouter()
+  const [step, setStep] = useState<Step>('loading')
+  const [inviteData, setInviteData] = useState<InviteData | null>(null)
+  const [name, setName] = useState('')
+  const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    validateInvite()
+  }, [token])
+
+  const validateInvite = async () => {
+    try {
+      const response = await fetch(`/api/invites/validate/${token}`)
+      const data = await response.json()
+
+      if (data.success) {
+        setInviteData(data.data)
+        setStep('details')
+      } else {
+        setError(data.error || 'Invalid invite')
+        setStep('invalid')
+      }
+    } catch {
+      setError('Failed to validate invite')
+      setStep('invalid')
+    }
+  }
+
+  const handleDetailsSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!name.trim()) {
+      setError('Name is required')
+      return
+    }
+    setError('')
+    setStep('pin')
+  }
+
+  const handlePinComplete = async (pin: string) => {
+    setIsSubmitting(true)
+    setError('')
+
+    try {
+      const response = await fetch('/api/invites/accept', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, name, pin })
+      })
+
+      const data = await response.json()
+
+      if (!data.success) {
+        setError(data.error || 'Failed to accept invite')
+        setIsSubmitting(false)
+        return
+      }
+
+      // Store device data
+      localStorage.setItem('kaziki-device', JSON.stringify({
+        organisationId: data.data.organisation.id,
+        organisationName: data.data.organisation.name,
+        recentUsers: [{ id: data.data.user.id, name: data.data.user.name }]
+      }))
+
+      router.push('/dashboard')
+    } catch {
+      setError('Something went wrong')
+      setIsSubmitting(false)
+    }
+  }
+
+  if (step === 'loading') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="text-slate-500">Validating invite...</div>
+      </div>
+    )
+  }
+
+  if (step === 'invalid') {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+        <div className="w-full max-w-md text-center">
+          <div className="text-2xl font-bold text-slate-900 mb-4">Kaziki</div>
+          <div className="bg-white rounded-lg border border-slate-200 p-8">
+            <p className="text-red-500 mb-4">{error}</p>
+            <p className="text-slate-500 mb-6">
+              This invite may have expired or already been used.
+            </p>
+            <Button asChild>
+              <Link href="/">Go to homepage</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (step === 'pin') {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+            <p className="text-slate-500">Join {inviteData?.organisation.name}</p>
+          </div>
+
+          <div className="bg-white rounded-lg border border-slate-200 p-8">
+            <PinPad
+              onComplete={handlePinComplete}
+              onCancel={() => setStep('details')}
+              confirmMode={true}
+              title="Create a PIN"
+              subtitle="4-6 digits"
+              error={error}
+            />
+          </div>
+
+          {isSubmitting && (
+            <div className="text-center mt-4 text-slate-500">
+              Creating your account...
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+          <p className="text-slate-500">Join {inviteData?.organisation.name}</p>
+        </div>
+
+        <div className="bg-white rounded-lg border border-slate-200 p-8">
+          <form onSubmit={handleDetailsSubmit} className="space-y-4">
+            <div>
+              <Label htmlFor="name">Your name</Label>
+              <Input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g., John"
+                className="mt-1"
+              />
+            </div>
+
+            {error && <p className="text-red-500 text-sm">{error}</p>}
+
+            <Button type="submit" className="w-full" size="lg">
+              Continue
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  )
+}

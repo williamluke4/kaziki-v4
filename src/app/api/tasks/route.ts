@@ -1,0 +1,129 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { getSession, getCurrentUser } from '@/lib/auth'
+import { Permissions } from '@/lib/types'
+
+export async function GET(request: NextRequest) {
+  try {
+    const session = await getSession()
+
+    if (!session || session.type !== 'user') {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+
+    const routineId = request.nextUrl.searchParams.get('routineId')
+
+    const tasks = await prisma.task.findMany({
+      where: {
+        organisationId: session.organisationId,
+        ...(routineId && { routineId })
+      },
+      include: {
+        routine: { select: { id: true, name: true, isActive: true } },
+        assignedDepartment: { select: { id: true, name: true } },
+        assignedUser: { select: { id: true, name: true } },
+        label: { select: { id: true, name: true } }
+      },
+      orderBy: { name: 'asc' }
+    })
+
+    return NextResponse.json({
+      success: true,
+      data: tasks
+    })
+  } catch (error) {
+    console.error('Get tasks error:', error)
+    return NextResponse.json(
+      { success: false, error: 'Failed to get tasks' },
+      { status: 500 }
+    )
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const user = await getCurrentUser()
+
+    if (!user) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+
+    const permissions = user.permissions as unknown as Permissions
+    if (!permissions.canManageTasks && user.role !== 'admin') {
+      return NextResponse.json(
+        { success: false, error: 'Permission denied' },
+        { status: 403 }
+      )
+    }
+
+    const body = await request.json()
+    const {
+      name,
+      description,
+      routineId,
+      assignedToType,
+      assignedToDepartmentId,
+      assignedToUserId,
+      labelId,
+      recurrence
+    } = body
+
+    if (!name || !routineId || !assignedToType || !recurrence) {
+      return NextResponse.json(
+        { success: false, error: 'Missing required fields' },
+        { status: 400 }
+      )
+    }
+
+    if (assignedToType === 'department' && !assignedToDepartmentId) {
+      return NextResponse.json(
+        { success: false, error: 'Department ID required when assigning to department' },
+        { status: 400 }
+      )
+    }
+
+    if (assignedToType === 'user' && !assignedToUserId) {
+      return NextResponse.json(
+        { success: false, error: 'User ID required when assigning to user' },
+        { status: 400 }
+      )
+    }
+
+    const task = await prisma.task.create({
+      data: {
+        name,
+        description,
+        routineId,
+        assignedToType,
+        assignedToDepartmentId: assignedToType === 'department' ? assignedToDepartmentId : null,
+        assignedToUserId: assignedToType === 'user' ? assignedToUserId : null,
+        labelId,
+        recurrence,
+        organisationId: user.organisationId
+      },
+      include: {
+        routine: { select: { id: true, name: true } },
+        assignedDepartment: { select: { id: true, name: true } },
+        assignedUser: { select: { id: true, name: true } },
+        label: { select: { id: true, name: true } }
+      }
+    })
+
+    return NextResponse.json({
+      success: true,
+      data: task
+    })
+  } catch (error) {
+    console.error('Create task error:', error)
+    return NextResponse.json(
+      { success: false, error: 'Failed to create task' },
+      { status: 500 }
+    )
+  }
+}
