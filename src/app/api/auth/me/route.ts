@@ -21,7 +21,7 @@ export async function GET() {
           email: user.email,
           role: user.role,
           permissions: user.permissions,
-          departments: user.departments.map(d => ({
+          departments: user.departments.map((d: { department: { id: string; name: string } }) => ({
             id: d.department.id,
             name: d.department.name
           }))
