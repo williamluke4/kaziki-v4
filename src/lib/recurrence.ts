@@ -1,4 +1,4 @@
-import { addDays, addWeeks, addMonths, setDate, getDay, startOfDay, isAfter, isSameDay } from 'date-fns'
+import { addDays, addWeeks, addMonths, setDate, getDay, startOfDay, isAfter, isSameDay, setHours, setMinutes, format } from 'date-fns'
 import { RecurrenceConfig } from './types'
 
 /**
@@ -190,4 +190,48 @@ function ordinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd']
   const v = n % 100
   return n + (s[(v - 20) % 10] || s[v] || s[0])
+}
+
+/**
+ * Apply a time string (HH:mm) to a date.
+ * Returns a new date with the specified time.
+ */
+export function applyTimeToDate(date: Date, time: string): Date {
+  const [hours, minutes] = time.split(':').map(Number)
+  let result = setHours(date, hours)
+  result = setMinutes(result, minutes)
+  return result
+}
+
+/**
+ * Check if a date has a scheduled time (not midnight).
+ * Returns false if time is 00:00, true otherwise.
+ */
+export function hasScheduledTime(date: Date): boolean {
+  return date.getHours() !== 0 || date.getMinutes() !== 0
+}
+
+/**
+ * Get time string (HH:mm) from a datetime.
+ */
+export function getTimeFromDate(date: Date): string {
+  return format(date, 'HH:mm')
+}
+
+/**
+ * Calculate all due datetimes for a single occurrence.
+ * If scheduledTimes is empty, returns the base date at midnight (all-day).
+ * If scheduledTimes has values, returns one datetime per time.
+ */
+export function calculateDueDatesForOccurrence(
+  baseDate: Date,
+  scheduledTimes: string[]
+): Date[] {
+  if (!scheduledTimes || scheduledTimes.length === 0) {
+    // All-day task: single instance at midnight
+    return [startOfDay(baseDate)]
+  }
+
+  // Timed task: one instance per scheduled time
+  return scheduledTimes.map(time => applyTimeToDate(startOfDay(baseDate), time))
 }

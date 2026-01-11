@@ -69,6 +69,8 @@ export default function TasksPage() {
   const [dayOfMonth, setDayOfMonth] = useState(1)
   const [customInterval, setCustomInterval] = useState(1)
   const [customUnit, setCustomUnit] = useState<'days' | 'weeks'>('weeks')
+  const [enableTimes, setEnableTimes] = useState(false)
+  const [scheduledTimes, setScheduledTimes] = useState<string[]>(['09:00'])
 
   useEffect(() => {
     fetchData()
@@ -144,7 +146,8 @@ export default function TasksPage() {
           routineId: selectedRoutine,
           assignedToType,
           assignedToDepartmentId: assignedToType === 'department' ? selectedDepartment : null,
-          recurrence: buildRecurrence()
+          recurrence: buildRecurrence(),
+          scheduledTimes: enableTimes ? scheduledTimes : []
         })
       })
 
@@ -175,6 +178,8 @@ export default function TasksPage() {
     setDayOfMonth(1)
     setCustomInterval(1)
     setCustomUnit('weeks')
+    setEnableTimes(false)
+    setScheduledTimes(['09:00'])
     setError('')
   }
 
@@ -184,6 +189,18 @@ export default function TasksPage() {
         ? prev.filter(d => d !== day)
         : [...prev, day].sort((a, b) => a - b)
     )
+  }
+
+  const addTime = () => {
+    setScheduledTimes(prev => [...prev, '09:00'])
+  }
+
+  const removeTime = (index: number) => {
+    setScheduledTimes(prev => prev.filter((_, i) => i !== index))
+  }
+
+  const updateTime = (index: number, value: string) => {
+    setScheduledTimes(prev => prev.map((t, i) => i === index ? value : t))
   }
 
   const filteredTasks = routineIdParam
@@ -374,6 +391,54 @@ export default function TasksPage() {
                       </SelectContent>
                     </Select>
                   </div>
+                </div>
+              )}
+
+              {/* Scheduled times */}
+              <div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <Checkbox
+                    checked={enableTimes}
+                    onCheckedChange={(checked) => setEnableTimes(checked === true)}
+                  />
+                  <span className="text-sm font-medium">Add scheduled times</span>
+                </label>
+              </div>
+
+              {enableTimes && (
+                <div className="space-y-2 pl-6">
+                  <Label>Times</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {scheduledTimes.map((time, index) => (
+                      <div key={index} className="flex items-center gap-1">
+                        <Input
+                          type="time"
+                          value={time}
+                          onChange={(e) => updateTime(index, e.target.value)}
+                          className="w-28"
+                        />
+                        {scheduledTimes.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeTime(index)}
+                            className="text-slate-400 hover:text-slate-600 p-1"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={addTime}
+                  >
+                    + Add time
+                  </Button>
                 </div>
               )}
 

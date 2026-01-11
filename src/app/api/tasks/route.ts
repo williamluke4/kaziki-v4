@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getSession, getCurrentUser } from '@/lib/auth'
 import { Permissions, RecurrenceConfig } from '@/lib/types'
-import { calculateFirstDueDate } from '@/lib/recurrence'
+import { calculateFirstDueDate, calculateDueDatesForOccurrence } from '@/lib/recurrence'
 
 export async function GET(request: NextRequest) {
   try {
@@ -72,7 +72,8 @@ export async function POST(request: NextRequest) {
       assignedToDepartmentId,
       assignedToUserId,
       labelId,
-      recurrence
+      recurrence,
+      scheduledTimes
     } = body
 
     if (!name || !routineId || !assignedToType || !recurrence) {
@@ -106,6 +107,7 @@ export async function POST(request: NextRequest) {
         assignedToUserId: assignedToType === 'user' ? assignedToUserId : null,
         labelId,
         recurrence,
+        scheduledTimes: scheduledTimes || [],
         organisationId: user.organisationId
       },
       include: {
@@ -116,16 +118,19 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    // Generate the first task instance based on recurrence
-    const firstDueDate = calculateFirstDueDate(recurrence as RecurrenceConfig)
-    if (firstDueDate) {
-      await prisma.taskInstance.create({
-        data: {
-          taskId: task.id,
-          dueDate: firstDueDate,
-          status: 'pending'
-        }
-      })
+    // Generate the first task instance(s) based on recurrence and scheduled times
+    const firstBaseDate = calculateFirstDueDate(recurrence as RecurrenceConfig)
+    if (firstBaseDate) {
+      const dueDates = calculateDueDatesForOccurrence(firstBaseDate, scheduledTimes || [])
+      for (const dueDate of dueDates) {
+        await prisma.taskInstance.create({
+          data: {
+            taskId: task.id,
+            dueDate,
+            status: 'pending'
+          }
+        })
+      }
     }
 
     return NextResponse.json({

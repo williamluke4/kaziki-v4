@@ -140,6 +140,7 @@ model Task {
   assignedToUserId       String?
   labelId                String?
   recurrence             Json
+  scheduledTimes         String[]       @default([])
   isActive               Boolean        @default(true)
   createdAt              DateTime       @default(now())
   updatedAt              DateTime       @updatedAt
@@ -155,7 +156,7 @@ model Task {
 model TaskInstance {
   id          String             @id @default(uuid())
   taskId      String
-  dueDate     DateTime           @db.Date
+  dueDate     DateTime
   status      TaskInstanceStatus @default(pending)
   completedBy String?
   completedAt DateTime?

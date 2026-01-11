@@ -99,6 +99,19 @@ export function DashboardClient({ user, checklist, showChecklist }: DashboardCli
     }).toLowerCase()
   }
 
+  const isTimedTask = (dateStr: string) => {
+    const date = new Date(dateStr)
+    return date.getHours() !== 0 || date.getMinutes() !== 0
+  }
+
+  const formatDueTime = (dateStr: string) => {
+    return new Date(dateStr).toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    })
+  }
+
   return (
     <div className="space-y-6">
       {/* Welcome */}
@@ -195,6 +208,7 @@ export function DashboardClient({ user, checklist, showChecklist }: DashboardCli
                         {instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
                         {' · '}
                         Due {new Date(instance.dueDate).toLocaleDateString()}
+                        {isTimedTask(instance.dueDate) && ` at ${formatDueTime(instance.dueDate)}`}
                       </p>
                     </div>
                   </div>
@@ -233,6 +247,9 @@ export function DashboardClient({ user, checklist, showChecklist }: DashboardCli
                       </p>
                     </div>
                   </div>
+                  {isTimedTask(instance.dueDate) && (
+                    <Badge variant="outline">{formatDueTime(instance.dueDate)}</Badge>
+                  )}
                 </CardContent>
               </Card>
             ))}

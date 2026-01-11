@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
 import { RecurrenceConfig } from '@/lib/types'
-import { calculateNextDueDate } from '@/lib/recurrence'
+import { calculateNextDueDate, hasScheduledTime, getTimeFromDate, applyTimeToDate } from '@/lib/recurrence'
+import { startOfDay } from 'date-fns'
 
 export async function POST(
   request: NextRequest,
@@ -79,8 +80,15 @@ export async function POST(
     // Generate next instance if this is a recurring task
     const recurrence = updatedInstance.task.recurrence as unknown as RecurrenceConfig
     if (recurrence.type !== 'once') {
-      const nextDueDate = calculateNextDueDate(recurrence, updatedInstance.dueDate)
-      if (nextDueDate) {
+      // Calculate next base date using the date part only
+      const nextBaseDate = calculateNextDueDate(recurrence, startOfDay(updatedInstance.dueDate))
+
+      if (nextBaseDate) {
+        // Preserve the time component from the completed instance
+        const nextDueDate = hasScheduledTime(updatedInstance.dueDate)
+          ? applyTimeToDate(nextBaseDate, getTimeFromDate(updatedInstance.dueDate))
+          : nextBaseDate
+
         // Use upsert to avoid duplicate instance if one already exists
         await prisma.taskInstance.upsert({
           where: {
