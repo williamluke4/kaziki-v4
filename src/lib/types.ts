@@ -14,13 +14,19 @@ export interface Permissions {
   canViewLogs: boolean
 }
 
+export type FrequencyType =
+  | 'once'      // One-time task (default) - no recurrence
+  | 'daily'     // Every day
+  | 'weekly'    // Specific days of week
+  | 'monthly'   // Specific day of month
+  | 'custom'    // Every N days/weeks (interval-based)
+
 export interface RecurrenceConfig {
-  type: 'daily' | 'weekly' | 'fortnightly' | 'monthly' | 'custom'
-  interval: number
-  daysOfWeek?: number[]
-  dayOfMonth?: number
-  weekOfMonth?: number
-  dayOfWeekInMonth?: number
+  type: FrequencyType
+  interval?: number                    // For custom: every N units
+  unit?: 'days' | 'weeks'              // For custom: interval unit
+  daysOfWeek?: number[]                // For weekly: [0=Sun, 1=Mon, ... 6=Sat]
+  dayOfMonth?: number                  // For monthly: 1-31
 }
 
 export interface DeviceData {

@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -21,17 +22,14 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import { FrequencyType, RecurrenceConfig } from '@/lib/types'
 
 interface Task {
   id: string
   name: string
   description: string | null
   isActive: boolean
-  recurrence: {
-    type: string
-    interval: number
-    daysOfWeek?: number[]
-  }
+  recurrence: RecurrenceConfig
   routine: { id: string; name: string }
   assignedDepartment: { id: string; name: string } | null
   assignedUser: { id: string; name: string } | null
@@ -66,7 +64,11 @@ export default function TasksPage() {
   const [selectedRoutine, setSelectedRoutine] = useState('')
   const [assignedToType] = useState<'department' | 'user'>('department')
   const [selectedDepartment, setSelectedDepartment] = useState('')
-  const [recurrenceType, setRecurrenceType] = useState('daily')
+  const [recurrenceType, setRecurrenceType] = useState<FrequencyType>('once')
+  const [selectedDays, setSelectedDays] = useState<number[]>([1, 2, 3, 4, 5]) // Mon-Fri default
+  const [dayOfMonth, setDayOfMonth] = useState(1)
+  const [customInterval, setCustomInterval] = useState(1)
+  const [customUnit, setCustomUnit] = useState<'days' | 'weeks'>('weeks')
 
   useEffect(() => {
     fetchData()
@@ -107,6 +109,31 @@ export default function TasksPage() {
     setIsCreating(true)
     setError('')
 
+    // Build recurrence object based on type
+    const buildRecurrence = (): RecurrenceConfig => {
+      switch (recurrenceType) {
+        case 'once':
+          return { type: 'once' }
+        case 'daily':
+          return { type: 'daily' }
+        case 'weekly':
+          return { type: 'weekly', daysOfWeek: selectedDays }
+        case 'monthly':
+          return { type: 'monthly', dayOfMonth }
+        case 'custom':
+          return { type: 'custom', interval: customInterval, unit: customUnit }
+        default:
+          return { type: 'once' }
+      }
+    }
+
+    // Validate weekly has at least one day selected
+    if (recurrenceType === 'weekly' && selectedDays.length === 0) {
+      setError('Please select at least one day for weekly recurrence')
+      setIsCreating(false)
+      return
+    }
+
     try {
       const response = await fetch('/api/tasks', {
         method: 'POST',
@@ -117,11 +144,7 @@ export default function TasksPage() {
           routineId: selectedRoutine,
           assignedToType,
           assignedToDepartmentId: assignedToType === 'department' ? selectedDepartment : null,
-          recurrence: {
-            type: recurrenceType,
-            interval: 1,
-            daysOfWeek: recurrenceType === 'daily' ? undefined : [1, 2, 3, 4, 5]
-          }
+          recurrence: buildRecurrence()
         })
       })
 
@@ -147,24 +170,54 @@ export default function TasksPage() {
     setTaskDescription('')
     setSelectedRoutine('')
     setSelectedDepartment('')
-    setRecurrenceType('daily')
+    setRecurrenceType('once')
+    setSelectedDays([1, 2, 3, 4, 5])
+    setDayOfMonth(1)
+    setCustomInterval(1)
+    setCustomUnit('weeks')
     setError('')
+  }
+
+  const toggleDay = (day: number) => {
+    setSelectedDays(prev =>
+      prev.includes(day)
+        ? prev.filter(d => d !== day)
+        : [...prev, day].sort((a, b) => a - b)
+    )
   }
 
   const filteredTasks = routineIdParam
     ? tasks.filter(t => t.routine.id === routineIdParam)
     : tasks
 
-  const getRecurrenceLabel = (recurrence: Task['recurrence']) => {
+  const getRecurrenceLabel = (recurrence: RecurrenceConfig) => {
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    const ordinal = (n: number) => {
+      const s = ['th', 'st', 'nd', 'rd']
+      const v = n % 100
+      return n + (s[(v - 20) % 10] || s[v] || s[0])
+    }
+
     switch (recurrence.type) {
+      case 'once':
+        return 'One-time'
       case 'daily':
-        return recurrence.interval === 1 ? 'Daily' : `Every ${recurrence.interval} days`
+        return 'Daily'
       case 'weekly':
-        return 'Weekly'
+        const days = (recurrence.daysOfWeek || [])
+          .sort((a, b) => a - b)
+          .map(d => dayNames[d])
+          .join(', ')
+        return days ? `Weekly: ${days}` : 'Weekly'
       case 'monthly':
-        return 'Monthly'
+        return `Monthly on ${ordinal(recurrence.dayOfMonth || 1)}`
+      case 'custom':
+        const interval = recurrence.interval || 1
+        const unit = recurrence.unit || 'days'
+        const unitLabel = interval === 1 ? unit.slice(0, -1) : unit
+        return `Every ${interval} ${unitLabel}`
       default:
-        return recurrence.type
+        return 'Unknown'
     }
   }
 
@@ -245,17 +298,84 @@ export default function TasksPage() {
 
               <div>
                 <Label>Recurrence</Label>
-                <Select value={recurrenceType} onValueChange={setRecurrenceType}>
+                <Select value={recurrenceType} onValueChange={(v) => setRecurrenceType(v as FrequencyType)}>
                   <SelectTrigger className="mt-1">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="once">One-time</SelectItem>
                     <SelectItem value="daily">Daily</SelectItem>
                     <SelectItem value="weekly">Weekly</SelectItem>
                     <SelectItem value="monthly">Monthly</SelectItem>
+                    <SelectItem value="custom">Custom</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
+
+              {/* Days of week for weekly recurrence */}
+              {recurrenceType === 'weekly' && (
+                <div>
+                  <Label>Days</Label>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, index) => (
+                      <label
+                        key={day}
+                        className="flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Checkbox
+                          checked={selectedDays.includes(index)}
+                          onCheckedChange={() => toggleDay(index)}
+                        />
+                        <span className="text-sm">{day}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Day of month for monthly recurrence */}
+              {recurrenceType === 'monthly' && (
+                <div>
+                  <Label>Day of month</Label>
+                  <Select value={dayOfMonth.toString()} onValueChange={(v) => setDayOfMonth(parseInt(v))}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 31 }, (_, i) => i + 1).map(day => (
+                        <SelectItem key={day} value={day.toString()}>{day}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {/* Interval for custom recurrence */}
+              {recurrenceType === 'custom' && (
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <Label>Every</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      value={customInterval}
+                      onChange={(e) => setCustomInterval(parseInt(e.target.value) || 1)}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <Select value={customUnit} onValueChange={(v) => setCustomUnit(v as 'days' | 'weeks')}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="days">days</SelectItem>
+                        <SelectItem value="weeks">weeks</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              )}
 
               {error && <p className="text-red-500 text-sm">{error}</p>}
 
