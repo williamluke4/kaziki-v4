@@ -203,16 +203,18 @@ model EventType {
 }
 
 model CalendarFeed {
-  id                  String   @id @default(uuid())
+  id                  String    @id @default(uuid())
   organisationId      String
   name                String
   url                 String
   eventTypeId         String
-  syncIntervalMinutes Int      @default(15)
+  syncIntervalMinutes Int       @default(15)
   lastSyncAt          DateTime?
-  isActive            Boolean  @default(true)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  lastSyncStatus      String?   // success, warning, failed
+  lastSyncError       String?   // Error message if sync failed
+  isActive            Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
   eventType    EventType    @relation(fields: [eventTypeId], references: [id], onDelete: Cascade)

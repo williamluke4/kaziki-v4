@@ -4,6 +4,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { RecurrenceConfig } from '@/lib/types'
 import { calculateNextDueDate, hasScheduledTime, getTimeFromDate, applyTimeToDate } from '@/lib/recurrence'
 import { startOfDay } from 'date-fns'
+import { logActivity } from '@/lib/log-activity'
 
 export async function POST(
   request: NextRequest,
@@ -75,6 +76,16 @@ export async function POST(
         },
         completedByUser: { select: { id: true, name: true } }
       }
+    })
+
+    // Log activity
+    await logActivity({
+      organisationId: user.organisationId,
+      userId: user.id,
+      action: 'task_completed',
+      entityType: 'task',
+      entityId: updatedInstance.task.id,
+      details: { name: updatedInstance.task.name }
     })
 
     // Generate next instance if this is a recurring task

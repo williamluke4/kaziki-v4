@@ -40,7 +40,8 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
     { href: '/tasks', label: 'Tasks', permission: 'canManageTasks' },
     { href: '/team', label: 'Team', permission: 'canManageUsers' },
     { href: '/departments', label: 'Departments', permission: 'canManageDepartments' },
-    { href: '/calendar', label: 'Calendar', always: true }
+    { href: '/calendar', label: 'Calendar', always: true },
+    { href: '/activity', label: 'Activity', permission: 'canViewLogs' }
   ]
 
   const visibleNavItems = navItems.filter(item => {

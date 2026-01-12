@@ -1,11 +1,20 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
+import { SwipeableTask } from '@/components/swipeable-task'
+import { toast } from 'sonner'
+import { X, Eye } from 'lucide-react'
 
 interface TaskInstance {
   id: string
@@ -38,21 +47,25 @@ interface DashboardClientProps {
     hasTask: boolean
   }
   showChecklist: boolean
+  users: { id: string; name: string }[]
 }
 
-export function DashboardClient({ user, checklist, showChecklist }: DashboardClientProps) {
+export function DashboardClient({ user, checklist, showChecklist, users }: DashboardClientProps) {
   const [overdueInstances, setOverdueInstances] = useState<TaskInstance[]>([])
   const [todayInstances, setTodayInstances] = useState<TaskInstance[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [completingId, setCompletingId] = useState<string | null>(null)
 
-  useEffect(() => {
-    fetchInstances()
-  }, [])
+  // Impersonation state
+  const [viewingAsUserId, setViewingAsUserId] = useState<string>('')
+  const viewingAsUser = users.find(u => u.id === viewingAsUserId)
 
-  const fetchInstances = async () => {
+  const fetchInstances = useCallback(async () => {
     try {
-      const response = await fetch('/api/instances/my')
+      const url = viewingAsUserId
+        ? `/api/instances/my?viewAsUserId=${viewingAsUserId}`
+        : '/api/instances/my'
+      const response = await fetch(url)
       const data = await response.json()
       if (data.success) {
         setOverdueInstances(data.data.overdue)
@@ -63,28 +76,66 @@ export function DashboardClient({ user, checklist, showChecklist }: DashboardCli
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [viewingAsUserId])
+
+  useEffect(() => {
+    fetchInstances()
+  }, [fetchInstances])
 
   const handleComplete = async (instanceId: string) => {
     setCompletingId(instanceId)
+
+    // Find the instance being completed
+    const instance = [...overdueInstances, ...todayInstances].find(i => i.id === instanceId)
+    const taskName = instance?.task.name || 'Task'
+
     try {
       const response = await fetch(`/api/instances/${instanceId}/complete`, {
         method: 'POST'
       })
       const data = await response.json()
       if (data.success) {
-        // Move to completed in today's list
+        // Update state
         setTodayInstances(prev =>
           prev.map(i => i.id === instanceId ? data.data : i)
         )
         setOverdueInstances(prev =>
           prev.filter(i => i.id !== instanceId)
         )
+
+        // Show toast with undo option
+        toast.success(`Completed: ${taskName}`, {
+          duration: 5000,
+          action: {
+            label: 'Undo',
+            onClick: () => handleUndo(instanceId)
+          }
+        })
       }
     } catch (err) {
       console.error('Failed to complete task:', err)
+      toast.error('Failed to complete task')
     } finally {
       setCompletingId(null)
+    }
+  }
+
+  const handleUndo = async (instanceId: string) => {
+    try {
+      const response = await fetch(`/api/instances/${instanceId}/uncomplete`, {
+        method: 'POST'
+      })
+      const data = await response.json()
+      if (data.success) {
+        // Update state - move back to pending
+        setTodayInstances(prev =>
+          prev.map(i => i.id === instanceId ? data.data : i)
+        )
+        toast.success('Task restored')
+      }
+    } catch (err) {
+      console.error('Failed to undo completion:', err)
+      toast.error('Failed to undo')
     }
   }
 
@@ -112,16 +163,55 @@ export function DashboardClient({ user, checklist, showChecklist }: DashboardCli
     })
   }
 
+  const isAdmin = user.role === 'admin'
+
   return (
     <div className="space-y-6">
+      {/* Impersonation Banner */}
+      {viewingAsUser && (
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-amber-800">
+            <Eye className="w-4 h-4" />
+            <span className="text-sm font-medium">Viewing as {viewingAsUser.name}</span>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewingAsUserId('')}
+            className="text-amber-800 hover:text-amber-900 hover:bg-amber-100"
+          >
+            <X className="w-4 h-4 mr-1" />
+            Exit
+          </Button>
+        </div>
+      )}
+
       {/* Welcome */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Hi {user.name}</h1>
-        <p className="text-slate-500">Here&apos;s what needs doing today</p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Hi {viewingAsUser ? viewingAsUser.name : user.name}
+          </h1>
+          <p className="text-slate-500">Here&apos;s what needs doing today</p>
+        </div>
+
+        {/* Admin impersonation dropdown */}
+        {isAdmin && users.length > 1 && !viewingAsUser && (
+          <Select value={viewingAsUserId} onValueChange={setViewingAsUserId}>
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder="View as..." />
+            </SelectTrigger>
+            <SelectContent>
+              {users.filter(u => u.id !== user.id).map(u => (
+                <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
 
       {/* Setup Checklist */}
-      {showChecklist && (
+      {showChecklist && !viewingAsUser && (
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Getting started</CardTitle>
@@ -171,9 +261,12 @@ export function DashboardClient({ user, checklist, showChecklist }: DashboardCli
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-slate-500 mb-4">
-              No tasks yet. Once you create routines and tasks, they&apos;ll appear here.
+              {viewingAsUser
+                ? `No tasks assigned to ${viewingAsUser.name} today.`
+                : 'No tasks yet. Once you create routines and tasks, they\'ll appear here.'
+              }
             </p>
-            {(user.role === 'admin' || user.permissions.canManageTasks) && (
+            {!viewingAsUser && (user.role === 'admin' || user.permissions.canManageTasks) && (
               <Button asChild>
                 <Link href="/tasks">Create your first task</Link>
               </Button>
@@ -190,31 +283,14 @@ export function DashboardClient({ user, checklist, showChecklist }: DashboardCli
           </h2>
           <div className="space-y-2">
             {overdueInstances.map((instance) => (
-              <Card key={instance.id} className="border-red-200 bg-red-50">
-                <CardContent className="py-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => handleComplete(instance.id)}
-                      disabled={completingId === instance.id}
-                      className="w-6 h-6 rounded-full border-2 border-red-400 hover:bg-red-100 flex items-center justify-center"
-                    >
-                      {completingId === instance.id && (
-                        <div className="w-3 h-3 rounded-full border-2 border-red-400 border-t-transparent animate-spin" />
-                      )}
-                    </button>
-                    <div>
-                      <p className="font-medium text-slate-900">{instance.task.name}</p>
-                      <p className="text-sm text-slate-500">
-                        {instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
-                        {' · '}
-                        Due {new Date(instance.dueDate).toLocaleDateString()}
-                        {isTimedTask(instance.dueDate) && ` at ${formatDueTime(instance.dueDate)}`}
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant="destructive">Overdue</Badge>
-                </CardContent>
-              </Card>
+              <SwipeableTask
+                key={instance.id}
+                name={instance.task.name}
+                assignee={`${instance.task.assignedDepartment?.name || instance.task.assignedUser?.name} · Due ${new Date(instance.dueDate).toLocaleDateString()}${isTimedTask(instance.dueDate) ? ` at ${formatDueTime(instance.dueDate)}` : ''}`}
+                isOverdue
+                isCompleting={completingId === instance.id}
+                onComplete={() => handleComplete(instance.id)}
+              />
             ))}
           </div>
         </div>
@@ -228,30 +304,14 @@ export function DashboardClient({ user, checklist, showChecklist }: DashboardCli
           </h2>
           <div className="space-y-2">
             {pendingToday.map((instance) => (
-              <Card key={instance.id}>
-                <CardContent className="py-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => handleComplete(instance.id)}
-                      disabled={completingId === instance.id}
-                      className="w-6 h-6 rounded-full border-2 border-slate-300 hover:border-slate-400 hover:bg-slate-50 flex items-center justify-center"
-                    >
-                      {completingId === instance.id && (
-                        <div className="w-3 h-3 rounded-full border-2 border-slate-400 border-t-transparent animate-spin" />
-                      )}
-                    </button>
-                    <div>
-                      <p className="font-medium text-slate-900">{instance.task.name}</p>
-                      <p className="text-sm text-slate-500">
-                        {instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
-                      </p>
-                    </div>
-                  </div>
-                  {isTimedTask(instance.dueDate) && (
-                    <Badge variant="outline">{formatDueTime(instance.dueDate)}</Badge>
-                  )}
-                </CardContent>
-              </Card>
+              <SwipeableTask
+                key={instance.id}
+                name={instance.task.name}
+                assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name || ''}
+                dueTime={isTimedTask(instance.dueDate) ? formatDueTime(instance.dueDate) : undefined}
+                isCompleting={completingId === instance.id}
+                onComplete={() => handleComplete(instance.id)}
+              />
             ))}
           </div>
         </div>

@@ -1,9 +1,9 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
 import { startOfDay, endOfDay } from 'date-fns'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
 
@@ -14,17 +14,41 @@ export async function GET() {
       )
     }
 
-    const now = new Date()
-    const userDepartmentIds = user.departments.map((d: { departmentId: string }) => d.departmentId)
+    // Admin impersonation - view as another user
+    const viewAsUserId = request.nextUrl.searchParams.get('viewAsUserId')
+    let targetUser = user
+    let targetDepartmentIds: string[] = user.departments.map((d: { departmentId: string }) => d.departmentId)
 
-    // Get tasks assigned to user or user's departments
+    if (viewAsUserId && user.role === 'admin') {
+      // Fetch the target user
+      const viewAsUser = await prisma.user.findFirst({
+        where: {
+          id: viewAsUserId,
+          organisationId: user.organisationId,
+          isActive: true
+        },
+        include: {
+          departments: { select: { departmentId: true } }
+        }
+      })
+
+      if (viewAsUser) {
+        targetUser = viewAsUser as typeof user
+        targetDepartmentIds = viewAsUser.departments.map((d: { departmentId: string }) => d.departmentId)
+      }
+    }
+
+    const now = new Date()
+    const userDepartmentIds = targetDepartmentIds
+
+    // Get tasks assigned to target user or their departments
     const tasks = await prisma.task.findMany({
       where: {
         organisationId: user.organisationId,
         routine: { isActive: true },
         isActive: true,
         OR: [
-          { assignedToUserId: user.id },
+          { assignedToUserId: targetUser.id },
           {
             assignedToType: 'department',
             assignedToDepartmentId: { in: userDepartmentIds }
