@@ -21,7 +21,7 @@ export default function Home() {
       <main className="container mx-auto px-4 py-16 md:py-24">
         <div className="max-w-3xl mx-auto text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-            Stop chasing staff. Start running operations.
+            Stop chasing staff.<br />Start running operations.
           </h1>
           <p className="text-xl text-slate-600 mb-8">
             Kaziki gives hospitality teams and facilities managers a simple way to assign recurring tasks,
@@ -38,7 +38,7 @@ export default function Home() {
         </div>
 
         {/* Features */}
-        <section id="features" className="mt-24 grid md:grid-cols-3 gap-8">
+        <section id="features" className="mt-24 max-w-xl mx-auto space-y-6">
           <div className="bg-white p-6 rounded-lg border border-slate-200">
             <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
               <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
