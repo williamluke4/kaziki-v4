@@ -38,7 +38,19 @@ export default function Home() {
         </div>
 
         {/* Features */}
-        <section id="features" className="mt-24 grid md:grid-cols-3 gap-8">
+        <section id="features" className="mt-24 grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="bg-white p-6 rounded-lg border border-slate-200">
+            <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
+              <svg className="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Zero Friction Login</h3>
+            <p className="text-slate-600">
+              Your team signs in with a name and PIN. No email address needed.
+            </p>
+          </div>
+
           <div className="bg-white p-6 rounded-lg border border-slate-200">
             <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
               <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
