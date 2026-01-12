@@ -45,21 +45,21 @@ export default function Home() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Set it once, never remind again</h3>
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Set it and forget it</h3>
             <p className="text-slate-600">
-              Daily, weekly, monthly — tasks appear when they&apos;re due. Stop telling David about the generator every two weeks.
+              Daily, weekly, monthly — tasks repeat whenever you need them to.
             </p>
           </div>
 
           <div className="bg-white p-6 rounded-lg border border-slate-200">
             <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
               <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Everyone sees their tasks, nothing else</h3>
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Group tasks into routines</h3>
             <p className="text-slate-600">
-              Assign tasks to departments. Housekeeping sees housekeeping tasks. Operations sees operations. No clutter, no confusion.
+              Create routines. Toggle them on and off. Staff only see tasks from active routines.
             </p>
           </div>
 
@@ -71,41 +71,8 @@ export default function Home() {
             </div>
             <h3 className="text-lg font-semibold text-slate-900 mb-2">Zero friction login</h3>
             <p className="text-slate-600">
-              Your team signs in with a name and a PIN. No email addresses, no passwords to forget. Works on any shared tablet.
+              Staff sign in with a name and a PIN. Works on personal devices or a shared tablet.
             </p>
-          </div>
-        </section>
-
-        {/* Routines */}
-        <section className="mt-24 bg-white rounded-2xl border border-slate-200 p-8 md:p-12">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-4">
-              Switch modes, not spreadsheets
-            </h2>
-            <p className="text-slate-600 mb-6">
-              Guests arriving? Switch to Guest Mode. Maintenance week? Toggle it on.
-              Your team only sees what matters right now — no irrelevant tasks cluttering their list.
-            </p>
-            <ul className="space-y-3 text-slate-600">
-              <li className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                Multiple routines can run at once (Guest Mode + Rainy Season Mode)
-              </li>
-              <li className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                Staff only see tasks from active routines — nothing else
-              </li>
-              <li className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                One tap to switch operational modes
-              </li>
-            </ul>
           </div>
         </section>
 
