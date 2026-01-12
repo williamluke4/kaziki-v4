@@ -18,7 +18,12 @@ interface DeviceData {
   recentUsers: User[]
 }
 
-type Step = 'device-check' | 'user-select' | 'pin' | 'admin-login'
+type Step = 'device-check' | 'user-select' | 'pin' | 'admin-login' | 'org-select'
+
+interface Organisation {
+  id: string
+  name: string
+}
 
 export default function LoginPage() {
   const router = useRouter()
@@ -31,9 +36,9 @@ export default function LoginPage() {
   const [error, setError] = useState('')
 
   // Admin login state
-  const [orgName, setOrgName] = useState('')
   const [adminEmail, setAdminEmail] = useState('')
   const [adminPin, setAdminPin] = useState('')
+  const [availableOrgs, setAvailableOrgs] = useState<Organisation[]>([])
 
   useEffect(() => {
     // Check if device has org data
@@ -117,7 +122,6 @@ export default function LoginPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          organisationName: orgName,
           email: adminEmail,
           pin: adminPin
         })
@@ -131,7 +135,51 @@ export default function LoginPage() {
         return
       }
 
-      // Store org info in localStorage
+      // Multiple orgs - show picker
+      if (data.requiresOrgSelection) {
+        setAvailableOrgs(data.organisations)
+        setStep('org-select')
+        setIsLoading(false)
+        return
+      }
+
+      // Single org - complete login
+      localStorage.setItem('kaziki-device', JSON.stringify({
+        organisationId: data.data.organisation.id,
+        organisationName: data.data.organisation.name,
+        recentUsers: [{ id: data.data.user.id, name: data.data.user.name }]
+      }))
+
+      router.push('/dashboard')
+    } catch {
+      setError('Something went wrong. Please try again.')
+      setIsLoading(false)
+    }
+  }
+
+  const handleOrgSelect = async (org: Organisation) => {
+    setIsLoading(true)
+    setError('')
+
+    try {
+      const response = await fetch('/api/auth/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: adminEmail,
+          pin: adminPin,
+          organisationId: org.id
+        })
+      })
+
+      const data = await response.json()
+
+      if (!data.success) {
+        setError(data.error || 'Login failed')
+        setIsLoading(false)
+        return
+      }
+
       localStorage.setItem('kaziki-device', JSON.stringify({
         organisationId: data.data.organisation.id,
         organisationName: data.data.organisation.name,
@@ -202,15 +250,6 @@ export default function LoginPage() {
           <div className="bg-white rounded-lg border border-slate-200 p-8">
             <form onSubmit={handleAdminLogin} className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-slate-700">Organisation name</label>
-                <Input
-                  type="text"
-                  value={orgName}
-                  onChange={(e) => setOrgName(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-              <div>
                 <label className="text-sm font-medium text-slate-700">Email</label>
                 <Input
                   type="email"
@@ -241,6 +280,50 @@ export default function LoginPage() {
               variant="ghost"
               className="w-full mt-4"
               onClick={() => setStep('device-check')}
+            >
+              Back
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Organisation selection (multi-org admin)
+  if (step === 'org-select') {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+            <p className="text-slate-500">Select organisation</p>
+          </div>
+
+          <div className="bg-white rounded-lg border border-slate-200 p-6">
+            <p className="text-slate-600 mb-4">You have access to multiple organisations. Which one would you like to log into?</p>
+
+            <div className="space-y-3">
+              {availableOrgs.map((org) => (
+                <button
+                  key={org.id}
+                  onClick={() => handleOrgSelect(org)}
+                  disabled={isLoading}
+                  className="w-full p-4 text-left rounded-lg border border-slate-200 hover:border-slate-400 hover:bg-slate-50 transition-colors disabled:opacity-50"
+                >
+                  <span className="font-medium text-slate-900">{org.name}</span>
+                </button>
+              ))}
+            </div>
+
+            {error && <p className="text-red-500 text-sm mt-4">{error}</p>}
+
+            <Button
+              variant="ghost"
+              className="w-full mt-4"
+              onClick={() => {
+                setStep('admin-login')
+                setAvailableOrgs([])
+              }}
             >
               Back
             </Button>

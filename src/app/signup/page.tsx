@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -20,6 +20,32 @@ export default function SignupPage() {
   const [userName, setUserName] = useState('')
   const [email, setEmail] = useState('')
 
+  // Real-time org name availability check
+  const [orgNameAvailable, setOrgNameAvailable] = useState<boolean | null>(null)
+  const [checkingName, setCheckingName] = useState(false)
+
+  useEffect(() => {
+    if (!orgName || orgName.length < 2) {
+      setOrgNameAvailable(null)
+      return
+    }
+
+    setCheckingName(true)
+    const timeout = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/organisations/check-name?name=${encodeURIComponent(orgName)}`)
+        const data = await res.json()
+        setOrgNameAvailable(data.available)
+      } catch {
+        setOrgNameAvailable(null)
+      } finally {
+        setCheckingName(false)
+      }
+    }, 500)
+
+    return () => clearTimeout(timeout)
+  }, [orgName])
+
   const handleDetailsSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -31,6 +57,11 @@ export default function SignupPage() {
 
     if (!email.includes('@')) {
       setError('Please enter a valid email')
+      return
+    }
+
+    if (orgNameAvailable === false) {
+      setError('Please choose a different organisation name')
       return
     }
 
@@ -117,14 +148,37 @@ export default function SignupPage() {
           <form onSubmit={handleDetailsSubmit} className="space-y-4">
             <div>
               <Label htmlFor="orgName">Organisation name</Label>
-              <Input
-                id="orgName"
-                type="text"
-                value={orgName}
-                onChange={(e) => setOrgName(e.target.value)}
-                placeholder="e.g., Sunset Lodge"
-                className="mt-1"
-              />
+              <div className="relative mt-1">
+                <Input
+                  id="orgName"
+                  type="text"
+                  value={orgName}
+                  onChange={(e) => setOrgName(e.target.value)}
+                  placeholder="e.g., Sunset Lodge"
+                  className={orgNameAvailable === false ? 'border-red-500 pr-10' : orgNameAvailable === true ? 'border-green-500 pr-10' : ''}
+                />
+                {orgName.length >= 2 && (
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                    {checkingName ? (
+                      <div className="w-4 h-4 border-2 border-slate-300 border-t-slate-600 rounded-full animate-spin" />
+                    ) : orgNameAvailable === true ? (
+                      <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                    ) : orgNameAvailable === false ? (
+                      <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    ) : null}
+                  </div>
+                )}
+              </div>
+              {orgNameAvailable === false && (
+                <p className="text-red-500 text-sm mt-1">This name is already taken</p>
+              )}
+              {orgNameAvailable === true && (
+                <p className="text-green-600 text-sm mt-1">Available</p>
+              )}
             </div>
 
             <div>
