@@ -38,7 +38,7 @@ export default function Home() {
         </div>
 
         {/* Features */}
-        <section id="features" className="mt-24 max-w-xl mx-auto space-y-6">
+        <section id="features" className="mt-24 max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="bg-white p-6 rounded-lg border border-slate-200">
             <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
               <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -72,6 +72,18 @@ export default function Home() {
             <h3 className="text-lg font-semibold text-slate-900 mb-2">Zero friction login</h3>
             <p className="text-slate-600">
               Staff sign in with a name and a PIN. Works on personal devices or a shared tablet.
+            </p>
+          </div>
+
+          <div className="bg-white p-6 rounded-lg border border-slate-200">
+            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+              <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Works on any device</h3>
+            <p className="text-slate-600">
+              Staff use their phones. Set up a shared tablet. No apps to install.
             </p>
           </div>
         </section>
