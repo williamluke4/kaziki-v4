@@ -21,11 +21,11 @@ export default function Home() {
       <main className="container mx-auto px-4 py-16 md:py-24">
         <div className="max-w-3xl mx-auto text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-            Task management for teams that just need to get things done
+            Stop chasing staff. Start running operations.
           </h1>
           <p className="text-xl text-slate-600 mb-8">
-            Kaziki helps hospitality teams, facilities managers, and small businesses
-            manage recurring tasks, track completion, and stay organized — without the complexity.
+            Kaziki gives hospitality teams and facilities managers a simple way to assign recurring tasks,
+            track who did what, and switch between operational modes. No training required.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
@@ -38,28 +38,16 @@ export default function Home() {
         </div>
 
         {/* Features */}
-        <section id="features" className="mt-24 grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div className="bg-white p-6 rounded-lg border border-slate-200">
-            <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
-              <svg className="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Zero Friction Login</h3>
-            <p className="text-slate-600">
-              Your team signs in with a name and PIN. No email address needed.
-            </p>
-          </div>
-
+        <section id="features" className="mt-24 grid md:grid-cols-3 gap-8">
           <div className="bg-white p-6 rounded-lg border border-slate-200">
             <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
               <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Recurring Tasks</h3>
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Set it once, never remind again</h3>
             <p className="text-slate-600">
-              Set up tasks that repeat daily, weekly, or monthly. Tasks appear automatically on the right days.
+              Daily, weekly, monthly — tasks appear when they&apos;re due. Stop telling David about the generator every two weeks.
             </p>
           </div>
 
@@ -69,21 +57,21 @@ export default function Home() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Team Departments</h3>
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Everyone sees their tasks, nothing else</h3>
             <p className="text-slate-600">
-              Organize your team into departments. Assign tasks to departments so anyone available can complete them.
+              Assign tasks to departments. Housekeeping sees housekeeping tasks. Operations sees operations. No clutter, no confusion.
             </p>
           </div>
 
           <div className="bg-white p-6 rounded-lg border border-slate-200">
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-              <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
+              <svg className="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Simple Check-off</h3>
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Zero friction login</h3>
             <p className="text-slate-600">
-              Staff tap to complete tasks. Managers see who completed what and when. No training required.
+              Your team signs in with a name and a PIN. No email addresses, no passwords to forget. Works on any shared tablet.
             </p>
           </div>
         </section>
@@ -92,30 +80,30 @@ export default function Home() {
         <section className="mt-24 bg-white rounded-2xl border border-slate-200 p-8 md:p-12">
           <div className="max-w-2xl">
             <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-4">
-              Routines that adapt to your operations
+              Switch modes, not spreadsheets
             </h2>
             <p className="text-slate-600 mb-6">
-              Create different routines for different situations — guest stays, maintenance periods, special events.
-              Toggle routines on and off to show your team exactly what needs doing right now.
+              Guests arriving? Switch to Guest Mode. Maintenance week? Toggle it on.
+              Your team only sees what matters right now — no irrelevant tasks cluttering their list.
             </p>
             <ul className="space-y-3 text-slate-600">
               <li className="flex items-center gap-2">
                 <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                Multiple routines can run simultaneously
+                Multiple routines can run at once (Guest Mode + Rainy Season Mode)
               </li>
               <li className="flex items-center gap-2">
                 <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                Staff only see tasks from active routines
+                Staff only see tasks from active routines — nothing else
               </li>
               <li className="flex items-center gap-2">
                 <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                Switch between operational modes with one tap
+                One tap to switch operational modes
               </li>
             </ul>
           </div>
