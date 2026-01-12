@@ -94,45 +94,71 @@ export default function Home() {
             Simple, fair pricing
           </h2>
           <p className="text-slate-600 mb-8">
-            Pay only for what you use, capped so you never pay too much.
+            Pay per user or go unlimited. Both include everything.
           </p>
 
-          <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-8">
-            <div className="text-4xl font-bold text-slate-900 mb-2">
-              KES 200 <span className="text-lg font-normal text-slate-500">/ user / month</span>
+          <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="bg-white rounded-2xl border border-slate-200 p-8">
+              <div className="text-sm font-medium text-slate-500 mb-2">Pay as you grow</div>
+              <div className="text-4xl font-bold text-slate-900 mb-1">
+                KES 200
+              </div>
+              <div className="text-slate-500 mb-6">per user / month</div>
+              <ul className="space-y-3 text-left text-slate-600 mb-8">
+                <li className="flex items-center gap-2">
+                  <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  One organization
+                </li>
+                <li className="flex items-center gap-2">
+                  <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  Unlimited tasks
+                </li>
+                <li className="flex items-center gap-2">
+                  <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  14-day free trial
+                </li>
+              </ul>
+              <Button size="lg" className="w-full" asChild>
+                <Link href="/signup">Start free trial</Link>
+              </Button>
             </div>
-            <div className="text-slate-600 mb-6">
-              Capped at KES 3,000/month (15+ users = same price)
+
+            <div className="bg-white rounded-2xl border-2 border-slate-900 p-8">
+              <div className="text-sm font-medium text-slate-500 mb-2">Unlimited users</div>
+              <div className="text-4xl font-bold text-slate-900 mb-1">
+                KES 3,000
+              </div>
+              <div className="text-slate-500 mb-6">per month</div>
+              <ul className="space-y-3 text-left text-slate-600 mb-8">
+                <li className="flex items-center gap-2">
+                  <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  One organization
+                </li>
+                <li className="flex items-center gap-2">
+                  <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  Unlimited users
+                </li>
+                <li className="flex items-center gap-2">
+                  <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  14-day free trial
+                </li>
+              </ul>
+              <Button size="lg" className="w-full" asChild>
+                <Link href="/signup">Start free trial</Link>
+              </Button>
             </div>
-            <ul className="space-y-3 text-left text-slate-600 mb-8">
-              <li className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                14-day free trial
-              </li>
-              <li className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                Unlimited tasks and routines
-              </li>
-              <li className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                Works on any device
-              </li>
-              <li className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                No setup fees
-              </li>
-            </ul>
-            <Button size="lg" className="w-full" asChild>
-              <Link href="/signup">Start free trial</Link>
-            </Button>
           </div>
         </section>
       </main>
