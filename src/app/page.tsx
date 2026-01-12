@@ -38,7 +38,7 @@ export default function Home() {
         </div>
 
         {/* Features */}
-        <section id="features" className="mt-24 max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <section id="features" className="mt-24 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="bg-white p-6 rounded-lg border border-slate-200">
             <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
               <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
