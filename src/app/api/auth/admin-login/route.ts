@@ -45,6 +45,14 @@ export async function POST(request: NextRequest) {
         )
       }
 
+      // Check if user has set their PIN
+      if (!user.pinHash) {
+        return NextResponse.json(
+          { success: false, error: 'Account not activated. Please use the invite link to set your PIN.' },
+          { status: 401 }
+        )
+      }
+
       const isValidPin = await verifyPin(pin, user.pinHash)
       if (!isValidPin) {
         return NextResponse.json(
@@ -59,6 +67,9 @@ export async function POST(request: NextRequest) {
     // Verify PIN against each admin user (stop at first valid)
     const validUsers: typeof adminUsers = []
     for (const user of adminUsers) {
+      // Skip pending users (no PIN set)
+      if (!user.pinHash) continue
+
       const isValidPin = await verifyPin(pin, user.pinHash)
       if (isValidPin) {
         validUsers.push(user)

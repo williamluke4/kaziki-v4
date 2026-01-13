@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -65,25 +66,6 @@ export default function SettingsPage() {
     }
   }
 
-  const handleRegenerateQR = async () => {
-    if (!confirm('This will invalidate the current QR code. Continue?')) return
-
-    try {
-      const response = await fetch('/api/organisation/qr-token/regenerate', {
-        method: 'POST'
-      })
-
-      const data = await response.json()
-
-      if (data.success && org) {
-        setOrg({ ...org, qrToken: data.data.qrToken })
-        setMessage('QR code regenerated')
-      }
-    } catch (err) {
-      console.error('Failed to regenerate QR:', err)
-    }
-  }
-
   if (isLoading) {
     return <div className="text-center py-12 text-slate-500">Loading...</div>
   }
@@ -92,7 +74,7 @@ export default function SettingsPage() {
     return <div className="text-center py-12 text-slate-500">Failed to load settings</div>
   }
 
-  const qrUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/join/${org.qrToken}`
+  const loginUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/login`
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -129,26 +111,24 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Device Setup QR Code</CardTitle>
+          <CardTitle className="text-lg">Login Link</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-slate-500">
-            Use this QR code or link to set up new devices for your team.
+            Share this QR code or link with your team to access the login page.
           </p>
+          <div className="flex justify-center p-4 bg-white border rounded-lg">
+            <QRCodeSVG value={loginUrl} size={160} />
+          </div>
           <div className="p-4 bg-slate-50 rounded-lg">
-            <p className="text-sm font-mono break-all">{qrUrl}</p>
+            <p className="text-sm font-mono break-all">{loginUrl}</p>
           </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => navigator.clipboard.writeText(qrUrl)}
-            >
-              Copy link
-            </Button>
-            <Button variant="outline" onClick={handleRegenerateQR}>
-              Regenerate
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            onClick={() => navigator.clipboard.writeText(loginUrl)}
+          >
+            Copy link
+          </Button>
         </CardContent>
       </Card>
 

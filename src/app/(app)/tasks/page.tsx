@@ -32,7 +32,14 @@ import { FrequencyType, RecurrenceConfig } from '@/lib/types'
 import { InlineCreateRoutine } from '@/components/inline-create-routine'
 import { InlineCreateDepartment } from '@/components/inline-create-department'
 import { InlineCreateLabel } from '@/components/inline-create-label'
-import { Users, Building2, Clock, ChevronDown, X } from 'lucide-react'
+import { Clock, ChevronDown, X, CheckCircle2, Eye } from 'lucide-react'
+import { toast } from 'sonner'
+
+interface TaskInstance {
+  id: string
+  dueDate: string
+  status: string
+}
 
 interface Task {
   id: string
@@ -45,6 +52,7 @@ interface Task {
   assignedDepartment: { id: string; name: string } | null
   assignedUser: { id: string; name: string } | null
   label: { id: string; name: string } | null
+  nextInstance: TaskInstance | null
 }
 
 interface Routine {
@@ -67,6 +75,13 @@ interface Department {
 interface User {
   id: string
   name: string
+  departments?: { id: string; name: string }[]
+}
+
+interface CurrentUser {
+  id: string
+  name: string
+  role: string
 }
 
 export default function TasksPage() {
@@ -92,6 +107,11 @@ export default function TasksPage() {
   const [createRoutineOpen, setCreateRoutineOpen] = useState(false)
   const [createDepartmentOpen, setCreateDepartmentOpen] = useState(false)
   const [createLabelOpen, setCreateLabelOpen] = useState(false)
+
+  // Impersonation state
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
+  const [viewingAsUserId, setViewingAsUserId] = useState<string>('')
+  const viewingAsUser = users.find(u => u.id === viewingAsUserId)
 
   // New task form
   const [taskName, setTaskName] = useState('')
@@ -130,24 +150,27 @@ export default function TasksPage() {
 
   const fetchData = async () => {
     try {
-      const [tasksRes, routinesRes, deptsRes, usersRes] = await Promise.all([
+      const [tasksRes, routinesRes, deptsRes, usersRes, meRes] = await Promise.all([
         fetch('/api/tasks'),
         fetch('/api/routines'),
         fetch('/api/departments'),
-        fetch('/api/users')
+        fetch('/api/users'),
+        fetch('/api/auth/me')
       ])
 
-      const [tasksData, routinesData, deptsData, usersData] = await Promise.all([
+      const [tasksData, routinesData, deptsData, usersData, meData] = await Promise.all([
         tasksRes.json(),
         routinesRes.json(),
         deptsRes.json(),
-        usersRes.json()
+        usersRes.json(),
+        meRes.json()
       ])
 
       if (tasksData.success) setTasks(tasksData.data)
       if (routinesData.success) setRoutines(routinesData.data)
       if (deptsData.success) setDepartments(deptsData.data)
       if (usersData.success) setUsers(usersData.data)
+      if (meData.success) setCurrentUser(meData.data)
     } catch {
       console.error('Failed to fetch data')
     } finally {
@@ -177,13 +200,24 @@ export default function TasksPage() {
   // Filter tasks
   const filteredTasks = useMemo(() => {
     return tasks.filter(task => {
+      // Impersonation filter - only show tasks the impersonated user can see
+      if (viewingAsUserId && viewingAsUser) {
+        const userDeptIds = viewingAsUser.departments?.map(d => d.id) || []
+        const taskDeptId = task.assignedDepartment?.id
+        const taskUserId = task.assignedUser?.id
+        // Show if assigned to user directly OR to one of their departments
+        if (taskUserId !== viewingAsUserId && (!taskDeptId || !userDeptIds.includes(taskDeptId))) {
+          return false
+        }
+      }
+
       if (routineFilter && task.routine.id !== routineFilter) return false
       if (departmentFilter && task.assignedDepartment?.id !== departmentFilter) return false
       if (labelFilter && task.label?.id !== labelFilter) return false
       if (userFilter && task.assignedUser?.id !== userFilter) return false
       return true
     })
-  }, [tasks, routineFilter, departmentFilter, labelFilter, userFilter])
+  }, [tasks, routineFilter, departmentFilter, labelFilter, userFilter, viewingAsUserId, viewingAsUser])
 
   // Group tasks by label (only when single department selected)
   const groupedTasks = useMemo(() => {
@@ -377,6 +411,51 @@ export default function TasksPage() {
     setSelectedLabel(label.id)
   }
 
+  const handleCompleteTask = async (task: Task) => {
+    if (!task.nextInstance) return
+
+    const instanceId = task.nextInstance.id
+    const taskName = task.name
+
+    // Optimistically update the UI
+    setTasks(tasks.map(t =>
+      t.id === task.id ? { ...t, nextInstance: null } : t
+    ))
+
+    try {
+      const response = await fetch(`/api/instances/${instanceId}/complete`, {
+        method: 'POST'
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        // Refetch to get the new next instance
+        const tasksRes = await fetch('/api/tasks')
+        const tasksData = await tasksRes.json()
+        if (tasksData.success) setTasks(tasksData.data)
+
+        toast.success(`Completed: ${taskName}`, {
+          duration: 5000,
+          action: {
+            label: 'Undo',
+            onClick: async () => {
+              // Undo not implemented for now - would need uncomplete API
+              toast.info('Undo not available')
+            }
+          }
+        })
+      } else {
+        // Revert on failure
+        fetchData()
+        toast.error(data.error || 'Failed to complete task')
+      }
+    } catch {
+      fetchData()
+      toast.error('Failed to complete task')
+    }
+  }
+
   if (isLoading) {
     return <div className="text-center py-12 text-slate-500">Loading...</div>
   }
@@ -384,50 +463,63 @@ export default function TasksPage() {
   const renderTaskCard = (task: Task) => (
     <Card key={task.id}>
       <CardContent className="py-4">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <h3 className="font-medium text-slate-900">{task.name}</h3>
-            {task.description && (
-              <p className="text-sm text-slate-500 mt-0.5">{task.description}</p>
-            )}
-            <div className="flex items-center gap-2 mt-2 flex-wrap">
-              {/* Assignment indicator */}
-              <span className="inline-flex items-center gap-1 text-sm text-slate-600">
-                {task.assignedDepartment ? (
-                  <Building2 className="w-3.5 h-3.5" />
-                ) : (
-                  <Users className="w-3.5 h-3.5" />
+        <div className="flex items-start gap-3">
+          {/* Complete button */}
+          <button
+            onClick={() => handleCompleteTask(task)}
+            disabled={!task.nextInstance || !task.isActive}
+            className={`mt-0.5 shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+              task.nextInstance && task.isActive
+                ? 'border-green-500 hover:bg-green-50 text-green-500 cursor-pointer'
+                : 'border-slate-200 text-slate-200 cursor-not-allowed'
+            }`}
+            title={task.nextInstance ? 'Complete task' : 'No pending instance'}
+          >
+            <CheckCircle2 className="w-4 h-4" />
+          </button>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <h3 className="font-medium text-slate-900">{task.name}</h3>
+                {task.description && (
+                  <p className="text-sm text-slate-500 mt-0.5">{task.description}</p>
                 )}
-                {task.assignedDepartment?.name || task.assignedUser?.name}
-              </span>
+                <div className="flex items-center gap-2 mt-2 flex-wrap">
+                  {/* Assignment indicator */}
+                  <span className="text-sm text-slate-600">
+                    {task.assignedDepartment?.name || task.assignedUser?.name}
+                  </span>
 
-              {/* Recurrence badge */}
-              <Badge variant="outline" className="text-xs">
-                {getRecurrenceLabel(task.recurrence)}
+                  {/* Recurrence badge */}
+                  <Badge variant="outline" className="text-xs">
+                    {getRecurrenceLabel(task.recurrence)}
+                  </Badge>
+
+                  {/* Time badge */}
+                  {task.scheduledTimes && task.scheduledTimes.length > 0 && (
+                    <Badge variant="secondary" className="text-xs">
+                      <Clock className="w-3 h-3 mr-1" />
+                      {task.scheduledTimes.length === 1
+                        ? formatTime(task.scheduledTimes[0])
+                        : `${task.scheduledTimes.length} times`
+                      }
+                    </Badge>
+                  )}
+
+                  {/* Label badge */}
+                  {task.label && (
+                    <Badge variant="secondary" className="text-xs">
+                      {task.label.name}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+              <Badge variant={task.isActive ? 'default' : 'secondary'} className="ml-2 shrink-0">
+                {task.isActive ? 'Active' : 'Inactive'}
               </Badge>
-
-              {/* Time badge */}
-              {task.scheduledTimes && task.scheduledTimes.length > 0 && (
-                <Badge variant="secondary" className="text-xs">
-                  <Clock className="w-3 h-3 mr-1" />
-                  {task.scheduledTimes.length === 1
-                    ? formatTime(task.scheduledTimes[0])
-                    : `${task.scheduledTimes.length} times`
-                  }
-                </Badge>
-              )}
-
-              {/* Label badge */}
-              {task.label && (
-                <Badge variant="secondary" className="text-xs">
-                  {task.label.name}
-                </Badge>
-              )}
             </div>
           </div>
-          <Badge variant={task.isActive ? 'default' : 'secondary'} className="ml-2 shrink-0">
-            {task.isActive ? 'Active' : 'Inactive'}
-          </Badge>
         </div>
       </CardContent>
     </Card>
@@ -435,20 +527,64 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-6">
+      {/* Impersonation banner */}
+      {viewingAsUser && (
+        <div className="flex items-center justify-between p-3 bg-amber-50 border border-amber-200 rounded-lg">
+          <div className="flex items-center gap-2 text-amber-700">
+            <Eye className="w-4 h-4" />
+            <span className="text-sm font-medium">Viewing as {viewingAsUser.name}</span>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewingAsUserId('')}
+            className="text-amber-700 hover:text-amber-900 hover:bg-amber-100"
+          >
+            Exit
+          </Button>
+        </div>
+      )}
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Tasks</h1>
           <p className="text-slate-500">Manage recurring tasks</p>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={(open) => {
-          setDialogOpen(open)
-          if (!open) resetForm()
-        }}>
-          <DialogTrigger asChild>
-            <Button disabled={routines.length === 0 || departments.length === 0}>
-              Add task
-            </Button>
-          </DialogTrigger>
+        <div className="flex gap-2">
+          {/* Impersonation dropdown - only for admins */}
+          {currentUser?.role === 'admin' && users.length > 1 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <Eye className="w-4 h-4 mr-2" />
+                  Impersonate
+                  <ChevronDown className="w-4 h-4 ml-2" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {users
+                  .filter(u => u.id !== currentUser.id)
+                  .map(u => (
+                    <DropdownMenuItem
+                      key={u.id}
+                      onClick={() => setViewingAsUserId(u.id)}
+                    >
+                      {u.name}
+                    </DropdownMenuItem>
+                  ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+
+          <Dialog open={dialogOpen} onOpenChange={(open) => {
+            setDialogOpen(open)
+            if (!open) resetForm()
+          }}>
+            <DialogTrigger asChild>
+              <Button disabled={routines.length === 0 || departments.length === 0}>
+                Add task
+              </Button>
+            </DialogTrigger>
           <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Add task</DialogTitle>
@@ -713,6 +849,7 @@ export default function TasksPage() {
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       {/* Filter chips bar */}

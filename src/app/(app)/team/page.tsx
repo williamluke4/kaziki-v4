@@ -1,9 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import {
   Dialog,
   DialogContent,
@@ -21,6 +23,7 @@ import {
 import { UserEditModal } from '@/components/user-edit-modal'
 import { Permissions } from '@/lib/types'
 import { Pencil } from 'lucide-react'
+import { toast } from 'sonner'
 
 interface User {
   id: string
@@ -29,6 +32,8 @@ interface User {
   role: 'admin' | 'manager' | 'user'
   permissions?: Permissions
   departments: { id: string; name: string }[]
+  isPending?: boolean
+  inviteToken?: string
 }
 
 interface Invite {
@@ -57,9 +62,11 @@ export default function TeamPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
+  const [newMemberName, setNewMemberName] = useState('')
   const [selectedRole, setSelectedRole] = useState<'manager' | 'user'>('user')
   const [selectedDepts, setSelectedDepts] = useState<string[]>([])
   const [newInviteLink, setNewInviteLink] = useState('')
+  const [createError, setCreateError] = useState('')
 
   // User edit modal state
   const [editingUser, setEditingUser] = useState<User | null>(null)
@@ -96,14 +103,21 @@ export default function TeamPage() {
     }
   }
 
-  const handleCreateInvite = async () => {
+  const handleCreateMember = async () => {
+    if (!newMemberName.trim()) {
+      setCreateError('Name is required')
+      return
+    }
+
     setIsCreating(true)
+    setCreateError('')
 
     try {
-      const response = await fetch('/api/invites', {
+      const response = await fetch('/api/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          name: newMemberName.trim(),
           role: selectedRole,
           departmentIds: selectedDepts
         })
@@ -112,12 +126,17 @@ export default function TeamPage() {
       const data = await response.json()
 
       if (data.success) {
-        const inviteUrl = `${window.location.origin}/invite/${data.data.token}`
+        const inviteUrl = `${window.location.origin}/invite/${data.data.inviteToken}`
         setNewInviteLink(inviteUrl)
-        setInvites([data.data, ...invites])
+        // Add the new pending user to the list
+        setUsers([...users, data.data])
+        toast.success(`${data.data.name} added to team`)
+      } else {
+        setCreateError(data.error || 'Failed to create team member')
       }
     } catch (err) {
-      console.error('Failed to create invite:', err)
+      console.error('Failed to create team member:', err)
+      setCreateError('Something went wrong')
     } finally {
       setIsCreating(false)
     }
@@ -156,6 +175,27 @@ export default function TeamPage() {
 
   const canManageUsers = currentUser?.role === 'admin' || currentUser?.permissions?.canManageUsers
 
+  // Group users by department
+  const groupedUsers = useMemo(() => {
+    const singleDept: Record<string, User[]> = {}
+    const multipleDepts: User[] = []
+    const unassigned: User[] = []
+
+    users.forEach(user => {
+      if (user.departments.length === 0) {
+        unassigned.push(user)
+      } else if (user.departments.length === 1) {
+        const deptName = user.departments[0].name
+        if (!singleDept[deptName]) singleDept[deptName] = []
+        singleDept[deptName].push(user)
+      } else {
+        multipleDepts.push(user)
+      }
+    })
+
+    return { singleDept, multipleDepts, unassigned }
+  }, [users])
+
   if (isLoading) {
     return <div className="text-center py-12 text-slate-500">Loading...</div>
   }
@@ -172,22 +212,24 @@ export default function TeamPage() {
             setDialogOpen(open)
             if (!open) {
               setNewInviteLink('')
+              setNewMemberName('')
               setSelectedRole('user')
               setSelectedDepts([])
+              setCreateError('')
             }
           }}>
             <DialogTrigger asChild>
-              <Button>Invite team member</Button>
+              <Button>Add Team Member</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Create invite link</DialogTitle>
+                <DialogTitle>Add Team Member</DialogTitle>
               </DialogHeader>
 
               {newInviteLink ? (
                 <div className="space-y-4">
                   <p className="text-sm text-slate-500">
-                    Share this link with your team member:
+                    Share this link with <span className="font-medium">{newMemberName}</span>:
                   </p>
                   <div className="flex gap-2">
                     <input
@@ -196,18 +238,22 @@ export default function TeamPage() {
                       readOnly
                       className="flex-1 px-3 py-2 text-sm bg-slate-50 border rounded-md"
                     />
-                    <Button onClick={() => copyToClipboard(newInviteLink)}>
+                    <Button onClick={() => {
+                      copyToClipboard(newInviteLink)
+                      toast.success('Link copied!')
+                    }}>
                       Copy
                     </Button>
                   </div>
                   <p className="text-xs text-slate-400">
-                    Link expires in 7 days
+                    Link expires in 7 days. They&apos;ll just need to set their PIN.
                   </p>
                   <Button
                     variant="outline"
                     className="w-full"
                     onClick={() => {
                       setNewInviteLink('')
+                      setNewMemberName('')
                       setDialogOpen(false)
                     }}
                   >
@@ -217,7 +263,18 @@ export default function TeamPage() {
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium">Role</label>
+                    <Label htmlFor="member-name">Name</Label>
+                    <Input
+                      id="member-name"
+                      value={newMemberName}
+                      onChange={(e) => setNewMemberName(e.target.value)}
+                      placeholder="e.g., John"
+                      className="mt-1"
+                    />
+                  </div>
+
+                  <div>
+                    <Label>Role</Label>
                     <Select value={selectedRole} onValueChange={(v) => setSelectedRole(v as 'manager' | 'user')}>
                       <SelectTrigger className="mt-1">
                         <SelectValue />
@@ -231,7 +288,7 @@ export default function TeamPage() {
 
                   {departments.length > 0 && (
                     <div>
-                      <label className="text-sm font-medium">Departments (optional)</label>
+                      <Label>Departments (optional)</Label>
                       <div className="mt-2 space-y-2">
                         {departments.map(dept => (
                           <label key={dept.id} className="flex items-center gap-2">
@@ -254,12 +311,14 @@ export default function TeamPage() {
                     </div>
                   )}
 
+                  {createError && <p className="text-red-500 text-sm">{createError}</p>}
+
                   <div className="flex justify-end gap-2">
                     <Button variant="outline" onClick={() => setDialogOpen(false)}>
                       Cancel
                     </Button>
-                    <Button onClick={handleCreateInvite} disabled={isCreating}>
-                      {isCreating ? 'Creating...' : 'Create invite'}
+                    <Button onClick={handleCreateMember} disabled={isCreating}>
+                      {isCreating ? 'Adding...' : 'Add Member'}
                     </Button>
                   </div>
                 </div>
@@ -278,38 +337,134 @@ export default function TeamPage() {
           {users.length === 0 ? (
             <p className="text-slate-500">No team members yet.</p>
           ) : (
-            <div className="space-y-3">
-              {users.map((user) => (
-                <div key={user.id} className="flex items-center justify-between py-2 border-b last:border-0">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium text-slate-900">{user.name}</p>
-                      {user.id === currentUser?.id && (
-                        <Badge variant="outline" className="text-xs">You</Badge>
-                      )}
+            <div className="space-y-6">
+              {/* Users grouped by single department */}
+              {Object.entries(groupedUsers.singleDept)
+                .sort(([a], [b]) => a.localeCompare(b))
+                .map(([deptName, deptUsers]) => (
+                  <div key={deptName}>
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-sm font-semibold text-slate-700">{deptName}</span>
+                      <div className="flex-1 h-px bg-slate-200" />
                     </div>
-                    <p className="text-sm text-slate-500 truncate">
-                      {user.departments.length > 0
-                        ? user.departments.map(d => d.name).join(', ')
-                        : 'No department'}
-                    </p>
+                    <div className="space-y-3">
+                      {deptUsers.map((user) => (
+                        <div key={user.id} className="flex items-center justify-between py-2">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium text-slate-900">{user.name}</p>
+                              {user.id === currentUser?.id && (
+                                <Badge variant="outline" className="text-xs">You</Badge>
+                              )}
+                              {user.isPending && (
+                                <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">Pending</Badge>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                              {user.role}
+                            </Badge>
+                            {canManageUsers && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEditUser(user)}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
-                      {user.role}
-                    </Badge>
-                    {canManageUsers && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleEditUser(user)}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                    )}
+                ))}
+
+              {/* Users in multiple departments */}
+              {groupedUsers.multipleDepts.length > 0 && (
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-sm font-semibold text-slate-700">Multiple Departments</span>
+                    <div className="flex-1 h-px bg-slate-200" />
+                  </div>
+                  <div className="space-y-3">
+                    {groupedUsers.multipleDepts.map((user) => (
+                      <div key={user.id} className="flex items-center justify-between py-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium text-slate-900">{user.name}</p>
+                            {user.id === currentUser?.id && (
+                              <Badge variant="outline" className="text-xs">You</Badge>
+                            )}
+                            {user.isPending && (
+                              <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">Pending</Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-slate-500 truncate">
+                            {user.departments.map(d => d.name).join(', ')}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                            {user.role}
+                          </Badge>
+                          {canManageUsers && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEditUser(user)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
+              )}
+
+              {/* Unassigned users */}
+              {groupedUsers.unassigned.length > 0 && (
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-sm font-semibold text-slate-500">Unassigned</span>
+                    <div className="flex-1 h-px bg-slate-200" />
+                  </div>
+                  <div className="space-y-3">
+                    {groupedUsers.unassigned.map((user) => (
+                      <div key={user.id} className="flex items-center justify-between py-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium text-slate-900">{user.name}</p>
+                            {user.id === currentUser?.id && (
+                              <Badge variant="outline" className="text-xs">You</Badge>
+                            )}
+                            {user.isPending && (
+                              <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">Pending</Badge>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                            {user.role}
+                          </Badge>
+                          {canManageUsers && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEditUser(user)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </CardContent>

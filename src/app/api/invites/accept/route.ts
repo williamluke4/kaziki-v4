@@ -8,9 +8,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { token, name, pin } = body
 
-    if (!token || !name || !pin) {
+    if (!token || !pin) {
       return NextResponse.json(
-        { success: false, error: 'All fields are required' },
+        { success: false, error: 'Token and PIN are required' },
         { status: 400 }
       )
     }
@@ -18,6 +18,70 @@ export async function POST(request: NextRequest) {
     if (pin.length < 4 || pin.length > 6 || !/^\d+$/.test(pin)) {
       return NextResponse.json(
         { success: false, error: 'PIN must be 4-6 digits' },
+        { status: 400 }
+      )
+    }
+
+    // First, check for pending user (new flow: admin created user with name)
+    const pendingUser = await prisma.user.findFirst({
+      where: {
+        inviteToken: token,
+        pinHash: null,
+        inviteExpiresAt: { gt: new Date() }
+      },
+      include: { organisation: true }
+    })
+
+    if (pendingUser) {
+      // NEW FLOW: Just set PIN, clear invite token
+      const pinHash = await hashPin(pin)
+
+      const user = await prisma.user.update({
+        where: { id: pendingUser.id },
+        data: {
+          pinHash,
+          inviteToken: null,
+          inviteExpiresAt: null
+        }
+      })
+
+      const jwtToken = await createToken({
+        userId: user.id,
+        organisationId: pendingUser.organisationId,
+        role: user.role,
+        type: 'user'
+      })
+
+      const response = NextResponse.json({
+        success: true,
+        data: {
+          user: {
+            id: user.id,
+            name: user.name,
+            role: user.role
+          },
+          organisation: {
+            id: pendingUser.organisation.id,
+            name: pendingUser.organisation.name
+          }
+        }
+      })
+
+      response.cookies.set('kaziki-token', jwtToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 * 7,
+        path: '/'
+      })
+
+      return response
+    }
+
+    // EXISTING FLOW: Create new user from Invite record (name required)
+    if (!name) {
+      return NextResponse.json(
+        { success: false, error: 'Name is required' },
         { status: 400 }
       )
     }

@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label'
 import { PinPad } from '@/components/pin-pad'
 
 interface InviteData {
+  type?: 'pending_user' | 'invite'
+  userName?: string
   organisation: { id: string; name: string }
   role: string
 }
@@ -35,7 +37,13 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
 
       if (data.success) {
         setInviteData(data.data)
-        setStep('details')
+        // If pending user, skip name step and go to PIN
+        if (data.data.type === 'pending_user' && data.data.userName) {
+          setName(data.data.userName)
+          setStep('pin')
+        } else {
+          setStep('details')
+        }
       } else {
         setError(data.error || 'Invalid invite')
         setStep('invalid')
@@ -61,10 +69,15 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
     setError('')
 
     try {
+      // For pending users, don't send name (already set by admin)
+      const body = inviteData?.type === 'pending_user'
+        ? { token, pin }
+        : { token, name, pin }
+
       const response = await fetch('/api/invites/accept', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, name, pin })
+        body: JSON.stringify(body)
       })
 
       const data = await response.json()
@@ -117,18 +130,27 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
   }
 
   if (step === 'pin') {
+    const isPendingUser = inviteData?.type === 'pending_user'
+
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
-            <p className="text-slate-500">Join {inviteData?.organisation.name}</p>
+            {isPendingUser ? (
+              <>
+                <p className="text-slate-700 font-medium">Welcome, {name}!</p>
+                <p className="text-slate-500">Set your PIN to join {inviteData?.organisation.name}</p>
+              </>
+            ) : (
+              <p className="text-slate-500">Join {inviteData?.organisation.name}</p>
+            )}
           </div>
 
           <div className="bg-white rounded-lg border border-slate-200 p-8">
             <PinPad
               onComplete={handlePinComplete}
-              onCancel={() => setStep('details')}
+              onCancel={isPendingUser ? undefined : () => setStep('details')}
               confirmMode={true}
               title="Create a PIN"
               subtitle="4-6 digits"
@@ -138,7 +160,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
 
           {isSubmitting && (
             <div className="text-center mt-4 text-slate-500">
-              Creating your account...
+              {isPendingUser ? 'Setting up your account...' : 'Creating your account...'}
             </div>
           )}
         </div>

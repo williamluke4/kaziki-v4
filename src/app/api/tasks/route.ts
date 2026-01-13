@@ -26,14 +26,27 @@ export async function GET(request: NextRequest) {
         routine: { select: { id: true, name: true, isActive: true } },
         assignedDepartment: { select: { id: true, name: true } },
         assignedUser: { select: { id: true, name: true } },
-        label: { select: { id: true, name: true } }
+        label: { select: { id: true, name: true } },
+        instances: {
+          where: { status: 'pending' },
+          orderBy: { dueDate: 'asc' },
+          take: 1,
+          select: { id: true, dueDate: true, status: true }
+        }
       },
       orderBy: { name: 'asc' }
     })
 
+    // Transform to include nextInstance for easier frontend access
+    const tasksWithNextInstance = tasks.map(task => ({
+      ...task,
+      nextInstance: task.instances[0] || null,
+      instances: undefined // Remove the array
+    }))
+
     return NextResponse.json({
       success: true,
-      data: tasks
+      data: tasksWithNextInstance
     })
   } catch (error) {
     console.error('Get tasks error:', error)

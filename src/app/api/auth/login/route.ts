@@ -26,6 +26,14 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Check if user has set their PIN (not a pending user)
+    if (!user.pinHash) {
+      return NextResponse.json(
+        { success: false, error: 'Account not activated. Please use the invite link to set your PIN.' },
+        { status: 401 }
+      )
+    }
+
     const isValidPin = await verifyPin(pin, user.pinHash)
 
     if (!isValidPin) {

@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
 import {
   Dialog,
   DialogContent,
@@ -14,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog'
+import { Switch } from '@/components/ui/switch'
 
 interface Routine {
   id: string
@@ -162,29 +162,22 @@ export default function RoutinesPage() {
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between">
                   <CardTitle className="text-lg">{routine.name}</CardTitle>
-                  <Badge variant={routine.isActive ? 'default' : 'secondary'}>
-                    {routine.isActive ? 'Active' : 'Inactive'}
-                  </Badge>
+                  <Switch
+                    checked={routine.isActive}
+                    onCheckedChange={() => handleToggle(routine.id)}
+                    aria-label={`Toggle ${routine.name}`}
+                  />
                 </div>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-slate-500 mb-4">
                   {routine.taskCount} task{routine.taskCount !== 1 ? 's' : ''}
                 </p>
-                <div className="flex gap-2">
-                  <Button
-                    variant={routine.isActive ? 'outline' : 'default'}
-                    size="sm"
-                    onClick={() => handleToggle(routine.id)}
-                  >
-                    {routine.isActive ? 'Deactivate' : 'Activate'}
-                  </Button>
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link href={`/tasks?routineId=${routine.id}`}>
-                      View tasks
-                    </Link>
-                  </Button>
-                </div>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href={`/tasks?routineId=${routine.id}`}>
+                    View tasks
+                  </Link>
+                </Button>
               </CardContent>
             </Card>
           ))}
