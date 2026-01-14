@@ -1,10 +1,133 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { headers } from 'next/headers'
 
-export default function Home() {
+// Main Kaziki landing page (kaziki.app) - shows all products
+function KazikiMainLanding() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
-      {/* Header - glass effect like social.kaziki.app */}
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm">
+        <div className="container mx-auto px-4 h-16 flex justify-between items-center">
+          <Link href="/" className="text-2xl font-bold text-gray-900">
+            Kaziki
+          </Link>
+          <nav className="flex items-center gap-4">
+            <Link href="https://tasks.kaziki.app/login" className="text-slate-600 hover:text-slate-900">
+              Log in
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <main className="container mx-auto px-4 py-16 md:py-24">
+        <div className="max-w-3xl mx-auto text-center">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 mb-6 leading-tight">
+            Simple tools for<br />
+            <span className="text-blue-600">small businesses</span>
+          </h1>
+          <p className="text-xl text-slate-600 mb-12 max-w-2xl mx-auto">
+            Kaziki builds helpful business tools designed for small teams.
+            No complexity, no steep learning curves — just tools that work.
+          </p>
+        </div>
+
+        {/* Products */}
+        <section className="mt-8 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Kaziki Tasks */}
+            <Link
+              href="https://tasks.kaziki.app"
+              className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-lg transition-all group"
+            >
+              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-blue-200 transition-colors">
+                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Tasks</h3>
+              <p className="text-slate-600 mb-4">
+                Recurring task management for hospitality teams and facilities managers.
+              </p>
+              <span className="text-blue-600 font-medium group-hover:underline">
+                Learn more →
+              </span>
+            </Link>
+
+            {/* Kaziki Social */}
+            <Link
+              href="https://social.kaziki.app"
+              className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-lg transition-all group"
+            >
+              <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-purple-200 transition-colors">
+                <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Social</h3>
+              <p className="text-slate-600 mb-4">
+                Simple social media management for small businesses.
+              </p>
+              <span className="text-purple-600 font-medium group-hover:underline">
+                Learn more →
+              </span>
+            </Link>
+
+            {/* Kaziki Gate */}
+            <Link
+              href="https://gate.kaziki.app"
+              className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-lg transition-all group"
+            >
+              <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-amber-200 transition-colors">
+                <svg className="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Gate</h3>
+              <p className="text-slate-600 mb-4">
+                Visitor management for properties, estates, and organizations.
+              </p>
+              <span className="text-amber-600 font-medium group-hover:underline">
+                Learn more →
+              </span>
+            </Link>
+          </div>
+        </section>
+
+        {/* About */}
+        <section className="mt-24 max-w-2xl mx-auto text-center">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">Built for small teams</h2>
+          <p className="text-slate-600">
+            Every Kaziki tool is designed with small businesses in mind. Simple pricing,
+            easy setup, and no enterprise complexity. Just the features you need.
+          </p>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="container mx-auto px-4 py-12 mt-24 border-t border-slate-200">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="text-slate-600">
+            <span className="font-semibold text-gray-900">Kaziki</span>
+            <span className="ml-2">— Simple tools for small businesses</span>
+          </div>
+          <div className="flex gap-6 text-slate-500">
+            <Link href="https://tasks.kaziki.app" className="hover:text-slate-900">Tasks</Link>
+            <Link href="https://social.kaziki.app" className="hover:text-slate-900">Social</Link>
+            <Link href="https://gate.kaziki.app" className="hover:text-slate-900">Gate</Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}
+
+// Kaziki Tasks landing page (tasks.kaziki.app)
+function KazikiTasksLanding() {
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
+      {/* Header - glass effect */}
       <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm">
         <div className="container mx-auto px-4 h-16 flex justify-between items-center">
           <Link href="/" className="text-2xl font-bold">
@@ -16,7 +139,7 @@ export default function Home() {
               Log in
             </Link>
             <Button asChild>
-              <Link href="/signup">Start free trial</Link>
+              <Link href="/signup">Get started free</Link>
             </Button>
           </nav>
         </div>
@@ -35,7 +158,7 @@ export default function Home() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" asChild>
-              <Link href="/signup">Start your 14-day free trial</Link>
+              <Link href="/signup">Get started for free</Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link href="#features">See how it works</Link>
@@ -43,14 +166,12 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Features - styled like social.kaziki.app with circular icons */}
+        {/* Features - icons without circles */}
         <section id="features" className="mt-24 max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
-            <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mb-4">
-              <svg className="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-            </div>
+            <svg className="w-8 h-8 text-blue-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
             <h3 className="text-lg font-semibold text-slate-900 mb-2">Set it and forget it</h3>
             <p className="text-slate-600">
               Daily, weekly, monthly — tasks repeat whenever you need them to.
@@ -58,11 +179,9 @@ export default function Home() {
           </div>
 
           <div className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
-            <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mb-4">
-              <svg className="w-7 h-7 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-            </div>
+            <svg className="w-8 h-8 text-green-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
             <h3 className="text-lg font-semibold text-slate-900 mb-2">Group tasks into routines</h3>
             <p className="text-slate-600">
               Create routines. Toggle them on and off. Staff only see tasks from active routines.
@@ -70,11 +189,9 @@ export default function Home() {
           </div>
 
           <div className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
-            <div className="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center mb-4">
-              <svg className="w-7 h-7 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-              </svg>
-            </div>
+            <svg className="w-8 h-8 text-amber-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
             <h3 className="text-lg font-semibold text-slate-900 mb-2">Zero friction login</h3>
             <p className="text-slate-600">
               Staff sign in with a name and a PIN. Works on personal devices or a shared tablet.
@@ -82,11 +199,9 @@ export default function Home() {
           </div>
 
           <div className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
-            <div className="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center mb-4">
-              <svg className="w-7 h-7 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-            </div>
+            <svg className="w-8 h-8 text-purple-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
             <h3 className="text-lg font-semibold text-slate-900 mb-2">Works on any device</h3>
             <p className="text-slate-600">
               Staff use their phones. Set up a shared tablet. No apps to install.
@@ -131,7 +246,7 @@ export default function Home() {
                 </li>
               </ul>
               <Button size="lg" className="w-full" asChild>
-                <Link href="/signup">Start free trial</Link>
+                <Link href="/signup">Get started free</Link>
               </Button>
             </div>
 
@@ -165,7 +280,7 @@ export default function Home() {
                 </li>
               </ul>
               <Button size="lg" className="w-full" asChild>
-                <Link href="/signup">Start free trial</Link>
+                <Link href="/signup">Get started free</Link>
               </Button>
             </div>
           </div>
@@ -183,9 +298,23 @@ export default function Home() {
           <div className="flex gap-6 text-slate-500">
             <Link href="/login" className="hover:text-slate-900">Log in</Link>
             <Link href="/signup" className="hover:text-slate-900">Sign up</Link>
+            <Link href="https://kaziki.app" className="hover:text-slate-900">Kaziki</Link>
           </div>
         </div>
       </footer>
     </div>
   )
+}
+
+export default async function Home() {
+  const headersList = await headers()
+  const host = headersList.get('host') || ''
+
+  // Show main landing page for kaziki.app, tasks landing for tasks.kaziki.app
+  if (host === 'kaziki.app' || host === 'www.kaziki.app') {
+    return <KazikiMainLanding />
+  }
+
+  // Default to tasks landing (for tasks.kaziki.app or localhost)
+  return <KazikiTasksLanding />
 }
