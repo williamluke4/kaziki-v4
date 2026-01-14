@@ -306,9 +306,18 @@ function KazikiTasksLanding() {
   )
 }
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
   const headersList = await headers()
   const host = headersList.get('host') || ''
+  const params = await searchParams
+
+  // Allow preview via query param: ?preview=main or ?preview=tasks
+  if (params.preview === 'main') {
+    return <KazikiMainLanding />
+  }
+  if (params.preview === 'tasks') {
+    return <KazikiTasksLanding />
+  }
 
   // Show main landing page for kaziki.app, tasks landing for tasks.kaziki.app
   if (host === 'kaziki.app' || host === 'www.kaziki.app') {
