@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Building2, CreditCard, QrCode } from 'lucide-react'
+import { Building2, CreditCard, QrCode, Sparkles, CheckCircle, Clock } from 'lucide-react'
 
 interface Organisation {
   id: string
@@ -17,8 +17,15 @@ interface Organisation {
   trialEndDate: string
 }
 
+interface SocialCredits {
+  actualBalance: number
+  displayedBalance: number
+  multiplier: number
+}
+
 export default function SettingsPage() {
   const [org, setOrg] = useState<Organisation | null>(null)
+  const [socialCredits, setSocialCredits] = useState<SocialCredits | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [name, setName] = useState('')
@@ -26,6 +33,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     fetchOrg()
+    fetchSocialCredits()
   }, [])
 
   const fetchOrg = async () => {
@@ -40,6 +48,19 @@ export default function SettingsPage() {
       console.error('Failed to fetch org:', err)
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const fetchSocialCredits = async () => {
+    try {
+      const response = await fetch('/api/social/credits')
+      const data = await response.json()
+      if (data.success) {
+        setSocialCredits(data.data)
+      }
+    } catch (err) {
+      // Social credits may not be available for non-admins, that's OK
+      console.error('Failed to fetch social credits:', err)
     }
   }
 
@@ -136,6 +157,78 @@ export default function SettingsPage() {
                   Trial ends: {new Date(org.trialEndDate).toLocaleDateString()}
                 </p>
               )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Kaziki Account - Unified view */}
+        <Card className="lg:col-span-2 rounded-xl border shadow-sm bg-gradient-to-br from-slate-50 to-white">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <CardTitle className="text-lg">Your Kaziki Account</CardTitle>
+                <p className="text-sm text-slate-500">Manage your products</p>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Kaziki Tasks */}
+              <div className="p-4 bg-white rounded-xl border">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="font-semibold text-gray-900">Kaziki</span>
+                  <span className="font-semibold text-blue-600">Tasks</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  {org?.billingStatus === 'active' ? (
+                    <>
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <span className="text-green-700">Active subscription</span>
+                    </>
+                  ) : org?.billingStatus === 'trial' ? (
+                    <>
+                      <Clock className="w-4 h-4 text-amber-500" />
+                      <span className="text-amber-700">
+                        Trial ends {new Date(org.trialEndDate).toLocaleDateString()}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Clock className="w-4 h-4 text-slate-400" />
+                      <span className="text-slate-500 capitalize">{org?.billingStatus}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Kaziki Social */}
+              <div className="p-4 bg-white rounded-xl border">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="font-semibold text-gray-900">Kaziki</span>
+                  <span className="font-semibold text-purple-600">Social</span>
+                </div>
+                {socialCredits ? (
+                  <div className="space-y-2">
+                    <p className="text-2xl font-bold text-slate-900">
+                      ${socialCredits.displayedBalance.toFixed(2)}
+                    </p>
+                    <p className="text-xs text-slate-500">credits available</p>
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-500">Credits available for admins</p>
+                )}
+              </div>
+            </div>
+
+            {/* Unified subscription teaser */}
+            <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-100">
+              <p className="text-sm text-blue-700 flex items-center gap-2">
+                <Sparkles className="w-4 h-4" />
+                Unified subscription coming soon
+              </p>
             </div>
           </CardContent>
         </Card>
