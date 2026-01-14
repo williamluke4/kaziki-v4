@@ -32,7 +32,7 @@ import { FrequencyType, RecurrenceConfig } from '@/lib/types'
 import { InlineCreateRoutine } from '@/components/inline-create-routine'
 import { InlineCreateDepartment } from '@/components/inline-create-department'
 import { InlineCreateLabel } from '@/components/inline-create-label'
-import { Clock, ChevronDown, X, Check, Eye } from 'lucide-react'
+import { Clock, ChevronDown, X, Check, Eye, RefreshCw } from 'lucide-react'
 import { format, isToday } from 'date-fns'
 import { toast } from 'sonner'
 
@@ -116,6 +116,9 @@ export default function TasksPage() {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
   const [viewingAsUserId, setViewingAsUserId] = useState<string>('')
   const viewingAsUser = users.find(u => u.id === viewingAsUserId)
+
+  // Regenerate instances state
+  const [isRegenerating, setIsRegenerating] = useState(false)
 
   // New task form
   const [taskName, setTaskName] = useState('')
@@ -474,6 +477,27 @@ export default function TasksPage() {
     }
   }
 
+  const handleRegenerateInstances = async () => {
+    setIsRegenerating(true)
+    try {
+      const response = await fetch('/api/tasks/regenerate-instances', {
+        method: 'POST'
+      })
+      const data = await response.json()
+
+      if (data.success) {
+        toast.success(`Fixed ${data.data.instancesGenerated} task(s)`)
+        fetchData() // Refresh the task list
+      } else {
+        toast.error(data.error || 'Failed to regenerate instances')
+      }
+    } catch {
+      toast.error('Failed to regenerate instances')
+    } finally {
+      setIsRegenerating(false)
+    }
+  }
+
   if (isLoading) {
     return <div className="text-center py-12 text-slate-500">Loading...</div>
   }
@@ -588,29 +612,45 @@ export default function TasksPage() {
           <p className="text-slate-500">Manage recurring tasks</p>
         </div>
         <div className="flex gap-2">
-          {/* Impersonation dropdown - only for admins */}
-          {currentUser?.role === 'admin' && users.length > 1 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                  <Eye className="w-4 h-4 mr-2" />
-                  Impersonate
-                  <ChevronDown className="w-4 h-4 ml-2" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {users
-                  .filter(u => u.id !== currentUser.id)
-                  .map(u => (
-                    <DropdownMenuItem
-                      key={u.id}
-                      onClick={() => setViewingAsUserId(u.id)}
-                    >
-                      {u.name}
-                    </DropdownMenuItem>
-                  ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+          {/* Admin tools */}
+          {currentUser?.role === 'admin' && (
+            <>
+              {/* Fix tasks button */}
+              <Button
+                variant="outline"
+                onClick={handleRegenerateInstances}
+                disabled={isRegenerating}
+                title="Generate missing instances for tasks"
+              >
+                <RefreshCw className={`w-4 h-4 mr-2 ${isRegenerating ? 'animate-spin' : ''}`} />
+                Fix Tasks
+              </Button>
+
+              {/* Impersonation dropdown */}
+              {users.length > 1 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline">
+                      <Eye className="w-4 h-4 mr-2" />
+                      Impersonate
+                      <ChevronDown className="w-4 h-4 ml-2" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {users
+                      .filter(u => u.id !== currentUser.id)
+                      .map(u => (
+                        <DropdownMenuItem
+                          key={u.id}
+                          onClick={() => setViewingAsUserId(u.id)}
+                        >
+                          {u.name}
+                        </DropdownMenuItem>
+                      ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </>
           )}
 
           <Dialog open={dialogOpen} onOpenChange={(open) => {
