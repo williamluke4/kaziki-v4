@@ -1,0 +1,133 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import prisma from "@/lib/db";
+import { getSignedMediaUrl } from "@/lib/storage";
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await params;
+
+    const post = await prisma.post.findFirst({
+      where: {
+        id,
+        userId: session.user.id,
+      },
+    });
+
+    if (!post) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    // Generate fresh signed URL for media (valid for 1 hour)
+    let mediaUrl = post.mediaUrl;
+    if (post.mediaUrl && !post.mediaUrl.startsWith("http")) {
+      // mediaUrl is a storage key, generate signed URL
+      try {
+        mediaUrl = await getSignedMediaUrl(post.mediaUrl, 3600);
+      } catch (error) {
+        console.error("Failed to generate signed URL:", error);
+        // Keep the original URL if signed URL generation fails
+      }
+    }
+
+    return NextResponse.json({
+      ...post,
+      mediaUrl,
+      // Convert Decimal to number for JSON serialization
+      estimatedCost: post.estimatedCost ? Number(post.estimatedCost) : null,
+    });
+  } catch (error) {
+    console.error("Get post error:", error);
+    return NextResponse.json({ error: "Failed to get post" }, { status: 500 });
+  }
+}
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await params;
+    const body = await request.json();
+
+    // Verify ownership
+    const existingPost = await prisma.post.findFirst({
+      where: {
+        id,
+        userId: session.user.id,
+      },
+    });
+
+    if (!existingPost) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    // Update only allowed fields
+    const updatedPost = await prisma.post.update({
+      where: { id },
+      data: {
+        instagramCaption: body.instagramCaption,
+        instagramHashtags: body.instagramHashtags,
+        instagramIncluded: body.instagramIncluded,
+        facebookCaption: body.facebookCaption,
+        facebookHashtags: body.facebookHashtags,
+        facebookIncluded: body.facebookIncluded,
+        tiktokCaption: body.tiktokCaption,
+        tiktokHashtags: body.tiktokHashtags,
+        tiktokIncluded: body.tiktokIncluded,
+      },
+    });
+
+    return NextResponse.json(updatedPost);
+  } catch (error) {
+    console.error("Update post error:", error);
+    return NextResponse.json({ error: "Failed to update post" }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await params;
+
+    // Verify ownership
+    const existingPost = await prisma.post.findFirst({
+      where: {
+        id,
+        userId: session.user.id,
+      },
+    });
+
+    if (!existingPost) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    await prisma.post.delete({ where: { id } });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Delete post error:", error);
+    return NextResponse.json({ error: "Failed to delete post" }, { status: 500 });
+  }
+}

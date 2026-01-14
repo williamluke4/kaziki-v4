@@ -1,0 +1,282 @@
+{
+  "name": "Process Upload v3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "process-upload",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "id": "webhook-node"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://social.kaziki.app/api/internal/brand/{{ $json.body.user_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "name": "Get Brand Context",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 200],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3ObHDcVHgAGBG1FX",
+          "name": "Internal API Key"
+        }
+      },
+      "id": "get-brand-context"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://social.kaziki.app/api/internal/media",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"mediaKey\": \"{{ $('Webhook').item.json.body.media_key }}\", \"expiresIn\": 3600}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Get Signed URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 400],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3ObHDcVHgAGBG1FX",
+          "name": "Internal API Key"
+        }
+      },
+      "id": "get-signed-url"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "check-signed-url",
+              "leftValue": "={{ $json.signedUrl }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Has Signed URL?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 400],
+      "id": "if-has-signed-url"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.signedUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "name": "Download Media",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 350],
+      "id": "download-media"
+    },
+    {
+      "parameters": {
+        "mode": "binaryToJson",
+        "convertAllData": false,
+        "sourceKey": "data",
+        "options": {
+          "encoding": "base64"
+        }
+      },
+      "name": "Binary to Base64",
+      "type": "n8n-nodes-base.moveBinaryData",
+      "typeVersion": 1.1,
+      "position": [1100, 350],
+      "id": "binary-to-base64"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "chooseBranchMode": "waitForAll",
+        "output": "empty",
+        "options": {}
+      },
+      "name": "Wait For Both",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [1320, 300],
+      "id": "merge-wait-for-both"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const webhookData = $('Webhook').first().json.body;\nconst brandData = $('Get Brand Context').first().json;\n\n// Try to get base64 data from Binary to Base64 node\nlet base64 = '';\nlet mimeType = 'image/jpeg';\nlet hasMedia = false;\n\ntry {\n  const binaryItems = $('Binary to Base64').all();\n  if (binaryItems && binaryItems.length > 0) {\n    const item = binaryItems[0].json;\n    if (item.data) {\n      base64 = item.data;\n      mimeType = item.mimeType || 'image/jpeg';\n      hasMedia = true;\n    }\n  }\n} catch (e) {\n  // No media - continue without it\n}\n\nlet brandContext = '';\nif (brandData && brandData.businessName) {\n  brandContext = `## BRAND CONTEXT\\n- Business: ${brandData.businessName}\\n- Industry: ${brandData.industry || 'Not specified'}\\n- Tone: ${brandData.primaryTone || 'friendly'}`;\n} else {\n  brandContext = '## BRAND CONTEXT\\nNo brand profile - create broadly appealing content.';\n}\n\nconst userContext = webhookData.user_context ? `\\n## USER INSTRUCTIONS\\n${webhookData.user_context}` : '';\n\n// Build Claude API body\nlet claudeMessages;\nif (hasMedia) {\n  claudeMessages = [{\n    role: 'user',\n    content: [\n      {type: 'image', source: {type: 'base64', media_type: mimeType, data: base64}},\n      {type: 'text', text: `Create social media posts for this image.\\n\\n${brandContext}${userContext}\\n\\nRespond with JSON only:\\n{\"imageAnalysis\": \"...\", \"instagram\": {\"caption\": \"...\", \"hashtags\": [\"...\"]}, \"facebook\": {\"caption\": \"...\", \"hashtags\": []}, \"tiktok\": {\"caption\": \"...\", \"hashtags\": [\"...\"]}}`}\n    ]\n  }];\n} else {\n  claudeMessages = [{\n    role: 'user',\n    content: `Create test social media posts (no image available).\\n\\n${brandContext}${userContext}\\n\\nRespond with JSON only:\\n{\"imageAnalysis\": \"No image provided\", \"instagram\": {\"caption\": \"...\", \"hashtags\": [\"...\"]}, \"facebook\": {\"caption\": \"...\", \"hashtags\": []}, \"tiktok\": {\"caption\": \"...\", \"hashtags\": [\"...\"]}}`\n  }];\n}\n\nconst claudeBody = {\n  model: 'claude-sonnet-4-20250514',\n  max_tokens: 2048,\n  messages: claudeMessages\n};\n\nreturn {\n  json: {\n    postId: webhookData.post_id,\n    userId: webhookData.user_id,\n    hasMedia,\n    claudeBody: JSON.stringify(claudeBody)\n  }\n};"
+      },
+      "name": "Prepare Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1540, 300],
+      "id": "prepare-data"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.claudeBody }}",
+        "options": {}
+      },
+      "name": "Generate Posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1760, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Wqd9o2LRWgi5t4pp",
+          "name": "Anthropic API Key"
+        }
+      },
+      "id": "generate-posts"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const response = $('Generate Posts').first().json;\nconst prepData = $('Prepare Data').first().json;\n\nlet content = response?.content?.[0]?.text || '';\nlet posts;\ntry {\n  let jsonStr = content;\n  if (content.includes('```json')) jsonStr = content.split('```json')[1].split('```')[0];\n  else if (content.includes('```')) jsonStr = content.split('```')[1].split('```')[0];\n  posts = JSON.parse(jsonStr.trim());\n} catch (e) {\n  posts = {imageAnalysis: 'Parse error: ' + e.message, instagram: {caption: '', hashtags: []}, facebook: {caption: '', hashtags: []}, tiktok: {caption: '', hashtags: []}};\n}\n\nreturn {\n  json: {\n    postId: prepData.postId,\n    updatePayload: {\n      status: 'ready',\n      imageAnalysis: posts.imageAnalysis || '',\n      instagramCaption: posts.instagram?.caption || '',\n      instagramHashtags: posts.instagram?.hashtags || [],\n      facebookCaption: posts.facebook?.caption || '',\n      facebookHashtags: posts.facebook?.hashtags || [],\n      tiktokCaption: posts.tiktok?.caption || '',\n      tiktokHashtags: posts.tiktok?.hashtags || []\n    }\n  }\n};"
+      },
+      "name": "Parse Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1980, 300],
+      "id": "parse-response"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://social.kaziki.app/api/internal/posts/{{ $json.postId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.updatePayload) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Update Post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2200, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3ObHDcVHgAGBG1FX",
+          "name": "Internal API Key"
+        }
+      },
+      "id": "update-post"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"success\": true, \"postId\": \"{{ $('Webhook').first().json.body.post_id }}\", \"hasMedia\": {{ $('Prepare Data').first().json.hasMedia }}}"
+      },
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2420, 300],
+      "id": "respond-node"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {"node": "Get Brand Context", "type": "main", "index": 0},
+          {"node": "Get Signed URL", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Get Brand Context": {
+      "main": [[{"node": "Wait For Both", "type": "main", "index": 0}]]
+    },
+    "Get Signed URL": {
+      "main": [[{"node": "Has Signed URL?", "type": "main", "index": 0}]]
+    },
+    "Has Signed URL?": {
+      "main": [
+        [{"node": "Download Media", "type": "main", "index": 0}],
+        [{"node": "Wait For Both", "type": "main", "index": 1}]
+      ]
+    },
+    "Download Media": {
+      "main": [[{"node": "Binary to Base64", "type": "main", "index": 0}]]
+    },
+    "Binary to Base64": {
+      "main": [[{"node": "Wait For Both", "type": "main", "index": 1}]]
+    },
+    "Wait For Both": {
+      "main": [[{"node": "Prepare Data", "type": "main", "index": 0}]]
+    },
+    "Prepare Data": {
+      "main": [[{"node": "Generate Posts", "type": "main", "index": 0}]]
+    },
+    "Generate Posts": {
+      "main": [[{"node": "Parse Response", "type": "main", "index": 0}]]
+    },
+    "Parse Response": {
+      "main": [[{"node": "Update Post", "type": "main", "index": 0}]]
+    },
+    "Update Post": {
+      "main": [[{"node": "Respond", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

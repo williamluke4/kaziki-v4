@@ -1,0 +1,244 @@
+// Kaziki Social - Database Schema
+// Social media post generator for Instagram, Facebook, and TikTok
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// USER & AUTHENTICATION
+// ============================================
+
+model User {
+  id                  String   @id @default(uuid())
+  email               String   @unique
+  name                String?
+  passwordHash        String?  // For email/password auth
+  creditBalance       Decimal  @default(0) @db.Decimal(10, 2)
+  whatsappNumber      String?
+  whatsappVerified    Boolean  @default(false)
+  onboardingComplete  Boolean  @default(false)
+  role                String   @default("user") // user, admin
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  // Relations
+  brandProfile        BrandProfile?
+  connectedAccounts   ConnectedAccount[]
+  posts               Post[]
+  transactions        Transaction[]
+  featureVotes        FeatureVote[]
+  sessions            Session[]
+  accounts            Account[]
+
+  @@map("users")
+}
+
+// NextAuth Account model for OAuth
+model Account {
+  id                 String  @id @default(uuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String? @db.Text
+  access_token       String? @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String? @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+// NextAuth Session model
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+// ============================================
+// BRAND PROFILE
+// ============================================
+
+model BrandProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  businessName    String?
+  description     String?
+  location        String?
+  industry        String?
+  website         String?
+
+  // Voice settings
+  primaryTone     String?  // warm_authority, playful_energy, quiet_luxury, none
+  toneModifiers   String[] // local_pride, aspirational, behind_the_scenes, educational
+  languages       String[] @default(["english"])
+  languageStyle   String   @default("single") // single, separate, mixed
+
+  // Assets
+  logoUrl         String?
+  brandColors     String[] // hex codes
+
+  // Constraints
+  noGoTopics      String[]
+
+  // Learned patterns (from brand analysis)
+  learnedPhrases  String[]
+  learnedHashtags String[]
+  emojiStyle      String   @default("minimal") // minimal, moderate, expressive
+  topThemes       Json?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("brand_profiles")
+}
+
+// ============================================
+// CONNECTED SOCIAL ACCOUNTS
+// ============================================
+
+model ConnectedAccount {
+  id               String    @id @default(uuid())
+  userId           String
+  platform         String    // instagram, facebook, tiktok
+  platformUserId   String?
+  platformUsername String?
+  accessToken      String?
+  refreshToken     String?
+  tokenExpiresAt   DateTime?
+  ayrshareProfileKey String? // Ayrshare profile key for this user
+  connectedAt      DateTime  @default(now())
+
+  // Relations
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform])
+  @@map("connected_accounts")
+}
+
+// ============================================
+// POSTS
+// ============================================
+
+model Post {
+  id                   String    @id @default(uuid())
+  userId               String
+  mediaUrl             String
+  mediaType            String    // image, video
+  mediaDurationSeconds Int?      // for videos
+  status               String    @default("pending") // pending, approved, scheduled, publishing, published, failed
+
+  // User-provided context for AI generation
+  userContext          String?   @db.Text  // "mention our sale", "announce event", etc.
+
+  // Generated content per platform
+  instagramCaption     String?   @db.Text
+  instagramHashtags    String[]
+  instagramIncluded    Boolean   @default(true)
+
+  facebookCaption      String?   @db.Text
+  facebookHashtags     String[]
+  facebookIncluded     Boolean   @default(true)
+
+  tiktokCaption        String?   @db.Text
+  tiktokHashtags       String[]
+  tiktokIncluded       Boolean   @default(true)
+
+  // Scheduling
+  scheduledFor         DateTime?
+  publishedAt          DateTime?
+
+  // Cost tracking
+  estimatedCost        Decimal?  @db.Decimal(10, 2)
+  actualCost           Decimal?  @db.Decimal(10, 2)
+
+  // AI metadata
+  imageAnalysis        String?   @db.Text
+  reviewNotes          String?   @db.Text
+
+  // Publishing results
+  publishResults       Json?     // Store results from Ayrshare
+
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  // Relations
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions         Transaction[]
+
+  @@index([userId, status])
+  @@index([scheduledFor])
+  @@map("posts")
+}
+
+// ============================================
+// TRANSACTIONS
+// ============================================
+
+model Transaction {
+  id          String   @id @default(uuid())
+  userId      String
+  amount      Decimal  @db.Decimal(10, 2) // positive = credit, negative = debit
+  type        String   // top_up, post, refund
+  description String?
+  postId      String?
+  createdAt   DateTime @default(now())
+
+  // Relations
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post        Post?    @relation(fields: [postId], references: [id])
+
+  @@index([userId])
+  @@map("transactions")
+}
+
+// ============================================
+// FEATURE VOTES
+// ============================================
+
+model FeatureVote {
+  id          String   @id @default(uuid())
+  featureSlug String
+  userId      String?
+  email       String?  // for non-logged-in voters
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  // Relations
+  user        User?    @relation(fields: [userId], references: [id])
+
+  @@map("feature_votes")
+}
+
+// ============================================
+// ADMIN SETTINGS
+// ============================================
+
+model AdminSetting {
+  key       String   @id
+  value     String   @db.Text
+  encrypted Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@map("admin_settings")
+}

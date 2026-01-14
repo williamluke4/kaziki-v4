@@ -1,0 +1,112 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import prisma from "@/lib/db";
+import { uploadMedia, validateMedia, getContentType, isVideo } from "@/lib/storage";
+import { calculateCostEstimate } from "@/lib/pricing";
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const formData = await request.formData();
+    const file = formData.get("file") as File;
+    const userContext = formData.get("context") as string | null;
+    const tone = formData.get("tone") as string | null;
+
+    // Platform selections (default to true if not specified)
+    const includeInstagram = formData.get("instagram") !== "false";
+    const includeFacebook = formData.get("facebook") !== "false";
+    const includeTiktok = formData.get("tiktok") !== "false";
+
+    if (!file) {
+      return NextResponse.json({ error: "No file provided" }, { status: 400 });
+    }
+
+    // Must select at least one platform
+    if (!includeInstagram && !includeFacebook && !includeTiktok) {
+      return NextResponse.json({ error: "Please select at least one platform" }, { status: 400 });
+    }
+
+    const contentType = file.type || getContentType(file.name);
+    const validation = validateMedia(contentType, file.size);
+
+    if (!validation.valid) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+
+    // Convert file to buffer
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    // Upload to Supabase Storage (private bucket)
+    const uploadResult = await uploadMedia(
+      buffer,
+      file.name,
+      contentType,
+      session.user.id
+    );
+
+    // Determine media type and calculate cost based on selected platforms
+    const mediaType = isVideo(contentType) ? "video" : "image";
+    const selectedPlatforms: string[] = [];
+    if (includeInstagram) selectedPlatforms.push("instagram");
+    if (includeFacebook) selectedPlatforms.push("facebook");
+    if (includeTiktok) selectedPlatforms.push("tiktok");
+    const estimate = calculateCostEstimate(mediaType, selectedPlatforms);
+
+    // Create post record - store the storage key, not the URL
+    const post = await prisma.post.create({
+      data: {
+        userId: session.user.id,
+        mediaUrl: uploadResult.key, // Store storage key, generate signed URLs on-demand
+        mediaType,
+        status: "processing",
+        estimatedCost: estimate.userPrice,
+        userContext: userContext || null,
+        instagramIncluded: includeInstagram,
+        facebookIncluded: includeFacebook,
+        tiktokIncluded: includeTiktok,
+      },
+    });
+
+    // Trigger n8n webhook to process the upload
+    if (process.env.N8N_WEBHOOK_URL) {
+      fetch(`${process.env.N8N_WEBHOOK_URL}/process-upload`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.INTERNAL_API_KEY}`,
+        },
+        body: JSON.stringify({
+          post_id: post.id,
+          user_id: session.user.id,
+          media_key: uploadResult.key,
+          media_type: mediaType,
+          user_context: userContext || null,
+          tone: tone || "broadly_appealing",
+          platforms: {
+            instagram: includeInstagram,
+            facebook: includeFacebook,
+            tiktok: includeTiktok,
+          },
+        }),
+      }).catch(console.error); // Fire and forget
+    }
+
+    return NextResponse.json({
+      postId: post.id,
+      mediaUrl: uploadResult.signedUrl, // Return signed URL for immediate display
+      status: "processing",
+    });
+  } catch (error) {
+    console.error("Upload error:", error);
+    return NextResponse.json(
+      { error: "Upload failed" },
+      { status: 500 }
+    );
+  }
+}

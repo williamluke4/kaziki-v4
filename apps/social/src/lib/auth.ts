@@ -1,0 +1,151 @@
+import { NextAuthOptions } from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { compare, hash } from "bcryptjs";
+import prisma from "./db";
+
+export const authOptions: NextAuthOptions = {
+  providers: [
+    CredentialsProvider({
+      name: "credentials",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          throw new Error("Email and password are required");
+        }
+
+        const user = await prisma.user.findUnique({
+          where: { email: credentials.email },
+        });
+
+        if (!user || !user.passwordHash) {
+          throw new Error("Invalid email or password");
+        }
+
+        const isValid = await compare(credentials.password, user.passwordHash);
+
+        if (!isValid) {
+          throw new Error("Invalid email or password");
+        }
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          onboardingComplete: user.onboardingComplete,
+        };
+      },
+    }),
+  ],
+  callbacks: {
+    async jwt({ token, user, trigger, session }) {
+      if (user) {
+        token.id = user.id;
+        token.role = user.role;
+        token.onboardingComplete = user.onboardingComplete;
+      }
+
+      // Handle session updates (e.g., after onboarding)
+      if (trigger === "update" && session) {
+        token.onboardingComplete = session.onboardingComplete;
+      }
+
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
+        session.user.role = token.role as string;
+        session.user.onboardingComplete = token.onboardingComplete as boolean;
+      }
+      return session;
+    },
+  },
+  pages: {
+    signIn: "/login",
+    newUser: "/onboarding",
+  },
+  session: {
+    strategy: "jwt",
+    maxAge: 30 * 24 * 60 * 60, // 30 days
+  },
+  secret: process.env.NEXTAUTH_SECRET,
+};
+
+/**
+ * Hash a password for storage
+ */
+export async function hashPassword(password: string): Promise<string> {
+  return hash(password, 12);
+}
+
+/**
+ * Create a new user
+ */
+export async function createUser(
+  email: string,
+  password: string,
+  name?: string
+): Promise<{ id: string; email: string }> {
+  const existingUser = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (existingUser) {
+    throw new Error("Email already in use");
+  }
+
+  const passwordHash = await hashPassword(password);
+
+  const user = await prisma.user.create({
+    data: {
+      email,
+      passwordHash,
+      name,
+      creditBalance: 3.0, // $3 free credits (10 posts at $0.30)
+    },
+    select: {
+      id: true,
+      email: true,
+    },
+  });
+
+  return user;
+}
+
+/**
+ * Get user by ID
+ */
+export async function getUserById(id: string) {
+  return prisma.user.findUnique({
+    where: { id },
+    include: {
+      brandProfile: true,
+      connectedAccounts: true,
+    },
+  });
+}
+
+/**
+ * Check if user has completed onboarding
+ */
+export async function checkOnboardingStatus(userId: string): Promise<boolean> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { onboardingComplete: true },
+  });
+  return user?.onboardingComplete ?? false;
+}
+
+/**
+ * Mark user onboarding as complete
+ */
+export async function completeOnboarding(userId: string): Promise<void> {
+  await prisma.user.update({
+    where: { id: userId },
+    data: { onboardingComplete: true },
+  });
+}

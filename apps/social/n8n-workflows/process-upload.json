@@ -1,0 +1,304 @@
+{
+  "name": "Process Upload - Kaziki Social",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "process-upload",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.APP_URL }}/api/internal/brand/{{ $json.user_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "get-brand",
+      "name": "Get Brand Context",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "internal-api",
+          "name": "Internal API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APP_URL }}/api/internal/media",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "mediaKey",
+              "value": "={{ $('Webhook').item.json.media_key }}"
+            },
+            {
+              "name": "expiresIn",
+              "value": "3600"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-signed-url",
+      "name": "Get Signed URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 500],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "internal-api",
+          "name": "Internal API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Get Signed URL').item.json.signedUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "download-media",
+      "name": "Download Media",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Convert downloaded media to base64\nconst binaryData = $input.first().binary.data;\nconst base64 = binaryData.data;\nconst mimeType = binaryData.mimeType || 'image/jpeg';\n\n// Get brand context and user context\nconst brand = $('Get Brand Context').first().json;\nconst webhookData = $('Webhook').first().json;\nconst mediaType = webhookData.media_type;\nconst userContext = webhookData.user_context || null;\n\n// Build brand context string\nlet brandContext = '';\nif (brand && brand.businessName) {\n  brandContext = `\n## BRAND CONTEXT\n- Business: ${brand.businessName}\n- Industry: ${brand.industry || 'Not specified'}\n- Location: ${brand.location || 'Not specified'}\n- Tone: ${brand.primaryTone || 'friendly'}\n- Language: ${(brand.languages || ['English']).join(', ')}\n${brand.noGoTopics?.length ? '- Avoid topics: ' + brand.noGoTopics.join(', ') : ''}\n${brand.learnedPhrases?.length ? '- Use phrases: ' + brand.learnedPhrases.join(', ') : ''}\n${brand.learnedHashtags?.length ? '- Preferred hashtags: ' + brand.learnedHashtags.join(', ') : ''}\n`;\n} else {\n  brandContext = '\\n## BRAND CONTEXT\\nNo brand profile set - create broadly appealing content.\\n';\n}\n\n// Build user context section if provided\nlet userContextSection = '';\nif (userContext && userContext.trim()) {\n  userContextSection = `\\n## SPECIFIC INSTRUCTIONS FROM USER\\n${userContext}\\n\\nIMPORTANT: Make sure to incorporate the above instructions into all posts.\\n`;\n}\n\nreturn {\n  base64,\n  mimeType,\n  mediaType,\n  brandContext,\n  userContext: userContextSection\n};"
+      },
+      "id": "prepare-data",
+      "name": "Prepare Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-opus-4-5-20250514\",\n  \"max_tokens\": 2048,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"image\",\n          \"source\": {\n            \"type\": \"base64\",\n            \"media_type\": \"{{ $json.mimeType }}\",\n            \"data\": \"{{ $json.base64 }}\"\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"text\": \"You are an expert social media strategist creating posts for a business.\\n\\n{{ $json.brandContext }}{{ $json.userContext }}\\n\\n## YOUR TASK\\n\\nCreate compelling, platform-optimized posts for Instagram, Facebook, and TikTok based on this image.\\n\\n## PLATFORM RULES\\n\\n**Instagram:**\\n- First line is the hook (shows in preview)\\n- 150-200 chars before \\\"more\\\"\\n- 8-12 hashtags mixing reach (500k-2M) and niche (10k-100k)\\n\\n**Facebook:**\\n- Conversational, story-driven\\n- 2-3 short paragraphs OK\\n- 0-3 hashtags max\\n- Questions drive comments\\n\\n**TikTok:**\\n- Hook in first 3 words\\n- POV format works well\\n- Casual, trend-aware\\n- Mix trending + niche hashtags\\n\\n## OUTPUT FORMAT\\n\\nRespond ONLY with valid JSON:\\n{\\n  \\\"imageAnalysis\\\": \\\"What makes this image compelling (1-2 sentences)\\\",\\n  \\\"instagram\\\": {\\n    \\\"caption\\\": \\\"Full caption text\\\",\\n    \\\"hashtags\\\": [\\\"hashtag1\\\", \\\"hashtag2\\\"]\\n  },\\n  \\\"facebook\\\": {\\n    \\\"caption\\\": \\\"Full caption text\\\",\\n    \\\"hashtags\\\": [\\\"hashtag1\\\"]\\n  },\\n  \\\"tiktok\\\": {\\n    \\\"caption\\\": \\\"Full caption text\\\",\\n    \\\"hashtags\\\": [\\\"hashtag1\\\", \\\"hashtag2\\\"]\\n  }\\n}\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "generate-posts",
+      "name": "Generate Posts (Opus 4.5)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 400],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "anthropic-api",
+          "name": "Anthropic API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the generated posts from Claude response\nconst response = $input.first().json;\nconst content = response.content[0].text;\n\n// Parse JSON from response\nlet posts;\ntry {\n  // Handle potential markdown code blocks\n  let jsonStr = content;\n  if (content.includes('```json')) {\n    jsonStr = content.split('```json')[1].split('```')[0];\n  } else if (content.includes('```')) {\n    jsonStr = content.split('```')[1].split('```')[0];\n  }\n  posts = JSON.parse(jsonStr.trim());\n} catch (e) {\n  throw new Error('Failed to parse Claude response: ' + e.message);\n}\n\n// Get original data for context\nconst prepData = $('Prepare Data').first().json;\nconst brandContext = prepData.brandContext;\nconst userContext = prepData.userContext;\nconst base64 = prepData.base64;\nconst mimeType = prepData.mimeType;\n\nreturn {\n  posts,\n  brandContext,\n  userContext,\n  base64,\n  mimeType\n};"
+      },
+      "id": "parse-generated",
+      "name": "Parse Generated Posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-opus-4-5-20250514\",\n  \"max_tokens\": 2048,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"image\",\n          \"source\": {\n            \"type\": \"base64\",\n            \"media_type\": \"{{ $json.mimeType }}\",\n            \"data\": \"{{ $json.base64 }}\"\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"text\": \"You are a senior social media editor reviewing posts before they go to a client.\\n\\n{{ $json.brandContext }}{{ $json.userContext }}\\n\\n## DRAFT POSTS TO REVIEW\\n\\n{{ JSON.stringify($json.posts, null, 2) }}\\n\\n## YOUR TASK\\n\\nReview these posts and improve them if needed. Check:\\n- Does it match the brand voice?\\n- Is the hook strong enough?\\n- Platform best practices followed?\\n- If user provided specific instructions, are they properly incorporated?\\n- Would YOU engage with this?\\n\\n## OUTPUT FORMAT\\n\\nRespond ONLY with valid JSON:\\n{\\n  \\\"instagram\\\": {\\n    \\\"status\\\": \\\"approved\\\" or \\\"edited\\\",\\n    \\\"caption\\\": \\\"final caption\\\",\\n    \\\"hashtags\\\": [\\\"final\\\", \\\"hashtags\\\"],\\n    \\\"editNotes\\\": \\\"what you changed (if edited)\\\"\\n  },\\n  \\\"facebook\\\": { ... },\\n  \\\"tiktok\\\": { ... }\\n}\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "review-posts",
+      "name": "Review Posts (Opus 4.5)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 400],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "anthropic-api",
+          "name": "Anthropic API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the reviewed posts from Claude response\nconst response = $input.first().json;\nconst content = response.content[0].text;\nconst originalPosts = $('Parse Generated Posts').first().json.posts;\n\n// Parse JSON from response\nlet reviewed;\ntry {\n  let jsonStr = content;\n  if (content.includes('```json')) {\n    jsonStr = content.split('```json')[1].split('```')[0];\n  } else if (content.includes('```')) {\n    jsonStr = content.split('```')[1].split('```')[0];\n  }\n  reviewed = JSON.parse(jsonStr.trim());\n} catch (e) {\n  // If parsing fails, use original posts\n  reviewed = {\n    instagram: { status: 'approved', caption: originalPosts.instagram.caption, hashtags: originalPosts.instagram.hashtags },\n    facebook: { status: 'approved', caption: originalPosts.facebook.caption, hashtags: originalPosts.facebook.hashtags },\n    tiktok: { status: 'approved', caption: originalPosts.tiktok.caption, hashtags: originalPosts.tiktok.hashtags }\n  };\n}\n\n// Collect review notes\nconst reviewNotes = [];\nif (reviewed.instagram?.editNotes) reviewNotes.push('Instagram: ' + reviewed.instagram.editNotes);\nif (reviewed.facebook?.editNotes) reviewNotes.push('Facebook: ' + reviewed.facebook.editNotes);\nif (reviewed.tiktok?.editNotes) reviewNotes.push('TikTok: ' + reviewed.tiktok.editNotes);\n\n// Build final update payload\nconst postId = $('Webhook').first().json.post_id;\n\nreturn {\n  postId,\n  updatePayload: {\n    status: 'ready',\n    imageAnalysis: originalPosts.imageAnalysis,\n    instagramCaption: reviewed.instagram.caption,\n    instagramHashtags: reviewed.instagram.hashtags,\n    facebookCaption: reviewed.facebook.caption,\n    facebookHashtags: reviewed.facebook.hashtags,\n    tiktokCaption: reviewed.tiktok.caption,\n    tiktokHashtags: reviewed.tiktok.hashtags,\n    reviewNotes: reviewNotes.join('\\n') || null\n  }\n};"
+      },
+      "id": "prepare-update",
+      "name": "Prepare Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1780, 400]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $env.APP_URL }}/api/internal/posts/{{ $json.postId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.updatePayload) }}",
+        "options": {}
+      },
+      "id": "update-post",
+      "name": "Update Post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2000, 400],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "internal-api",
+          "name": "Internal API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, postId: $('Webhook').first().json.post_id }) }}"
+      },
+      "id": "respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2220, 400]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          { "node": "Get Brand Context", "type": "main", "index": 0 },
+          { "node": "Get Signed URL", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Get Brand Context": {
+      "main": [
+        [
+          { "node": "Prepare Data", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Get Signed URL": {
+      "main": [
+        [
+          { "node": "Download Media", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Download Media": {
+      "main": [
+        [
+          { "node": "Prepare Data", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Prepare Data": {
+      "main": [
+        [
+          { "node": "Generate Posts (Opus 4.5)", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Generate Posts (Opus 4.5)": {
+      "main": [
+        [
+          { "node": "Parse Generated Posts", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Parse Generated Posts": {
+      "main": [
+        [
+          { "node": "Review Posts (Opus 4.5)", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Review Posts (Opus 4.5)": {
+      "main": [
+        [
+          { "node": "Prepare Update", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Prepare Update": {
+      "main": [
+        [
+          { "node": "Update Post", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Update Post": {
+      "main": [
+        [
+          { "node": "Respond to Webhook", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-01-14T00:00:00.000Z",
+  "versionId": "1"
+}
