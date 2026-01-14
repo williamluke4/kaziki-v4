@@ -123,3 +123,16 @@ export const DEFAULT_PERMISSIONS = {
 }
 
 export type Permissions = typeof DEFAULT_PERMISSIONS.admin
+
+// Cookie configuration for cross-subdomain auth (tasks.kaziki.app, social.kaziki.app)
+export const AUTH_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax' as const,
+  maxAge: 60 * 60 * 24 * 7, // 7 days
+  path: '/',
+  // Set domain to .kaziki.app in production for cross-subdomain auth
+  domain: process.env.NODE_ENV === 'production' ? '.kaziki.app' : undefined,
+}
+
+export const AUTH_COOKIE_NAME = 'kaziki-token'

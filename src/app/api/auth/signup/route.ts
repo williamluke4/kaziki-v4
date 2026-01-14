@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { hashPassword, createToken, DEFAULT_PERMISSIONS } from '@/lib/auth'
+import { hashPassword, createToken, DEFAULT_PERMISSIONS, AUTH_COOKIE_OPTIONS, AUTH_COOKIE_NAME } from '@/lib/auth'
 import { addDays } from 'date-fns'
 
 export async function POST(request: NextRequest) {
@@ -36,13 +36,17 @@ export async function POST(request: NextRequest) {
     const passwordHash = await hashPassword(password)
     const trialEndDate = addDays(new Date(), 14)
 
-    // Create organisation, admin department, and admin user in a transaction
+    // Signup bonus: $2.50 actual = $5.00 displayed (with 2x multiplier)
+    const SIGNUP_BONUS_ACTUAL = 2.50
+
+    // Create organisation, admin department, admin user, and signup bonus in a transaction
     const result = await prisma.$transaction(async (tx) => {
-      // Create organisation
+      // Create organisation with Social credits bonus
       const org = await tx.organisation.create({
         data: {
           name: organisationName,
-          trialEndDate
+          trialEndDate,
+          socialCreditBalance: SIGNUP_BONUS_ACTUAL,
         }
       })
 
@@ -74,6 +78,17 @@ export async function POST(request: NextRequest) {
         }
       })
 
+      // Create signup bonus transaction
+      await tx.socialTransaction.create({
+        data: {
+          organisationId: org.id,
+          amount: SIGNUP_BONUS_ACTUAL,
+          type: 'signup_bonus',
+          description: 'Welcome bonus - $5.00 Social credits',
+          createdByUserId: adminUser.id,
+        }
+      })
+
       return { organisation: org, user: adminUser }
     })
 
@@ -102,13 +117,7 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    response.cookies.set('kaziki-token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7,
-      path: '/'
-    })
+    response.cookies.set(AUTH_COOKIE_NAME, token, AUTH_COOKIE_OPTIONS)
 
     return response
   } catch (error) {

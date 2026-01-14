@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { verifyPassword, createToken } from '@/lib/auth'
+import { verifyPassword, createToken, AUTH_COOKIE_OPTIONS, AUTH_COOKIE_NAME } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
   try {
@@ -135,13 +135,7 @@ async function completeLogin(
     }
   })
 
-  response.cookies.set('kaziki-token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 7,
-    path: '/'
-  })
+  response.cookies.set(AUTH_COOKIE_NAME, token, AUTH_COOKIE_OPTIONS)
 
   return response
 }

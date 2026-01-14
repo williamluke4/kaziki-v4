@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { hashPin, createToken } from '@/lib/auth'
+import { hashPin, createToken, AUTH_COOKIE_OPTIONS, AUTH_COOKIE_NAME } from '@/lib/auth'
 import { Prisma } from '@prisma/client'
 
 export async function POST(request: NextRequest) {
@@ -67,13 +67,7 @@ export async function POST(request: NextRequest) {
         }
       })
 
-      response.cookies.set('kaziki-token', jwtToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 60 * 60 * 24 * 7,
-        path: '/'
-      })
+      response.cookies.set(AUTH_COOKIE_NAME, jwtToken, AUTH_COOKIE_OPTIONS)
 
       return response
     }

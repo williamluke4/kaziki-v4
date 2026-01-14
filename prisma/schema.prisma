@@ -42,15 +42,20 @@ model Organisation {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  users         User[]
-  departments   Department[]
-  routines      Routine[]
-  tasks         Task[]
-  events        Event[]
-  eventTypes    EventType[]
-  calendarFeeds CalendarFeed[]
-  invites       Invite[]
-  logEntries    LogEntry[]
+  // Social credits (stored as actual cost, displayed as 2x to users)
+  socialCreditBalance    Decimal @default(0) @db.Decimal(10, 2)
+  socialCreditMultiplier Decimal @default(2) @db.Decimal(3, 2)
+
+  users               User[]
+  departments         Department[]
+  routines            Routine[]
+  tasks               Task[]
+  events              Event[]
+  eventTypes          EventType[]
+  calendarFeeds       CalendarFeed[]
+  invites             Invite[]
+  logEntries          LogEntry[]
+  socialTransactions  SocialTransaction[]
 }
 
 model User {
@@ -261,4 +266,19 @@ model SuperAdmin {
   passwordHash String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+model SocialTransaction {
+  id              String   @id @default(uuid())
+  organisationId  String
+  amount          Decimal  @db.Decimal(10, 2) // actual cost (positive = credit, negative = debit)
+  type            String   // top_up, post, refund, signup_bonus
+  description     String?
+  postId          String?  // reference to Social post (external)
+  createdByUserId String?  // which admin performed this action
+  createdAt       DateTime @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@index([organisationId])
 }
