@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Select,
   SelectContent,
@@ -14,7 +13,7 @@ import {
 } from '@/components/ui/select'
 import { SwipeableTask } from '@/components/swipeable-task'
 import { toast } from 'sonner'
-import { X, Eye } from 'lucide-react'
+import { X, Eye, Building2, Users, LayoutList, CheckSquare } from 'lucide-react'
 
 interface TaskInstance {
   id: string
@@ -189,8 +188,9 @@ export function DashboardClient({ user, checklist, showChecklist, users }: Dashb
       {/* Welcome */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Hi {viewingAsUser ? viewingAsUser.name : user.name}
+          <h1 className="text-2xl font-bold">
+            <span className="text-gray-900">Hi </span>
+            <span className="text-blue-600">{viewingAsUser ? viewingAsUser.name : user.name}</span>
           </h1>
           <p className="text-slate-500">Here&apos;s what needs doing today</p>
         </div>
@@ -210,40 +210,92 @@ export function DashboardClient({ user, checklist, showChecklist, users }: Dashb
         )}
       </div>
 
-      {/* Setup Checklist */}
+      {/* Setup Checklist - styled like social.kaziki.app feature cards */}
       {showChecklist && !viewingAsUser && (
-        <Card>
+        <Card className="rounded-xl border shadow-sm">
           <CardHeader>
             <CardTitle className="text-lg">Getting started</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="grid gap-4 sm:grid-cols-2">
             <Link
               href="/departments"
-              className={`flex items-center gap-3 ${checklist.hasDepartment ? 'text-slate-400' : 'text-slate-700 hover:text-slate-900'}`}
+              className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
+                checklist.hasDepartment
+                  ? 'bg-slate-50 opacity-60'
+                  : 'hover:bg-slate-50 hover:shadow-sm'
+              }`}
             >
-              <Checkbox checked={checklist.hasDepartment} disabled />
-              <span>Create a department</span>
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                checklist.hasDepartment ? 'bg-green-100' : 'bg-blue-100'
+              }`}>
+                <Building2 className={`w-6 h-6 ${checklist.hasDepartment ? 'text-green-600' : 'text-blue-600'}`} />
+              </div>
+              <div>
+                <p className={`font-medium ${checklist.hasDepartment ? 'line-through text-slate-400' : 'text-slate-900'}`}>
+                  Create a department
+                </p>
+                <p className="text-sm text-slate-500">Organize your team</p>
+              </div>
             </Link>
             <Link
               href="/team"
-              className={`flex items-center gap-3 ${checklist.hasInvitedTeamMember ? 'text-slate-400' : 'text-slate-700 hover:text-slate-900'}`}
+              className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
+                checklist.hasInvitedTeamMember
+                  ? 'bg-slate-50 opacity-60'
+                  : 'hover:bg-slate-50 hover:shadow-sm'
+              }`}
             >
-              <Checkbox checked={checklist.hasInvitedTeamMember} disabled />
-              <span>Invite a team member</span>
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                checklist.hasInvitedTeamMember ? 'bg-green-100' : 'bg-purple-100'
+              }`}>
+                <Users className={`w-6 h-6 ${checklist.hasInvitedTeamMember ? 'text-green-600' : 'text-purple-600'}`} />
+              </div>
+              <div>
+                <p className={`font-medium ${checklist.hasInvitedTeamMember ? 'line-through text-slate-400' : 'text-slate-900'}`}>
+                  Invite a team member
+                </p>
+                <p className="text-sm text-slate-500">Add your colleagues</p>
+              </div>
             </Link>
             <Link
               href="/routines"
-              className={`flex items-center gap-3 ${checklist.hasRoutine ? 'text-slate-400' : 'text-slate-700 hover:text-slate-900'}`}
+              className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
+                checklist.hasRoutine
+                  ? 'bg-slate-50 opacity-60'
+                  : 'hover:bg-slate-50 hover:shadow-sm'
+              }`}
             >
-              <Checkbox checked={checklist.hasRoutine} disabled />
-              <span>Create a routine</span>
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                checklist.hasRoutine ? 'bg-green-100' : 'bg-amber-100'
+              }`}>
+                <LayoutList className={`w-6 h-6 ${checklist.hasRoutine ? 'text-green-600' : 'text-amber-600'}`} />
+              </div>
+              <div>
+                <p className={`font-medium ${checklist.hasRoutine ? 'line-through text-slate-400' : 'text-slate-900'}`}>
+                  Create a routine
+                </p>
+                <p className="text-sm text-slate-500">Group your tasks</p>
+              </div>
             </Link>
             <Link
               href="/tasks"
-              className={`flex items-center gap-3 ${checklist.hasTask ? 'text-slate-400' : 'text-slate-700 hover:text-slate-900'}`}
+              className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
+                checklist.hasTask
+                  ? 'bg-slate-50 opacity-60'
+                  : 'hover:bg-slate-50 hover:shadow-sm'
+              }`}
             >
-              <Checkbox checked={checklist.hasTask} disabled />
-              <span>Add your first task</span>
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                checklist.hasTask ? 'bg-green-100' : 'bg-green-100'
+              }`}>
+                <CheckSquare className={`w-6 h-6 ${checklist.hasTask ? 'text-green-600' : 'text-green-600'}`} />
+              </div>
+              <div>
+                <p className={`font-medium ${checklist.hasTask ? 'line-through text-slate-400' : 'text-slate-900'}`}>
+                  Add your first task
+                </p>
+                <p className="text-sm text-slate-500">Start tracking work</p>
+              </div>
             </Link>
           </CardContent>
         </Card>

@@ -14,6 +14,7 @@ import {
   DialogTrigger
 } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
+import { Plus } from 'lucide-react'
 
 interface Routine {
   id: string
@@ -108,12 +109,15 @@ export default function RoutinesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Routines</h1>
+          <h1 className="text-2xl font-bold"><span className="text-gray-900">Your</span><span className="text-blue-600">Routines</span></h1>
           <p className="text-slate-500">Manage your task routines</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button>Create routine</Button>
+            <Button>
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline ml-2">Create Routine</span>
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>

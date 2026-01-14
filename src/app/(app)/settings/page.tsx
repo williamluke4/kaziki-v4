@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Building2, CreditCard, QrCode } from 'lucide-react'
 
 interface Organisation {
   id: string
@@ -77,9 +78,9 @@ export default function SettingsPage() {
   const loginUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/login`
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
+        <h1 className="text-2xl font-bold"><span className="text-gray-900">Your</span><span className="text-blue-600">Settings</span></h1>
         <p className="text-slate-500">Manage your organisation settings</p>
       </div>
 
@@ -89,67 +90,88 @@ export default function SettingsPage() {
         </div>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Organisation</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label htmlFor="name">Organisation name</Label>
-            <Input
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1"
-            />
-          </div>
-          <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving ? 'Saving...' : 'Save changes'}
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card className="rounded-xl border shadow-sm">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                <Building2 className="w-5 h-5 text-blue-600" />
+              </div>
+              <CardTitle className="text-lg">Organisation</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="name">Organisation name</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <Button onClick={handleSave} disabled={isSaving}>
+              {isSaving ? 'Saving...' : 'Save changes'}
+            </Button>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Login Link</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-slate-500">
-            Share this QR code or link with your team to access the login page.
-          </p>
-          <div className="flex justify-center p-4 bg-white border rounded-lg">
-            <QRCodeSVG value={loginUrl} size={160} />
-          </div>
-          <div className="p-4 bg-slate-50 rounded-lg">
-            <p className="text-sm font-mono break-all">{loginUrl}</p>
-          </div>
-          <Button
-            variant="outline"
-            onClick={() => navigator.clipboard.writeText(loginUrl)}
-          >
-            Copy link
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Billing</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-2">
-            <p className="text-sm">
-              <span className="font-medium">Status:</span>{' '}
-              <span className="capitalize">{org.billingStatus}</span>
-            </p>
-            {org.billingStatus === 'trial' && (
-              <p className="text-sm text-slate-500">
-                Trial ends: {new Date(org.trialEndDate).toLocaleDateString()}
+        <Card className="rounded-xl border shadow-sm">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                <CreditCard className="w-5 h-5 text-green-600" />
+              </div>
+              <CardTitle className="text-lg">Billing</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <p className="text-sm">
+                <span className="font-medium">Status:</span>{' '}
+                <span className="capitalize">{org.billingStatus}</span>
               </p>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+              {org.billingStatus === 'trial' && (
+                <p className="text-sm text-slate-500">
+                  Trial ends: {new Date(org.trialEndDate).toLocaleDateString()}
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2 rounded-xl border shadow-sm">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                <QrCode className="w-5 h-5 text-purple-600" />
+              </div>
+              <CardTitle className="text-lg">Login Link</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-slate-500">
+              Share this QR code or link with your team to access the login page.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 items-center">
+              <div className="p-4 bg-white border rounded-xl">
+                <QRCodeSVG value={loginUrl} size={140} />
+              </div>
+              <div className="flex-1 space-y-3">
+                <div className="p-4 bg-slate-50 rounded-xl">
+                  <p className="text-sm font-mono break-all">{loginUrl}</p>
+                </div>
+                <Button
+                  variant="outline"
+                  onClick={() => navigator.clipboard.writeText(loginUrl)}
+                >
+                  Copy link
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }

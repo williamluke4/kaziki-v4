@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog'
-import { Tag, Trash2, Plus } from 'lucide-react'
+import { Tag, Trash2, Plus, Pencil } from 'lucide-react'
 
 interface LabelType {
   id: string
@@ -203,12 +203,15 @@ export default function DepartmentsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Departments</h1>
+          <h1 className="text-2xl font-bold"><span className="text-gray-900">Your</span><span className="text-blue-600">Departments</span></h1>
           <p className="text-slate-500">Organize your team into departments</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button>Create department</Button>
+            <Button>
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline ml-2">Create Department</span>
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -252,52 +255,87 @@ export default function DepartmentsPage() {
         </Card>
       ) : (
         <>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {departments.map((dept) => (
-            <Card key={dept.id}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg">{dept.name}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-sm text-slate-500 space-y-1">
-                  <p>{dept.userCount} member{dept.userCount !== 1 ? 's' : ''}</p>
-                  <p>{dept.taskCount} task{dept.taskCount !== 1 ? 's' : ''}</p>
-                </div>
-
-                {/* Labels display */}
-                {dept.labels.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-3">
-                    {dept.labels.map(label => (
-                      <Badge key={label.id} variant="secondary" className="text-xs">
-                        <Tag className="w-3 h-3 mr-1" />
-                        {label.name}
-                      </Badge>
-                    ))}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Departments ({departments.length})</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-6">
+              {departments.map((dept) => (
+                <div key={dept.id}>
+                  {/* Department header */}
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-slate-700">{dept.name}</span>
+                      <span className="text-xs text-slate-400">
+                        {dept.userCount} member{dept.userCount !== 1 ? 's' : ''} · {dept.taskCount} task{dept.taskCount !== 1 ? 's' : ''}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openLabelDialog(dept)}
+                        title="Manage labels"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                        onClick={() => handleDelete(dept.id)}
+                        title="Delete department"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
-                )}
 
-                <div className="mt-4 flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openLabelDialog(dept)}
-                  >
-                    <Tag className="w-4 h-4 mr-1" />
-                    Labels
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                    onClick={() => handleDelete(dept.id)}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+                  {/* Labels nested under department */}
+                  <div className="pl-4 space-y-2">
+                    {dept.labels.length === 0 ? (
+                      <p className="text-sm text-slate-400 italic">No labels</p>
+                    ) : (
+                      dept.labels.map(label => (
+                        <div key={label.id} className="flex items-center justify-between py-1.5">
+                          <div className="flex items-center gap-2">
+                            <Tag className="w-3 h-3 text-slate-400" />
+                            <span className="text-sm text-slate-600">{label.name}</span>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-red-400 hover:text-red-600 hover:bg-red-50 h-6 w-6 p-0"
+                            onClick={() => {
+                              setSelectedDeptForLabels(dept)
+                              handleDeleteLabel(label.id)
+                            }}
+                            title="Delete label"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      ))
+                    )}
+
+                    {/* Quick add label */}
+                    <button
+                      onClick={() => openLabelDialog(dept)}
+                      className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 py-1"
+                    >
+                      <Plus className="w-3 h-3" />
+                      Add label
+                    </button>
+                  </div>
+
+                  {/* Separator line */}
+                  <div className="h-px bg-slate-200 mt-4" />
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Label Management Dialog */}
         <Dialog open={labelDialogOpen} onOpenChange={setLabelDialogOpen}>

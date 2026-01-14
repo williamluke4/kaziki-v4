@@ -44,38 +44,41 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
     router.push('/login')
   }
 
+  // Navigation structure: Daily use items, then separator, then org settings (admin only)
   const navItems = [
+    // Daily use - available to all users
     { href: '/dashboard', label: 'Dashboard', always: true },
-    { href: '/routines', label: 'Routines', permission: 'canManageRoutines', fallback: 'canToggleRoutines' },
-    { href: '/tasks', label: 'Tasks', permission: 'canManageTasks' },
-    { href: '/team', label: 'Team', permission: 'canManageUsers' },
-    { href: '/departments', label: 'Departments', permission: 'canManageDepartments' },
+    { href: '/tasks', label: 'Tasks', adminOnly: true },
     { href: '/calendar', label: 'Calendar', always: true },
-    { href: '/activity', label: 'Activity', permission: 'canViewLogs' },
+    // Separator marker
+    { separator: true, adminOnly: true },
+    // Organization settings - admin only
+    { href: '/routines', label: 'Routines', adminOnly: true },
+    { href: '/team', label: 'Team', adminOnly: true },
+    { href: '/departments', label: 'Departments', adminOnly: true },
+    { href: '/activity', label: 'Activity', adminOnly: true },
     { href: '/settings', label: 'Settings', adminOnly: true }
   ]
 
   const visibleNavItems = navItems.filter(item => {
+    if (item.separator) return user.role === 'admin' // Only show separator for admin
     if (item.adminOnly) return user.role === 'admin'
     if (item.always) return true
-    if (user.role === 'admin') return true
-    if (item.permission && user.permissions[item.permission]) return true
-    if (item.fallback && user.permissions[item.fallback]) return true
     return false
   })
 
-  // Get current page name from pathname
-  const getCurrentPageName = () => {
-    const currentItem = navItems.find(item => item.href === pathname)
-    return currentItem?.label || 'Kaziki'
-  }
-
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-50">
-        <div className="container mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
+      {/* Header - blurred glass effect matching social.kaziki.app */}
+      <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            {/* Logo - Kaziki (black) + Tasks (blue), no space */}
+            <Link href="/dashboard" className="text-2xl font-bold">
+              <span className="text-gray-900">Kaziki</span>
+              <span className="text-blue-600">Tasks</span>
+            </Link>
+
             {/* Hamburger menu */}
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
@@ -84,32 +87,34 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                 </Button>
               </SheetTrigger>
               <SheetContent side="top" className="h-auto">
-                <SheetHeader className="sr-only">
-                  <SheetTitle>Navigation Menu</SheetTitle>
+                <SheetHeader>
+                  <SheetTitle className="text-left text-2xl font-bold">
+                    <span className="text-gray-900">Kaziki</span>
+                    <span className="text-blue-600">Tasks</span>
+                  </SheetTitle>
                 </SheetHeader>
                 <nav className="flex flex-col gap-1 pt-4">
-                  {visibleNavItems.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={`px-4 py-3 rounded-lg text-base ${
-                        pathname === item.href
-                          ? 'bg-slate-100 text-slate-900 font-medium'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
+                  {visibleNavItems.map((item, index) => (
+                    item.separator ? (
+                      <hr key={`sep-${index}`} className="my-2 border-slate-200" />
+                    ) : (
+                      <Link
+                        key={item.href}
+                        href={item.href!}
+                        onClick={() => setMenuOpen(false)}
+                        className={`px-4 py-3 rounded-lg text-base ${
+                          pathname === item.href
+                            ? 'bg-slate-100 text-slate-900 font-medium'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    )
                   ))}
                 </nav>
               </SheetContent>
             </Sheet>
-
-            {/* Current page name */}
-            <span className="font-bold text-slate-900">
-              {getCurrentPageName()}
-            </span>
           </div>
 
           {/* Account dropdown */}

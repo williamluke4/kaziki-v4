@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
@@ -32,7 +31,7 @@ import { FrequencyType, RecurrenceConfig } from '@/lib/types'
 import { InlineCreateRoutine } from '@/components/inline-create-routine'
 import { InlineCreateDepartment } from '@/components/inline-create-department'
 import { InlineCreateLabel } from '@/components/inline-create-label'
-import { Clock, ChevronDown, X, Check, Eye, Loader2 } from 'lucide-react'
+import { Clock, ChevronDown, X, Check, Eye, Loader2, Plus } from 'lucide-react'
 import { format, isToday } from 'date-fns'
 import { toast } from 'sonner'
 
@@ -480,9 +479,20 @@ export default function TasksPage() {
   const renderTaskCard = (task: Task) => {
     const completedToday = wasCompletedToday(task)
     const lastCompleted = task.lastCompletedInstance
+    const isAdmin = currentUser?.role === 'admin'
 
     return (
-      <Card key={task.id} className={completedToday ? 'opacity-60' : ''}>
+      <Card key={task.id} className={`relative ${completedToday ? 'opacity-60' : ''}`}>
+        {/* Active status dot - admin only, top-right corner */}
+        {isAdmin && (
+          <div
+            className={`absolute top-3 right-3 w-2 h-2 rounded-full ${
+              task.isActive ? 'bg-green-500' : 'bg-gray-400'
+            }`}
+            title={task.isActive ? 'Task is active' : 'Task is inactive'}
+          />
+        )}
+
         <CardContent className="py-4">
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
@@ -501,18 +511,14 @@ export default function TasksPage() {
               )}
 
               <div className="flex items-center gap-1.5 mt-1.5 flex-wrap text-sm text-slate-500">
-                {/* Assignment indicator */}
+                {/* Department / Label grouped together */}
                 <span>
                   {task.assignedDepartment?.name || task.assignedUser?.name}
+                  {task.label && ` / ${task.label.name}`}
                 </span>
                 <span>·</span>
                 {/* Recurrence */}
                 <span>{getRecurrenceLabel(task.recurrence)}</span>
-                {/* Active/Inactive status */}
-                <span>·</span>
-                <span className={task.isActive ? 'text-green-600' : 'text-slate-400'}>
-                  {task.isActive ? 'Active' : 'Inactive'}
-                </span>
 
                 {/* Time */}
                 {task.scheduledTimes && task.scheduledTimes.length > 0 && (
@@ -525,16 +531,6 @@ export default function TasksPage() {
                         : `${task.scheduledTimes.length} times`
                       }
                     </span>
-                  </>
-                )}
-
-                {/* Label badge */}
-                {task.label && (
-                  <>
-                    <span>·</span>
-                    <Badge variant="secondary" className="text-xs">
-                      {task.label.name}
-                    </Badge>
                   </>
                 )}
               </div>
@@ -589,7 +585,7 @@ export default function TasksPage() {
 
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Tasks</h1>
+          <h1 className="text-2xl font-bold"><span className="text-gray-900">Your</span><span className="text-blue-600">Tasks</span></h1>
           <p className="text-slate-500">Manage recurring tasks</p>
         </div>
         <div className="flex gap-2">
@@ -624,7 +620,8 @@ export default function TasksPage() {
           }}>
             <DialogTrigger asChild>
               <Button disabled={routines.length === 0 || departments.length === 0}>
-                Add task
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline ml-2">Add Task</span>
               </Button>
             </DialogTrigger>
           <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
