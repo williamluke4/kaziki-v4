@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/select'
 import { UserEditModal } from '@/components/user-edit-modal'
 import { Permissions } from '@/lib/types'
-import { Pencil } from 'lucide-react'
+import { Pencil, Link2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface User {
@@ -158,6 +158,14 @@ export default function TeamPage() {
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text)
+  }
+
+  const copyInviteLink = (user: User) => {
+    if (user.inviteToken) {
+      const inviteUrl = `${window.location.origin}/invite/${user.inviteToken}`
+      copyToClipboard(inviteUrl)
+      toast.success(`Invite link for ${user.name} copied!`)
+    }
   }
 
   const handleEditUser = (user: User) => {
@@ -365,6 +373,16 @@ export default function TeamPage() {
                             <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
                               {user.role}
                             </Badge>
+                            {canManageUsers && user.isPending && user.inviteToken && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => copyInviteLink(user)}
+                                title="Copy invite link"
+                              >
+                                <Link2 className="h-4 w-4" />
+                              </Button>
+                            )}
                             {canManageUsers && (
                               <Button
                                 variant="ghost"
@@ -409,6 +427,16 @@ export default function TeamPage() {
                           <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
                             {user.role}
                           </Badge>
+                          {canManageUsers && user.isPending && user.inviteToken && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => copyInviteLink(user)}
+                              title="Copy invite link"
+                            >
+                              <Link2 className="h-4 w-4" />
+                            </Button>
+                          )}
                           {canManageUsers && (
                             <Button
                               variant="ghost"
@@ -450,6 +478,16 @@ export default function TeamPage() {
                           <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
                             {user.role}
                           </Badge>
+                          {canManageUsers && user.isPending && user.inviteToken && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => copyInviteLink(user)}
+                              title="Copy invite link"
+                            >
+                              <Link2 className="h-4 w-4" />
+                            </Button>
+                          )}
                           {canManageUsers && (
                             <Button
                               variant="ghost"

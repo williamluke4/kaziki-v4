@@ -36,26 +36,48 @@ export async function POST(request: NextRequest) {
     const passwordHash = await hashPassword(password)
     const trialEndDate = addDays(new Date(), 14)
 
-    const organisation = await prisma.organisation.create({
-      data: {
-        name: organisationName,
-        trialEndDate,
-        users: {
-          create: {
-            name: userName,
-            email,
-            passwordHash,
-            role: 'admin',
-            permissions: DEFAULT_PERMISSIONS.admin
-          }
+    // Create organisation, admin department, and admin user in a transaction
+    const result = await prisma.$transaction(async (tx) => {
+      // Create organisation
+      const org = await tx.organisation.create({
+        data: {
+          name: organisationName,
+          trialEndDate
         }
-      },
-      include: {
-        users: true
-      }
+      })
+
+      // Create Admin department
+      const adminDepartment = await tx.department.create({
+        data: {
+          name: 'Admin',
+          organisationId: org.id
+        }
+      })
+
+      // Create admin user
+      const adminUser = await tx.user.create({
+        data: {
+          name: userName,
+          email,
+          passwordHash,
+          role: 'admin',
+          permissions: DEFAULT_PERMISSIONS.admin,
+          organisationId: org.id
+        }
+      })
+
+      // Assign admin user to Admin department
+      await tx.userDepartment.create({
+        data: {
+          userId: adminUser.id,
+          departmentId: adminDepartment.id
+        }
+      })
+
+      return { organisation: org, user: adminUser }
     })
 
-    const user = organisation.users[0]
+    const { organisation, user } = result
 
     const token = await createToken({
       userId: user.id,
