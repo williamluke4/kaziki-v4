@@ -44,8 +44,11 @@ export async function POST(
     }
 
     // Check if user can complete this task
+    // Admins can complete any task
+    const isAdmin = user.role === 'admin'
     const userDepartmentIds = user.departments.map((d: { departmentId: string }) => d.departmentId)
     const canComplete =
+      isAdmin ||
       instance.task.assignedToUserId === user.id ||
       (instance.task.assignedToType === 'department' &&
         instance.task.assignedToDepartmentId &&

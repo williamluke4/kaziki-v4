@@ -28,25 +28,35 @@ export async function GET(request: NextRequest) {
         assignedUser: { select: { id: true, name: true } },
         label: { select: { id: true, name: true } },
         instances: {
-          where: { status: 'pending' },
-          orderBy: { dueDate: 'asc' },
-          take: 1,
-          select: { id: true, dueDate: true, status: true }
+          orderBy: { dueDate: 'desc' },
+          take: 10, // Get recent instances to find both pending and completed
+          select: {
+            id: true,
+            dueDate: true,
+            status: true,
+            completedAt: true,
+            completedByUser: { select: { id: true, name: true } }
+          }
         }
       },
       orderBy: { name: 'asc' }
     })
 
-    // Transform to include nextInstance for easier frontend access
-    const tasksWithNextInstance = tasks.map(task => ({
-      ...task,
-      nextInstance: task.instances[0] || null,
-      instances: undefined // Remove the array
-    }))
+    // Transform to include nextInstance and lastCompletedInstance for frontend
+    const tasksWithInstances = tasks.map(task => {
+      const pendingInstance = task.instances.find(i => i.status === 'pending')
+      const completedInstance = task.instances.find(i => i.status === 'completed')
+      return {
+        ...task,
+        nextInstance: pendingInstance || null,
+        lastCompletedInstance: completedInstance || null,
+        instances: undefined // Remove the array
+      }
+    })
 
     return NextResponse.json({
       success: true,
-      data: tasksWithNextInstance
+      data: tasksWithInstances
     })
   } catch (error) {
     console.error('Get tasks error:', error)

@@ -32,13 +32,16 @@ import { FrequencyType, RecurrenceConfig } from '@/lib/types'
 import { InlineCreateRoutine } from '@/components/inline-create-routine'
 import { InlineCreateDepartment } from '@/components/inline-create-department'
 import { InlineCreateLabel } from '@/components/inline-create-label'
-import { Clock, ChevronDown, X, CheckCircle2, Eye } from 'lucide-react'
+import { Clock, ChevronDown, X, Check, Eye } from 'lucide-react'
+import { format, isToday } from 'date-fns'
 import { toast } from 'sonner'
 
 interface TaskInstance {
   id: string
   dueDate: string
   status: string
+  completedAt?: string | null
+  completedByUser?: { id: string; name: string } | null
 }
 
 interface Task {
@@ -53,6 +56,7 @@ interface Task {
   assignedUser: { id: string; name: string } | null
   label: { id: string; name: string } | null
   nextInstance: TaskInstance | null
+  lastCompletedInstance: TaskInstance | null
 }
 
 interface Routine {
@@ -390,6 +394,20 @@ export default function TasksPage() {
     return `${h12}:${minutes} ${ampm}`
   }
 
+  const formatCompletionTime = (dateString: string) => {
+    const date = new Date(dateString)
+    if (isToday(date)) {
+      return format(date, 'h:mm a')
+    }
+    return format(date, 'MMM d, h:mm a')
+  }
+
+  // Check if task was completed today (to show grayed out state)
+  const wasCompletedToday = (task: Task) => {
+    if (!task.lastCompletedInstance?.completedAt) return false
+    return isToday(new Date(task.lastCompletedInstance.completedAt))
+  }
+
   // Handle new item creation from inline dialogs
   const handleRoutineCreated = (routine: { id: string; name: string }) => {
     setRoutines([...routines, routine])
@@ -460,72 +478,89 @@ export default function TasksPage() {
     return <div className="text-center py-12 text-slate-500">Loading...</div>
   }
 
-  const renderTaskCard = (task: Task) => (
-    <Card key={task.id}>
-      <CardContent className="py-4">
-        <div className="flex items-start gap-3">
-          <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-slate-900">{task.name}</h3>
-            {task.description && (
-              <p className="text-sm text-slate-500 mt-0.5">{task.description}</p>
-            )}
-            <div className="flex items-center gap-1.5 mt-1.5 flex-wrap text-sm text-slate-500">
-              {/* Assignment indicator */}
-              <span>
-                {task.assignedDepartment?.name || task.assignedUser?.name}
-              </span>
-              <span>·</span>
-              {/* Recurrence */}
-              <span>{getRecurrenceLabel(task.recurrence)}</span>
-              {/* Active/Inactive status */}
-              <span>·</span>
-              <span className={task.isActive ? 'text-green-600' : 'text-slate-400'}>
-                {task.isActive ? 'Active' : 'Inactive'}
-              </span>
+  const renderTaskCard = (task: Task) => {
+    const completedToday = wasCompletedToday(task)
+    const lastCompleted = task.lastCompletedInstance
 
-              {/* Time */}
-              {task.scheduledTimes && task.scheduledTimes.length > 0 && (
-                <>
-                  <span>·</span>
-                  <span className="flex items-center">
-                    <Clock className="w-3 h-3 mr-0.5" />
-                    {task.scheduledTimes.length === 1
-                      ? formatTime(task.scheduledTimes[0])
-                      : `${task.scheduledTimes.length} times`
-                    }
-                  </span>
-                </>
+    return (
+      <Card key={task.id} className={completedToday ? 'opacity-60' : ''}>
+        <CardContent className="py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <h3 className={`font-medium ${completedToday ? 'text-slate-500' : 'text-slate-900'}`}>
+                {task.name}
+              </h3>
+              {task.description && (
+                <p className="text-sm text-slate-500 mt-0.5">{task.description}</p>
               )}
 
-              {/* Label badge */}
-              {task.label && (
-                <>
-                  <span>·</span>
-                  <Badge variant="secondary" className="text-xs">
-                    {task.label.name}
-                  </Badge>
-                </>
+              {/* Show completion info if completed today */}
+              {completedToday && lastCompleted?.completedByUser && lastCompleted?.completedAt && (
+                <p className="text-sm text-green-600 mt-1">
+                  Completed by {lastCompleted.completedByUser.name} · {formatCompletionTime(lastCompleted.completedAt)}
+                </p>
               )}
+
+              <div className="flex items-center gap-1.5 mt-1.5 flex-wrap text-sm text-slate-500">
+                {/* Assignment indicator */}
+                <span>
+                  {task.assignedDepartment?.name || task.assignedUser?.name}
+                </span>
+                <span>·</span>
+                {/* Recurrence */}
+                <span>{getRecurrenceLabel(task.recurrence)}</span>
+                {/* Active/Inactive status */}
+                <span>·</span>
+                <span className={task.isActive ? 'text-green-600' : 'text-slate-400'}>
+                  {task.isActive ? 'Active' : 'Inactive'}
+                </span>
+
+                {/* Time */}
+                {task.scheduledTimes && task.scheduledTimes.length > 0 && (
+                  <>
+                    <span>·</span>
+                    <span className="flex items-center">
+                      <Clock className="w-3 h-3 mr-0.5" />
+                      {task.scheduledTimes.length === 1
+                        ? formatTime(task.scheduledTimes[0])
+                        : `${task.scheduledTimes.length} times`
+                      }
+                    </span>
+                  </>
+                )}
+
+                {/* Label badge */}
+                {task.label && (
+                  <>
+                    <span>·</span>
+                    <Badge variant="secondary" className="text-xs">
+                      {task.label.name}
+                    </Badge>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* Complete button on right */}
-          <button
-            onClick={() => handleCompleteTask(task)}
-            disabled={!task.nextInstance || !task.isActive}
-            className={`shrink-0 w-8 h-8 rounded-full border-2 flex items-center justify-center transition-colors ${
-              task.nextInstance && task.isActive
-                ? 'border-green-500 hover:bg-green-50 text-green-500 cursor-pointer'
-                : 'border-slate-200 text-slate-200 cursor-not-allowed'
-            }`}
-            title={task.nextInstance ? 'Complete task' : 'No pending instance'}
-          >
-            <CheckCircle2 className="w-5 h-5" />
-          </button>
-        </div>
-      </CardContent>
-    </Card>
-  )
+            {/* Complete button on right - single circle with tick */}
+            <button
+              onClick={() => handleCompleteTask(task)}
+              disabled={!task.nextInstance || !task.isActive}
+              className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+                completedToday
+                  ? 'bg-green-500 text-white cursor-default'
+                  : task.nextInstance && task.isActive
+                  ? 'border-2 border-green-500 hover:bg-green-500 hover:text-white text-green-500 cursor-pointer'
+                  : 'border-2 border-slate-200 text-slate-200 cursor-not-allowed'
+              }`}
+              title={completedToday ? 'Completed' : task.nextInstance ? 'Complete task' : 'No pending instance'}
+            >
+              <Check className="w-5 h-5" />
+            </button>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
 
   return (
     <div className="space-y-6">
