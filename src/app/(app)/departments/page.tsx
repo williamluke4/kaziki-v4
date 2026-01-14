@@ -203,7 +203,7 @@ export default function DepartmentsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold"><span className="text-gray-900">Your</span><span className="text-blue-600">Departments</span></h1>
+          <h1 className="text-xl font-semibold text-gray-900">Departments</h1>
           <p className="text-slate-500">Organize your team into departments</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

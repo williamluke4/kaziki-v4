@@ -11,11 +11,12 @@ export default async function DashboardPage() {
   }
 
   // Get setup checklist status and users (for admin impersonation)
-  const [departmentCount, inviteCount, routineCount, taskCount, users] = await Promise.all([
+  const [departmentCount, inviteCount, routineCount, taskCount, userCount, users] = await Promise.all([
     prisma.department.count({ where: { organisationId: user.organisationId } }),
     prisma.invite.count({ where: { organisationId: user.organisationId, usedAt: { not: null } } }),
     prisma.routine.count({ where: { organisationId: user.organisationId } }),
     prisma.task.count({ where: { organisationId: user.organisationId } }),
+    prisma.user.count({ where: { organisationId: user.organisationId, isActive: true } }),
     // Only fetch users if admin
     user.role === 'admin'
       ? prisma.user.findMany({
@@ -29,6 +30,7 @@ export default async function DashboardPage() {
   const checklist = {
     hasDepartment: departmentCount > 0,
     hasInvitedTeamMember: inviteCount > 0,
+    hasAddedTeamMember: userCount > 1,  // More than just the admin
     hasRoutine: routineCount > 0,
     hasTask: taskCount > 0
   }

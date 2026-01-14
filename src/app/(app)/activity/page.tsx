@@ -172,7 +172,7 @@ export default function ActivityPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold"><span className="text-gray-900">Recent</span><span className="text-blue-600">Activity</span></h1>
+          <h1 className="text-xl font-semibold text-gray-900">Activity</h1>
           <p className="text-slate-500">Recent activity in your organization</p>
         </div>
 

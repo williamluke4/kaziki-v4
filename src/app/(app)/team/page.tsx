@@ -212,7 +212,7 @@ export default function TeamPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold"><span className="text-gray-900">Your</span><span className="text-blue-600">Team</span></h1>
+          <h1 className="text-xl font-semibold text-gray-900">Team</h1>
           <p className="text-slate-500">Manage team members and invites</p>
         </div>
         {canManageUsers && (

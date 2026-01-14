@@ -72,14 +72,8 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
       {/* Header - blurred glass effect matching social.kaziki.app */}
       <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            {/* Logo - Kaziki (black) + Tasks (blue), no space */}
-            <Link href="/dashboard" className="text-2xl font-bold">
-              <span className="text-gray-900">Kaziki</span>
-              <span className="text-blue-600">Tasks</span>
-            </Link>
-
-            {/* Hamburger menu */}
+          <div className="flex items-center gap-2">
+            {/* Hamburger menu - LEFT of logo */}
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="shrink-0">
@@ -115,6 +109,12 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                 </nav>
               </SheetContent>
             </Sheet>
+
+            {/* Logo - Kaziki (black) + Tasks (blue), no space */}
+            <Link href="/dashboard" className="text-2xl font-bold">
+              <span className="text-gray-900">Kaziki</span>
+              <span className="text-blue-600">Tasks</span>
+            </Link>
           </div>
 
           {/* Account dropdown */}

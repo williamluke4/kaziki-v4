@@ -490,7 +490,7 @@ export default function CalendarPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold"><span className="text-gray-900">Your</span><span className="text-blue-600">Calendar</span></h1>
+          <h1 className="text-xl font-semibold text-gray-900">Calendar</h1>
           <p className="text-slate-500">Manage events and schedules</p>
         </div>
 

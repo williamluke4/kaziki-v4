@@ -31,7 +31,8 @@ import { FrequencyType, RecurrenceConfig } from '@/lib/types'
 import { InlineCreateRoutine } from '@/components/inline-create-routine'
 import { InlineCreateDepartment } from '@/components/inline-create-department'
 import { InlineCreateLabel } from '@/components/inline-create-label'
-import { Clock, ChevronDown, X, Check, Eye, Loader2, Plus } from 'lucide-react'
+import { Switch } from '@/components/ui/switch'
+import { Clock, ChevronDown, X, Check, Eye, Loader2, Plus, ToggleLeft } from 'lucide-react'
 import { format, isToday } from 'date-fns'
 import { toast } from 'sonner'
 
@@ -61,6 +62,7 @@ interface Task {
 interface Routine {
   id: string
   name: string
+  isActive: boolean
 }
 
 interface LabelType {
@@ -110,6 +112,12 @@ export default function TasksPage() {
   const [createRoutineOpen, setCreateRoutineOpen] = useState(false)
   const [createDepartmentOpen, setCreateDepartmentOpen] = useState(false)
   const [createLabelOpen, setCreateLabelOpen] = useState(false)
+
+  // Toggle routines dialog
+  const [toggleRoutinesOpen, setToggleRoutinesOpen] = useState(false)
+
+  // Active routines filter
+  const [showActiveRoutinesOnly, setShowActiveRoutinesOnly] = useState(false)
 
   // Impersonation state
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
@@ -217,13 +225,19 @@ export default function TasksPage() {
         }
       }
 
+      // Active routines filter
+      if (showActiveRoutinesOnly) {
+        const routine = routines.find(r => r.id === task.routine.id)
+        if (!routine?.isActive) return false
+      }
+
       if (routineFilter && task.routine.id !== routineFilter) return false
       if (departmentFilter && task.assignedDepartment?.id !== departmentFilter) return false
       if (labelFilter && task.label?.id !== labelFilter) return false
       if (userFilter && task.assignedUser?.id !== userFilter) return false
       return true
     })
-  }, [tasks, routineFilter, departmentFilter, labelFilter, userFilter, viewingAsUserId, viewingAsUser])
+  }, [tasks, routines, routineFilter, departmentFilter, labelFilter, userFilter, viewingAsUserId, viewingAsUser, showActiveRoutinesOnly])
 
   // Group tasks by label (only when single department selected)
   const groupedTasks = useMemo(() => {
@@ -248,13 +262,14 @@ export default function TasksPage() {
     return { ...groups, '(No label)': noLabel }
   }, [filteredTasks, departmentFilter])
 
-  const hasFilters = routineFilter || departmentFilter || labelFilter || userFilter
+  const hasFilters = routineFilter || departmentFilter || labelFilter || userFilter || showActiveRoutinesOnly
 
   const clearFilters = () => {
     setRoutineFilter('')
     setDepartmentFilter('')
     setLabelFilter('')
     setUserFilter('')
+    setShowActiveRoutinesOnly(false)
   }
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -412,7 +427,7 @@ export default function TasksPage() {
 
   // Handle new item creation from inline dialogs
   const handleRoutineCreated = (routine: { id: string; name: string }) => {
-    setRoutines([...routines, routine])
+    setRoutines([...routines, { ...routine, isActive: true }])
     setSelectedRoutine(routine.id)
   }
 
@@ -472,6 +487,23 @@ export default function TasksPage() {
     }
   }
 
+  const handleToggleRoutine = async (routineId: string) => {
+    try {
+      const response = await fetch(`/api/routines/${routineId}/toggle`, {
+        method: 'POST'
+      })
+      const data = await response.json()
+      if (data.success) {
+        setRoutines(routines.map(r =>
+          r.id === routineId ? { ...r, isActive: data.data.isActive } : r
+        ))
+        toast.success(`Routine ${data.data.isActive ? 'activated' : 'deactivated'}`)
+      }
+    } catch {
+      toast.error('Failed to toggle routine')
+    }
+  }
+
   if (isLoading) {
     return <div className="text-center py-12 text-slate-500">Loading...</div>
   }
@@ -479,20 +511,9 @@ export default function TasksPage() {
   const renderTaskCard = (task: Task) => {
     const completedToday = wasCompletedToday(task)
     const lastCompleted = task.lastCompletedInstance
-    const isAdmin = currentUser?.role === 'admin'
 
     return (
-      <Card key={task.id} className={`relative ${completedToday ? 'opacity-60' : ''}`}>
-        {/* Active status dot - admin only, top-right corner */}
-        {isAdmin && (
-          <div
-            className={`absolute top-3 right-3 w-2 h-2 rounded-full ${
-              task.isActive ? 'bg-green-500' : 'bg-gray-400'
-            }`}
-            title={task.isActive ? 'Task is active' : 'Task is inactive'}
-          />
-        )}
-
+      <Card key={task.id} className={completedToday ? 'opacity-60' : ''}>
         <CardContent className="py-4">
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
@@ -583,20 +604,20 @@ export default function TasksPage() {
         </div>
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold"><span className="text-gray-900">Your</span><span className="text-blue-600">Tasks</span></h1>
+          <h1 className="text-xl font-semibold text-gray-900">Team Tasks</h1>
           <p className="text-slate-500">Manage recurring tasks</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {/* Impersonation dropdown - only for admins */}
           {currentUser?.role === 'admin' && users.length > 1 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                  <Eye className="w-4 h-4 mr-2" />
-                  Impersonate
-                  <ChevronDown className="w-4 h-4 ml-2" />
+                <Button variant="outline" size="sm">
+                  <Eye className="w-4 h-4" />
+                  <span className="hidden sm:inline ml-2">Impersonate</span>
+                  <ChevronDown className="w-4 h-4 ml-1" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -614,12 +635,18 @@ export default function TasksPage() {
             </DropdownMenu>
           )}
 
+          {/* Toggle Routines button */}
+          <Button variant="outline" size="sm" onClick={() => setToggleRoutinesOpen(true)}>
+            <ToggleLeft className="h-4 w-4" />
+            <span className="hidden sm:inline ml-2">Toggle Routines</span>
+          </Button>
+
           <Dialog open={dialogOpen} onOpenChange={(open) => {
             setDialogOpen(open)
             if (!open) resetForm()
           }}>
             <DialogTrigger asChild>
-              <Button disabled={routines.length === 0 || departments.length === 0}>
+              <Button size="sm" disabled={routines.length === 0 || departments.length === 0}>
                 <Plus className="h-4 w-4" />
                 <span className="hidden sm:inline ml-2">Add Task</span>
               </Button>
@@ -897,24 +924,42 @@ export default function TasksPage() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
-              variant={routineFilter ? 'default' : 'outline'}
+              variant={routineFilter || showActiveRoutinesOnly ? 'default' : 'outline'}
               size="sm"
               className="gap-1"
             >
               {routineFilter
                 ? routines.find(r => r.id === routineFilter)?.name || 'Routine'
+                : showActiveRoutinesOnly
+                ? 'Active Routines'
                 : 'All Routines'
               }
               <ChevronDown className="w-4 h-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuItem onClick={() => setRoutineFilter('')}>
+            <DropdownMenuItem onClick={() => {
+              setRoutineFilter('')
+              setShowActiveRoutinesOnly(false)
+            }}>
               All Routines
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => {
+              setRoutineFilter('')
+              setShowActiveRoutinesOnly(true)
+            }}>
+              Active Routines Only
+            </DropdownMenuItem>
+            <div className="h-px bg-slate-200 my-1" />
             {routines.map(r => (
-              <DropdownMenuItem key={r.id} onClick={() => setRoutineFilter(r.id)}>
-                {r.name}
+              <DropdownMenuItem key={r.id} onClick={() => {
+                setRoutineFilter(r.id)
+                setShowActiveRoutinesOnly(false)
+              }}>
+                <span className="flex items-center gap-2">
+                  {r.name}
+                  {!r.isActive && <span className="text-xs text-slate-400">(inactive)</span>}
+                </span>
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
@@ -1104,6 +1149,40 @@ export default function TasksPage() {
           onCreated={handleLabelCreated}
         />
       )}
+
+      {/* Toggle Routines Dialog */}
+      <Dialog open={toggleRoutinesOpen} onOpenChange={setToggleRoutinesOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Toggle Routines</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-slate-500">
+              Turn routines on or off. Tasks from inactive routines won&apos;t appear on the dashboard.
+            </p>
+            {routines.length === 0 ? (
+              <p className="text-sm text-slate-500">No routines yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {routines.map(routine => (
+                  <div key={routine.id} className="flex items-center justify-between">
+                    <span className="text-sm font-medium">{routine.name}</span>
+                    <Switch
+                      checked={routine.isActive}
+                      onCheckedChange={() => handleToggleRoutine(routine.id)}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex justify-end">
+              <Button variant="outline" onClick={() => setToggleRoutinesOpen(false)}>
+                Done
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
