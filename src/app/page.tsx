@@ -25,12 +25,8 @@ function KazikiMainLanding() {
         <div className="max-w-3xl mx-auto text-center">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 mb-6 leading-tight">
             Simple tools for<br />
-            <span className="text-blue-600">small businesses</span>
+            <span className="text-blue-600">small businesses.</span>
           </h1>
-          <p className="text-xl text-slate-600 mb-12 max-w-2xl mx-auto">
-            Kaziki builds helpful business tools designed for small teams.
-            No complexity, no steep learning curves — just tools that work.
-          </p>
         </div>
 
         {/* Products */}
@@ -48,7 +44,7 @@ function KazikiMainLanding() {
               </div>
               <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Tasks</h3>
               <p className="text-slate-600 mb-4">
-                Recurring task management for hospitality teams and facilities managers.
+                Recurring task management with routines. Group tasks, toggle them on and off, and track completions.
               </p>
               <span className="text-blue-600 font-medium group-hover:underline">
                 Learn more →
@@ -67,7 +63,7 @@ function KazikiMainLanding() {
               </div>
               <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Social</h3>
               <p className="text-slate-600 mb-4">
-                Simple social media management for small businesses.
+                Send a photo, get ready-to-publish posts for Instagram, Facebook, and TikTok — powered by AI.
               </p>
               <span className="text-purple-600 font-medium group-hover:underline">
                 Learn more →
@@ -86,7 +82,7 @@ function KazikiMainLanding() {
               </div>
               <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Gate</h3>
               <p className="text-slate-600 mb-4">
-                Visitor management for properties, estates, and organizations.
+                Visitor management and package receiving for properties, estates, and organizations.
               </p>
               <span className="text-amber-600 font-medium group-hover:underline">
                 Learn more →
