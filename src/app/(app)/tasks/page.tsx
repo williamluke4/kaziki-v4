@@ -174,7 +174,7 @@ export default function TasksPage() {
       if (routinesData.success) setRoutines(routinesData.data)
       if (deptsData.success) setDepartments(deptsData.data)
       if (usersData.success) setUsers(usersData.data)
-      if (meData.success) setCurrentUser(meData.data)
+      if (meData.success) setCurrentUser(meData.data.user)
     } catch {
       console.error('Failed to fetch data')
     } finally {

@@ -95,7 +95,7 @@ export default function TeamPage() {
       if (usersData.success) setUsers(usersData.data)
       if (invitesData.success) setInvites(invitesData.data)
       if (deptsData.success) setDepartments(deptsData.data)
-      if (meData.success) setCurrentUser(meData.data)
+      if (meData.success) setCurrentUser(meData.data.user)
     } catch (err) {
       console.error('Failed to fetch data:', err)
     } finally {
