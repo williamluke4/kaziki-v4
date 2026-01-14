@@ -37,7 +37,7 @@ export default function LoginPage() {
 
   // Admin login state
   const [adminEmail, setAdminEmail] = useState('')
-  const [adminPin, setAdminPin] = useState('')
+  const [adminPassword, setAdminPassword] = useState('')
   const [availableOrgs, setAvailableOrgs] = useState<Organisation[]>([])
 
   useEffect(() => {
@@ -123,7 +123,7 @@ export default function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: adminEmail,
-          pin: adminPin
+          password: adminPassword
         })
       })
 
@@ -167,7 +167,7 @@ export default function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: adminEmail,
-          pin: adminPin,
+          password: adminPassword,
           organisationId: org.id
         })
       })
@@ -259,13 +259,12 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700">PIN</label>
+                <label className="text-sm font-medium text-slate-700">Password</label>
                 <Input
                   type="password"
-                  value={adminPin}
-                  onChange={(e) => setAdminPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  value={adminPassword}
+                  onChange={(e) => setAdminPassword(e.target.value)}
                   className="mt-1"
-                  inputMode="numeric"
                 />
               </div>
 

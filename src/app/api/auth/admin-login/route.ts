@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { verifyPin, createToken } from '@/lib/auth'
+import { verifyPassword, createToken } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { email, pin, organisationId } = body
+    const { email, password, organisationId } = body
 
-    if (!email || !pin) {
+    if (!email || !password) {
       return NextResponse.json(
-        { success: false, error: 'Email and PIN are required' },
+        { success: false, error: 'Email and password are required' },
         { status: 400 }
       )
     }
@@ -45,18 +45,18 @@ export async function POST(request: NextRequest) {
         )
       }
 
-      // Check if user has set their PIN
-      if (!user.pinHash) {
+      // Check if user has set their password
+      if (!user.passwordHash) {
         return NextResponse.json(
-          { success: false, error: 'Account not activated. Please use the invite link to set your PIN.' },
+          { success: false, error: 'Account not activated. Please contact your administrator.' },
           { status: 401 }
         )
       }
 
-      const isValidPin = await verifyPin(pin, user.pinHash)
-      if (!isValidPin) {
+      const isValidPassword = await verifyPassword(password, user.passwordHash)
+      if (!isValidPassword) {
         return NextResponse.json(
-          { success: false, error: 'Invalid PIN' },
+          { success: false, error: 'Invalid password' },
           { status: 401 }
         )
       }
@@ -64,21 +64,21 @@ export async function POST(request: NextRequest) {
       return completeLogin(user, user.organisation)
     }
 
-    // Verify PIN against each admin user (stop at first valid)
+    // Verify password against each admin user (stop at first valid)
     const validUsers: typeof adminUsers = []
     for (const user of adminUsers) {
-      // Skip pending users (no PIN set)
-      if (!user.pinHash) continue
+      // Skip users without password set
+      if (!user.passwordHash) continue
 
-      const isValidPin = await verifyPin(pin, user.pinHash)
-      if (isValidPin) {
+      const isValidPassword = await verifyPassword(password, user.passwordHash)
+      if (isValidPassword) {
         validUsers.push(user)
       }
     }
 
     if (validUsers.length === 0) {
       return NextResponse.json(
-        { success: false, error: 'Invalid PIN' },
+        { success: false, error: 'Invalid password' },
         { status: 401 }
       )
     }

@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger
+} from '@/components/ui/sheet'
+import { Menu } from 'lucide-react'
 
 interface AppLayoutProps {
   children: React.ReactNode
@@ -28,6 +37,7 @@ interface AppLayoutProps {
 export function AppLayout({ children, user, organisation }: AppLayoutProps) {
   const pathname = usePathname()
   const router = useRouter()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
@@ -41,10 +51,12 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
     { href: '/team', label: 'Team', permission: 'canManageUsers' },
     { href: '/departments', label: 'Departments', permission: 'canManageDepartments' },
     { href: '/calendar', label: 'Calendar', always: true },
-    { href: '/activity', label: 'Activity', permission: 'canViewLogs' }
+    { href: '/activity', label: 'Activity', permission: 'canViewLogs' },
+    { href: '/settings', label: 'Settings', adminOnly: true }
   ]
 
   const visibleNavItems = navItems.filter(item => {
+    if (item.adminOnly) return user.role === 'admin'
     if (item.always) return true
     if (user.role === 'admin') return true
     if (item.permission && user.permissions[item.permission]) return true
@@ -52,32 +64,55 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
     return false
   })
 
+  // Get current page name from pathname
+  const getCurrentPageName = () => {
+    const currentItem = navItems.find(item => item.href === pathname)
+    return currentItem?.label || 'Kaziki'
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-50">
         <div className="container mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="font-bold text-slate-900">
-              {organisation.name}
-            </Link>
-            <nav className="hidden md:flex items-center gap-4">
-              {visibleNavItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`text-sm ${
-                    pathname === item.href
-                      ? 'text-slate-900 font-medium'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+          <div className="flex items-center gap-3">
+            {/* Hamburger menu */}
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="shrink-0">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="top" className="h-auto">
+                <SheetHeader className="sr-only">
+                  <SheetTitle>Navigation Menu</SheetTitle>
+                </SheetHeader>
+                <nav className="flex flex-col gap-1 pt-4">
+                  {visibleNavItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMenuOpen(false)}
+                      className={`px-4 py-3 rounded-lg text-base ${
+                        pathname === item.href
+                          ? 'bg-slate-100 text-slate-900 font-medium'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
+
+            {/* Current page name */}
+            <span className="font-bold text-slate-900">
+              {getCurrentPageName()}
+            </span>
           </div>
 
+          {/* Account dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex items-center gap-2">
@@ -86,42 +121,22 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                     {user.name.charAt(0).toUpperCase()}
                   </span>
                 </div>
-                <span className="hidden sm:inline text-sm">{user.name}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem className="text-sm text-slate-500">
-                {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-              </DropdownMenuItem>
+              <div className="px-2 py-1.5">
+                <p className="text-sm font-medium text-slate-900">{organisation.name}</p>
+                <p className="text-xs text-slate-500">
+                  {user.name} · {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                </p>
+              </div>
               <DropdownMenuSeparator />
-              {user.role === 'admin' && (
-                <DropdownMenuItem asChild>
-                  <Link href="/settings">Settings</Link>
-                </DropdownMenuItem>
-              )}
               <DropdownMenuItem onClick={handleLogout}>
                 Log out
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-
-        {/* Mobile nav */}
-        <nav className="md:hidden border-t border-slate-200 px-4 py-2 flex gap-4 overflow-x-auto">
-          {visibleNavItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`text-sm whitespace-nowrap ${
-                pathname === item.href
-                  ? 'text-slate-900 font-medium'
-                  : 'text-slate-600'
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
       </header>
 
       {/* Main content */}

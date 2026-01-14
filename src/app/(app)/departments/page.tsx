@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog'
-import { Tag, X, Plus } from 'lucide-react'
+import { Tag, Trash2, Plus } from 'lucide-react'
 
 interface LabelType {
   id: string
@@ -86,7 +86,7 @@ export default function DepartmentsPage() {
         return
       }
 
-      setDepartments([...departments, { ...data.data, userCount: 0, taskCount: 0 }])
+      setDepartments([...departments, { ...data.data, labels: [], userCount: 0, taskCount: 0 }])
       setNewDeptName('')
       setDialogOpen(false)
     } catch {
@@ -287,11 +287,11 @@ export default function DepartmentsPage() {
                   </Button>
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="icon"
                     className="text-red-500 hover:text-red-700 hover:bg-red-50"
                     onClick={() => handleDelete(dept.id)}
                   >
-                    Delete
+                    <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
               </CardContent>
@@ -318,9 +318,9 @@ export default function DepartmentsPage() {
                         {label.name}
                         <button
                           onClick={() => handleDeleteLabel(label.id)}
-                          className="ml-2 hover:text-red-500"
+                          className="ml-2 text-red-500 hover:text-red-700"
                         >
-                          <X className="w-3 h-3" />
+                          <Trash2 className="w-3 h-3" />
                         </button>
                       </Badge>
                     ))}

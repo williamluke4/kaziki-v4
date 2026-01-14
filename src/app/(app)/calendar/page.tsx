@@ -103,8 +103,21 @@ export default function CalendarPage() {
   // Add event type dialog (within settings)
   const [addEventTypeOpen, setAddEventTypeOpen] = useState(false)
   const [newEventTypeName, setNewEventTypeName] = useState('')
-  const [newEventTypeColor, setNewEventTypeColor] = useState('#3b82f6')
+  const [newEventTypeColor, setNewEventTypeColor] = useState('#93c5fd')
   const [isCreatingEventType, setIsCreatingEventType] = useState(false)
+
+  // Preset pastel colors for event types
+  const presetColors = [
+    { name: 'Blue', value: '#93c5fd' },
+    { name: 'Green', value: '#86efac' },
+    { name: 'Yellow', value: '#fde047' },
+    { name: 'Orange', value: '#fdba74' },
+    { name: 'Pink', value: '#f9a8d4' },
+    { name: 'Purple', value: '#c4b5fd' },
+    { name: 'Teal', value: '#5eead4' },
+    { name: 'Grey', value: '#cbd5e1' },
+    { name: 'Coral', value: '#fca5a5' }
+  ]
 
   // Add event dialog
   const [addEventOpen, setAddEventOpen] = useState(false)
@@ -339,7 +352,7 @@ export default function CalendarPage() {
         setEventTypes([...eventTypes, data.data])
         setAddEventTypeOpen(false)
         setNewEventTypeName('')
-        setNewEventTypeColor('#3b82f6')
+        setNewEventTypeColor('#93c5fd')
         toast.success('Event type created')
       }
     } catch {
@@ -686,20 +699,22 @@ export default function CalendarPage() {
             </div>
 
             <div>
-              <Label htmlFor="event-type-color">Color</Label>
-              <div className="flex items-center gap-2 mt-1">
-                <input
-                  type="color"
-                  id="event-type-color"
-                  value={newEventTypeColor}
-                  onChange={(e) => setNewEventTypeColor(e.target.value)}
-                  className="w-10 h-10 rounded border cursor-pointer"
-                />
-                <Input
-                  value={newEventTypeColor}
-                  onChange={(e) => setNewEventTypeColor(e.target.value)}
-                  className="flex-1"
-                />
+              <Label>Color</Label>
+              <div className="grid grid-cols-5 gap-2 mt-2">
+                {presetColors.map((color) => (
+                  <button
+                    key={color.value}
+                    type="button"
+                    onClick={() => setNewEventTypeColor(color.value)}
+                    className={`w-10 h-10 rounded-full border-2 transition-all ${
+                      newEventTypeColor === color.value
+                        ? 'border-slate-900 scale-110'
+                        : 'border-transparent hover:border-slate-300'
+                    }`}
+                    style={{ backgroundColor: color.value }}
+                    title={color.name}
+                  />
+                ))}
               </div>
             </div>
 

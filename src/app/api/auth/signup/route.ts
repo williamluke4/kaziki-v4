@@ -1,23 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { hashPin, createToken, DEFAULT_PERMISSIONS } from '@/lib/auth'
+import { hashPassword, createToken, DEFAULT_PERMISSIONS } from '@/lib/auth'
 import { addDays } from 'date-fns'
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { organisationName, userName, email, pin } = body
+    const { organisationName, userName, email, password } = body
 
-    if (!organisationName || !userName || !email || !pin) {
+    if (!organisationName || !userName || !email || !password) {
       return NextResponse.json(
         { success: false, error: 'All fields are required' },
         { status: 400 }
       )
     }
 
-    if (pin.length < 4 || pin.length > 6 || !/^\d+$/.test(pin)) {
+    if (password.length < 8) {
       return NextResponse.json(
-        { success: false, error: 'PIN must be 4-6 digits' },
+        { success: false, error: 'Password must be at least 8 characters' },
         { status: 400 }
       )
     }
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const pinHash = await hashPin(pin)
+    const passwordHash = await hashPassword(password)
     const trialEndDate = addDays(new Date(), 14)
 
     const organisation = await prisma.organisation.create({
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
           create: {
             name: userName,
             email,
-            pinHash,
+            passwordHash,
             role: 'admin',
             permissions: DEFAULT_PERMISSIONS.admin
           }

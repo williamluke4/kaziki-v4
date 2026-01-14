@@ -6,19 +6,17 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PinPad } from '@/components/pin-pad'
-
-type Step = 'details' | 'pin'
 
 export default function SignupPage() {
   const router = useRouter()
-  const [step, setStep] = useState<Step>('details')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
 
   const [orgName, setOrgName] = useState('')
   const [userName, setUserName] = useState('')
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
 
   // Real-time org name availability check
   const [orgNameAvailable, setOrgNameAvailable] = useState<boolean | null>(null)
@@ -46,11 +44,11 @@ export default function SignupPage() {
     return () => clearTimeout(timeout)
   }, [orgName])
 
-  const handleDetailsSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
 
-    if (!orgName || !userName || !email) {
+    if (!orgName || !userName || !email || !password) {
       setError('All fields are required')
       return
     }
@@ -60,17 +58,22 @@ export default function SignupPage() {
       return
     }
 
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters')
+      return
+    }
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match')
+      return
+    }
+
     if (orgNameAvailable === false) {
       setError('Please choose a different organisation name')
       return
     }
 
-    setStep('pin')
-  }
-
-  const handlePinComplete = async (pin: string) => {
     setIsLoading(true)
-    setError('')
 
     try {
       const response = await fetch('/api/auth/signup', {
@@ -80,7 +83,7 @@ export default function SignupPage() {
           organisationName: orgName,
           userName,
           email,
-          pin
+          password
         })
       })
 
@@ -106,36 +109,6 @@ export default function SignupPage() {
     }
   }
 
-  if (step === 'pin') {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
-            <p className="text-slate-500">Set up your PIN</p>
-          </div>
-
-          <div className="bg-white rounded-lg border border-slate-200 p-8">
-            <PinPad
-              onComplete={handlePinComplete}
-              onCancel={() => setStep('details')}
-              confirmMode={true}
-              title="Create a PIN"
-              subtitle="4-6 digits"
-              error={error}
-            />
-          </div>
-
-          {isLoading && (
-            <div className="text-center mt-4 text-slate-500">
-              Creating your account...
-            </div>
-          )}
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
       <div className="w-full max-w-md">
@@ -145,7 +118,7 @@ export default function SignupPage() {
         </div>
 
         <div className="bg-white rounded-lg border border-slate-200 p-8">
-          <form onSubmit={handleDetailsSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Label htmlFor="orgName">Organisation name</Label>
               <div className="relative mt-1">
@@ -205,12 +178,36 @@ export default function SignupPage() {
               />
             </div>
 
+            <div>
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 8 characters"
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="confirmPassword">Confirm password</Label>
+              <Input
+                id="confirmPassword"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Confirm your password"
+                className="mt-1"
+              />
+            </div>
+
             {error && (
               <p className="text-red-500 text-sm">{error}</p>
             )}
 
-            <Button type="submit" className="w-full" size="lg">
-              Continue
+            <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
+              {isLoading ? 'Creating account...' : 'Create account'}
             </Button>
           </form>
 

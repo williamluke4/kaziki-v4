@@ -464,62 +464,64 @@ export default function TasksPage() {
     <Card key={task.id}>
       <CardContent className="py-4">
         <div className="flex items-start gap-3">
-          {/* Complete button */}
+          <div className="flex-1 min-w-0">
+            <h3 className="font-medium text-slate-900">{task.name}</h3>
+            {task.description && (
+              <p className="text-sm text-slate-500 mt-0.5">{task.description}</p>
+            )}
+            <div className="flex items-center gap-1.5 mt-1.5 flex-wrap text-sm text-slate-500">
+              {/* Assignment indicator */}
+              <span>
+                {task.assignedDepartment?.name || task.assignedUser?.name}
+              </span>
+              <span>·</span>
+              {/* Recurrence */}
+              <span>{getRecurrenceLabel(task.recurrence)}</span>
+              {/* Active/Inactive status */}
+              <span>·</span>
+              <span className={task.isActive ? 'text-green-600' : 'text-slate-400'}>
+                {task.isActive ? 'Active' : 'Inactive'}
+              </span>
+
+              {/* Time */}
+              {task.scheduledTimes && task.scheduledTimes.length > 0 && (
+                <>
+                  <span>·</span>
+                  <span className="flex items-center">
+                    <Clock className="w-3 h-3 mr-0.5" />
+                    {task.scheduledTimes.length === 1
+                      ? formatTime(task.scheduledTimes[0])
+                      : `${task.scheduledTimes.length} times`
+                    }
+                  </span>
+                </>
+              )}
+
+              {/* Label badge */}
+              {task.label && (
+                <>
+                  <span>·</span>
+                  <Badge variant="secondary" className="text-xs">
+                    {task.label.name}
+                  </Badge>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Complete button on right */}
           <button
             onClick={() => handleCompleteTask(task)}
             disabled={!task.nextInstance || !task.isActive}
-            className={`mt-0.5 shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+            className={`shrink-0 w-8 h-8 rounded-full border-2 flex items-center justify-center transition-colors ${
               task.nextInstance && task.isActive
                 ? 'border-green-500 hover:bg-green-50 text-green-500 cursor-pointer'
                 : 'border-slate-200 text-slate-200 cursor-not-allowed'
             }`}
             title={task.nextInstance ? 'Complete task' : 'No pending instance'}
           >
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle2 className="w-5 h-5" />
           </button>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <h3 className="font-medium text-slate-900">{task.name}</h3>
-                {task.description && (
-                  <p className="text-sm text-slate-500 mt-0.5">{task.description}</p>
-                )}
-                <div className="flex items-center gap-2 mt-2 flex-wrap">
-                  {/* Assignment indicator */}
-                  <span className="text-sm text-slate-600">
-                    {task.assignedDepartment?.name || task.assignedUser?.name}
-                  </span>
-
-                  {/* Recurrence badge */}
-                  <Badge variant="outline" className="text-xs">
-                    {getRecurrenceLabel(task.recurrence)}
-                  </Badge>
-
-                  {/* Time badge */}
-                  {task.scheduledTimes && task.scheduledTimes.length > 0 && (
-                    <Badge variant="secondary" className="text-xs">
-                      <Clock className="w-3 h-3 mr-1" />
-                      {task.scheduledTimes.length === 1
-                        ? formatTime(task.scheduledTimes[0])
-                        : `${task.scheduledTimes.length} times`
-                      }
-                    </Badge>
-                  )}
-
-                  {/* Label badge */}
-                  {task.label && (
-                    <Badge variant="secondary" className="text-xs">
-                      {task.label.name}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-              <Badge variant={task.isActive ? 'default' : 'secondary'} className="ml-2 shrink-0">
-                {task.isActive ? 'Active' : 'Inactive'}
-              </Badge>
-            </div>
-          </div>
         </div>
       </CardContent>
     </Card>

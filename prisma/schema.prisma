@@ -57,7 +57,8 @@ model User {
   id              String    @id @default(uuid())
   organisationId  String
   name            String
-  pinHash         String?   // Optional: null for pending users who haven't set PIN yet
+  pinHash         String?   // Optional: null for pending users who haven't set PIN yet (managers/users only)
+  passwordHash    String?   // For admin users - they use password instead of PIN
   email           String?
   role            UserRole  @default(user)
   isActive        Boolean   @default(true)
