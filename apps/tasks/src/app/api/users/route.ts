@@ -28,6 +28,7 @@ export async function GET() {
         role: true,
         permissions: true,
         pinHash: true,
+        passwordHash: true,
         inviteToken: true,
         departments: {
           include: {
@@ -41,11 +42,12 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      data: users.map((user: { id: string; name: string; email: string | null; role: string; permissions: unknown; pinHash: string | null; inviteToken: string | null; departments: { department: { id: string; name: string } }[]; createdAt: Date }) => ({
+      data: users.map((user: { id: string; name: string; email: string | null; role: string; permissions: unknown; pinHash: string | null; passwordHash: string | null; inviteToken: string | null; departments: { department: { id: string; name: string } }[]; createdAt: Date }) => ({
         ...user,
         pinHash: undefined, // Don't expose hash
+        passwordHash: undefined, // Don't expose hash
         inviteToken: undefined, // Don't expose token in list
-        isPending: !user.pinHash, // User hasn't set PIN yet
+        isPending: !user.pinHash && !user.passwordHash, // User hasn't set credentials yet
         departments: user.departments.map((d: { department: { id: string; name: string } }) => ({
           id: d.department.id,
           name: d.department.name

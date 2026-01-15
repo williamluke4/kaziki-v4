@@ -531,7 +531,10 @@ export default function TeamPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => copyToClipboard(`${window.location.origin}/invite/${invite.token}`)}
+                      onClick={() => {
+                        copyToClipboard(`${window.location.origin}/invite/${invite.token}`)
+                        toast.success('Link copied!')
+                      }}
                     >
                       Copy link
                     </Button>

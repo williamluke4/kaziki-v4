@@ -12,7 +12,8 @@ export default async function DashboardPage() {
 
   // Get setup checklist status and users (for admin impersonation)
   const [departmentCount, inviteCount, routineCount, taskCount, userCount, users] = await Promise.all([
-    prisma.department.count({ where: { organisationId: user.organisationId } }),
+    // Exclude the default "Admin" department from count
+    prisma.department.count({ where: { organisationId: user.organisationId, name: { not: 'Admin' } } }),
     prisma.invite.count({ where: { organisationId: user.organisationId, usedAt: { not: null } } }),
     prisma.routine.count({ where: { organisationId: user.organisationId } }),
     prisma.task.count({ where: { organisationId: user.organisationId } }),
