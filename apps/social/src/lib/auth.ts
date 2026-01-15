@@ -2,6 +2,7 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { compare, hash } from "bcryptjs";
 import prisma from "./db";
+import { getKazikiSession } from "./kaziki-auth";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -16,6 +17,34 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Email and password are required");
         }
 
+        // Special handling for Kaziki Tasks token-based auth
+        if (credentials.password === '__KAZIKI_TOKEN_AUTH__') {
+          // Verify the kaziki-token
+          const kazikiSession = await getKazikiSession();
+
+          if (!kazikiSession || kazikiSession.role !== 'admin') {
+            throw new Error("Invalid Kaziki session");
+          }
+
+          // Find the Social user by email
+          const user = await prisma.user.findUnique({
+            where: { email: credentials.email },
+          });
+
+          if (!user) {
+            throw new Error("User not found");
+          }
+
+          return {
+            id: user.id,
+            email: user.email!,
+            name: user.name,
+            role: user.role,
+            onboardingComplete: user.onboardingComplete,
+          };
+        }
+
+        // Standard password-based auth
         const user = await prisma.user.findUnique({
           where: { email: credentials.email },
         });

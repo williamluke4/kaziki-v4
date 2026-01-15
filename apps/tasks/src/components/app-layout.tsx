@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Menu, LayoutDashboard, CheckSquare, Calendar, Repeat, Users, Building2, Activity, Settings, LogOut } from 'lucide-react'
+import { Menu, LayoutDashboard, CheckSquare, Calendar, Repeat, Users, Building2, Activity, Settings, LogOut, Sparkles } from 'lucide-react'
 
 interface AppLayoutProps {
   children: React.ReactNode
@@ -148,13 +148,27 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                 </div>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="w-56">
               <div className="px-2 py-1.5">
                 <p className="text-sm font-medium">{organisation.name}</p>
                 <p className="text-xs text-gray-500">
                   {user.name} · {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                 </p>
               </div>
+              {isAdmin && (
+                <>
+                  <DropdownMenuSeparator />
+                  <div className="px-2 py-1.5">
+                    <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Switch App</p>
+                  </div>
+                  <DropdownMenuItem asChild>
+                    <a href="https://social.kaziki.app/dashboard" className="cursor-pointer">
+                      <Sparkles className="w-4 h-4 mr-2 text-purple-600" />
+                      Kaziki Social
+                    </a>
+                  </DropdownMenuItem>
+                </>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="cursor-pointer text-red-600"
