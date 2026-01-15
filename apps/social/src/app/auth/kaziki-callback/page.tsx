@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useSearchParams, useRouter } from 'next/navigation'
 
-export default function KazikiCallbackPage() {
+function KazikiCallbackContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
@@ -95,4 +95,23 @@ export default function KazikiCallbackPage() {
   }
 
   return null
+}
+
+function LoadingFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="text-center">
+        <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <p className="text-slate-600">Loading...</p>
+      </div>
+    </div>
+  )
+}
+
+export default function KazikiCallbackPage() {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <KazikiCallbackContent />
+    </Suspense>
+  )
 }
