@@ -146,6 +146,7 @@ model Task {
   routineId              String
   name                   String
   description            String?
+  link                   String?        // Optional URL/path for clickable tasks (e.g., onboarding)
   assignedToType         AssignedToType
   assignedToDepartmentId String?
   assignedToUserId       String?

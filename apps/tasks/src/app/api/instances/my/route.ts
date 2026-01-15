@@ -69,7 +69,11 @@ export async function GET(request: NextRequest) {
       },
       include: {
         task: {
-          include: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            link: true,
             routine: { select: { id: true, name: true } },
             assignedDepartment: { select: { id: true, name: true } },
             assignedUser: { select: { id: true, name: true } },
@@ -92,7 +96,11 @@ export async function GET(request: NextRequest) {
       },
       include: {
         task: {
-          include: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            link: true,
             routine: { select: { id: true, name: true } },
             assignedDepartment: { select: { id: true, name: true } },
             assignedUser: { select: { id: true, name: true } },

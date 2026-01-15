@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Select,
   SelectContent,
@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/select'
 import { SwipeableTask } from '@/components/swipeable-task'
 import { toast } from 'sonner'
-import { X, Eye, Building2, Users, LayoutList, CheckSquare } from 'lucide-react'
+import { X, Eye } from 'lucide-react'
 
 interface TaskInstance {
   id: string
@@ -24,6 +24,7 @@ interface TaskInstance {
     id: string
     name: string
     description: string | null
+    link: string | null
     routine: { id: string; name: string }
     assignedDepartment: { id: string; name: string } | null
     assignedUser: { id: string; name: string } | null
@@ -39,18 +40,10 @@ interface DashboardClientProps {
     role: string
     permissions: Record<string, boolean>
   }
-  checklist: {
-    hasDepartment: boolean
-    hasInvitedTeamMember: boolean
-    hasAddedTeamMember: boolean  // True when team has more than 1 member
-    hasRoutine: boolean
-    hasTask: boolean
-  }
-  showChecklist: boolean
   users: { id: string; name: string }[]
 }
 
-export function DashboardClient({ user, checklist, showChecklist, users }: DashboardClientProps) {
+export function DashboardClient({ user, users }: DashboardClientProps) {
   const [overdueInstances, setOverdueInstances] = useState<TaskInstance[]>([])
   const [todayInstances, setTodayInstances] = useState<TaskInstance[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -211,140 +204,6 @@ export function DashboardClient({ user, checklist, showChecklist, users }: Dashb
         )}
       </div>
 
-      {/* Setup Checklist - must be completed in order */}
-      {showChecklist && !viewingAsUser && (
-        <Card className="rounded-xl border shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-lg">Getting started</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            {/* Step 1: Create a department */}
-            <Link
-              href="/departments"
-              className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
-                checklist.hasDepartment
-                  ? 'bg-slate-50 opacity-60'
-                  : 'hover:bg-slate-50 hover:shadow-sm'
-              }`}
-            >
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                checklist.hasDepartment ? 'bg-green-100' : 'bg-blue-100'
-              }`}>
-                <Building2 className={`w-6 h-6 ${checklist.hasDepartment ? 'text-green-600' : 'text-blue-600'}`} />
-              </div>
-              <div>
-                <p className={`font-medium ${checklist.hasDepartment ? 'line-through text-slate-400' : 'text-slate-900'}`}>
-                  Create a department
-                </p>
-                <p className="text-sm text-slate-500">Organize your team</p>
-              </div>
-            </Link>
-
-            {/* Step 2: Create a routine (requires department) */}
-            {checklist.hasDepartment ? (
-              <Link
-                href="/routines"
-                className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
-                  checklist.hasRoutine
-                    ? 'bg-slate-50 opacity-60'
-                    : 'hover:bg-slate-50 hover:shadow-sm'
-                }`}
-              >
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                  checklist.hasRoutine ? 'bg-green-100' : 'bg-amber-100'
-                }`}>
-                  <LayoutList className={`w-6 h-6 ${checklist.hasRoutine ? 'text-green-600' : 'text-amber-600'}`} />
-                </div>
-                <div>
-                  <p className={`font-medium ${checklist.hasRoutine ? 'line-through text-slate-400' : 'text-slate-900'}`}>
-                    Create a routine
-                  </p>
-                  <p className="text-sm text-slate-500">Group your tasks</p>
-                </div>
-              </Link>
-            ) : (
-              <div className="flex items-center gap-4 p-4 rounded-xl border opacity-40 cursor-not-allowed">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center bg-slate-100">
-                  <LayoutList className="w-6 h-6 text-slate-400" />
-                </div>
-                <div>
-                  <p className="font-medium text-slate-400">Create a routine</p>
-                  <p className="text-sm text-slate-400">Complete step 1 first</p>
-                </div>
-              </div>
-            )}
-
-            {/* Step 3: Add a team member (requires routine) */}
-            {checklist.hasRoutine ? (
-              <Link
-                href="/team"
-                className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
-                  checklist.hasAddedTeamMember
-                    ? 'bg-slate-50 opacity-60'
-                    : 'hover:bg-slate-50 hover:shadow-sm'
-                }`}
-              >
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                  checklist.hasAddedTeamMember ? 'bg-green-100' : 'bg-purple-100'
-                }`}>
-                  <Users className={`w-6 h-6 ${checklist.hasAddedTeamMember ? 'text-green-600' : 'text-purple-600'}`} />
-                </div>
-                <div>
-                  <p className={`font-medium ${checklist.hasAddedTeamMember ? 'line-through text-slate-400' : 'text-slate-900'}`}>
-                    Add a team member
-                  </p>
-                  <p className="text-sm text-slate-500">Add your colleagues</p>
-                </div>
-              </Link>
-            ) : (
-              <div className="flex items-center gap-4 p-4 rounded-xl border opacity-40 cursor-not-allowed">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center bg-slate-100">
-                  <Users className="w-6 h-6 text-slate-400" />
-                </div>
-                <div>
-                  <p className="font-medium text-slate-400">Add a team member</p>
-                  <p className="text-sm text-slate-400">Complete step 2 first</p>
-                </div>
-              </div>
-            )}
-
-            {/* Step 4: Add your first task (requires team member added) */}
-            {checklist.hasAddedTeamMember ? (
-              <Link
-                href="/tasks"
-                className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
-                  checklist.hasTask
-                    ? 'bg-slate-50 opacity-60'
-                    : 'hover:bg-slate-50 hover:shadow-sm'
-                }`}
-              >
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                  checklist.hasTask ? 'bg-green-100' : 'bg-green-100'
-                }`}>
-                  <CheckSquare className={`w-6 h-6 ${checklist.hasTask ? 'text-green-600' : 'text-green-600'}`} />
-                </div>
-                <div>
-                  <p className={`font-medium ${checklist.hasTask ? 'line-through text-slate-400' : 'text-slate-900'}`}>
-                    Add your first task
-                  </p>
-                  <p className="text-sm text-slate-500">Start tracking work</p>
-                </div>
-              </Link>
-            ) : (
-              <div className="flex items-center gap-4 p-4 rounded-xl border opacity-40 cursor-not-allowed">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center bg-slate-100">
-                  <CheckSquare className="w-6 h-6 text-slate-400" />
-                </div>
-                <div>
-                  <p className="font-medium text-slate-400">Add your first task</p>
-                  <p className="text-sm text-slate-400">Complete step 3 first</p>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
       {/* Loading */}
       {isLoading && (
         <div className="text-center py-12 text-slate-500">
@@ -383,6 +242,8 @@ export function DashboardClient({ user, checklist, showChecklist, users }: Dashb
                 key={instance.id}
                 name={instance.task.name}
                 assignee={`${instance.task.assignedDepartment?.name || instance.task.assignedUser?.name} · Due ${new Date(instance.dueDate).toLocaleDateString()}${isTimedTask(instance.dueDate) ? ` at ${formatDueTime(instance.dueDate)}` : ''}`}
+                description={instance.task.description || undefined}
+                link={instance.task.link || undefined}
                 isOverdue
                 isCompleting={completingId === instance.id}
                 onComplete={() => handleComplete(instance.id)}
@@ -404,6 +265,8 @@ export function DashboardClient({ user, checklist, showChecklist, users }: Dashb
                 key={instance.id}
                 name={instance.task.name}
                 assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name || ''}
+                description={instance.task.description || undefined}
+                link={instance.task.link || undefined}
                 dueTime={isTimedTask(instance.dueDate) ? formatDueTime(instance.dueDate) : undefined}
                 isCompleting={completingId === instance.id}
                 onComplete={() => handleComplete(instance.id)}

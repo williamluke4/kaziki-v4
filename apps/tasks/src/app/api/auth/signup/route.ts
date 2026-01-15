@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { hashPassword, createToken, DEFAULT_PERMISSIONS, AUTH_COOKIE_OPTIONS, AUTH_COOKIE_NAME } from '@/lib/auth'
-import { addDays } from 'date-fns'
+import { addDays, startOfDay } from 'date-fns'
 
 export async function POST(request: NextRequest) {
   try {
@@ -60,9 +60,19 @@ export async function POST(request: NextRequest) {
       })
 
       // Create Core routine (system-locked - cannot be deleted)
-      await tx.routine.create({
+      const coreRoutine = await tx.routine.create({
         data: {
           name: 'Core',
+          isActive: true,
+          isSystemLocked: true,
+          organisationId: org.id
+        }
+      })
+
+      // Create Onboarding routine (system-locked - for setup tasks)
+      const onboardingRoutine = await tx.routine.create({
+        data: {
+          name: 'Onboarding',
           isActive: true,
           isSystemLocked: true,
           organisationId: org.id
@@ -99,6 +109,56 @@ export async function POST(request: NextRequest) {
           createdByUserId: adminUser.id,
         }
       })
+
+      // Create onboarding tasks for the admin
+      const today = startOfDay(new Date())
+      const onboardingTasks = [
+        {
+          name: 'Create your first department',
+          description: 'Departments help you organize your team. Click to create one.',
+          link: '/departments',
+        },
+        {
+          name: 'Create a routine',
+          description: 'Routines group related tasks together. Click to add one.',
+          link: '/routines',
+        },
+        {
+          name: 'Invite a team member',
+          description: 'Add your colleagues so they can see their tasks. Click to invite.',
+          link: '/team',
+        },
+        {
+          name: 'Create your first task',
+          description: 'Tasks are the work items your team needs to complete. Click to create one.',
+          link: '/tasks',
+        },
+      ]
+
+      for (const taskData of onboardingTasks) {
+        const task = await tx.task.create({
+          data: {
+            name: taskData.name,
+            description: taskData.description,
+            link: taskData.link,
+            organisationId: org.id,
+            routineId: onboardingRoutine.id,
+            assignedToType: 'user',
+            assignedToUserId: adminUser.id,
+            recurrence: { type: 'once' },
+            scheduledTimes: [],
+          }
+        })
+
+        // Create the task instance for today
+        await tx.taskInstance.create({
+          data: {
+            taskId: task.id,
+            dueDate: today,
+            status: 'pending',
+          }
+        })
+      }
 
       return { organisation: org, user: adminUser }
     })

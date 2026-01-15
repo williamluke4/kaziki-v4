@@ -1,15 +1,18 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import { useSwipeable } from 'react-swipeable'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Check } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 
 interface SwipeableTaskProps {
   name: string
   assignee: string
+  description?: string
   dueTime?: string
+  link?: string
   isOverdue?: boolean
   isCompleting: boolean
   onComplete: () => void
@@ -18,11 +21,14 @@ interface SwipeableTaskProps {
 export function SwipeableTask({
   name,
   assignee,
+  description,
   dueTime,
+  link,
   isOverdue,
   isCompleting,
   onComplete
 }: SwipeableTaskProps) {
+  const router = useRouter()
   const [swipeOffset, setSwipeOffset] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -77,14 +83,17 @@ export function SwipeableTask({
         style={{ transform: `translateX(${swipeOffset}px)` }}
         className="transition-transform duration-200 ease-out"
       >
-        <Card className={isOverdue ? 'border-red-200 bg-red-50' : ''}>
+        <Card className={`${isOverdue ? 'border-red-200 bg-red-50' : ''} ${link ? 'cursor-pointer hover:bg-slate-50 transition-colors' : ''}`}>
           <CardContent className="py-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
               {/* Tap to complete button */}
               <button
-                onClick={onComplete}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onComplete()
+                }}
                 disabled={isCompleting}
-                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors flex-shrink-0 ${
                   isOverdue
                     ? 'border-red-400 hover:bg-red-100'
                     : 'border-slate-300 hover:border-slate-400 hover:bg-slate-50'
@@ -96,16 +105,28 @@ export function SwipeableTask({
                   }`} />
                 )}
               </button>
-              <div>
+              <div
+                className={`min-w-0 flex-1 ${link ? 'cursor-pointer' : ''}`}
+                onClick={() => link && router.push(link)}
+              >
                 <p className="font-medium text-slate-900">{name}</p>
-                <p className="text-sm text-slate-500">{assignee}</p>
+                {description ? (
+                  <p className="text-sm text-slate-500 truncate">{description}</p>
+                ) : (
+                  <p className="text-sm text-slate-500">{assignee}</p>
+                )}
               </div>
             </div>
-            {isOverdue ? (
-              <Badge variant="destructive">Overdue</Badge>
-            ) : dueTime ? (
-              <Badge variant="outline">{dueTime}</Badge>
-            ) : null}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              {isOverdue ? (
+                <Badge variant="destructive">Overdue</Badge>
+              ) : dueTime ? (
+                <Badge variant="outline">{dueTime}</Badge>
+              ) : null}
+              {link && (
+                <ChevronRight className="w-5 h-5 text-slate-400" />
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>
