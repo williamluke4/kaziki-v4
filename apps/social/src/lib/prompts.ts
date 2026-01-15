@@ -81,10 +81,10 @@ Apply where natural:
 - Tell a story or share a lesson learned
 
 **WhatsApp:**
-- Casual, conversational message for sharing
-- Like texting a friend about the business
-- Include call-to-action (visit, order, book)
-- Keep it brief and friendly (2-4 sentences)
+- Marketing broadcast message (WhatsApp is widely used for business marketing)
+- Clear, compelling message with strong call-to-action
+- Include relevant link placeholder: [LINK] for website, booking, or order page
+- Keep concise but informative (2-4 sentences)
 - No hashtags needed
 
 **X (Twitter):**
