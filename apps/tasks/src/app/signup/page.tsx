@@ -6,6 +6,13 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { CheckCircle2, ChevronDown, ChevronUp, Link2 } from 'lucide-react'
+
+interface LinkedSocialUser {
+  id: string
+  email: string
+  name: string
+}
 
 export default function SignupPage() {
   const router = useRouter()
@@ -21,6 +28,47 @@ export default function SignupPage() {
   // Real-time org name availability check
   const [orgNameAvailable, setOrgNameAvailable] = useState<boolean | null>(null)
   const [checkingName, setCheckingName] = useState(false)
+
+  // Account linking state
+  const [linkMode, setLinkMode] = useState(false)
+  const [socialEmail, setSocialEmail] = useState('')
+  const [socialPassword, setSocialPassword] = useState('')
+  const [linkedSocialUser, setLinkedSocialUser] = useState<LinkedSocialUser | null>(null)
+  const [verifying, setVerifying] = useState(false)
+
+  const handleVerifySocialAccount = async () => {
+    if (!socialEmail || !socialPassword) {
+      setError('Please enter your Social email and password')
+      return
+    }
+
+    setVerifying(true)
+    setError('')
+    try {
+      const response = await fetch('/api/auth/verify-social-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: socialEmail, password: socialPassword }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Invalid credentials')
+      }
+
+      setLinkedSocialUser(data.user)
+      // Pre-fill the email if not already set
+      if (!email) {
+        setEmail(data.user.email)
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to verify account')
+      setLinkedSocialUser(null)
+    } finally {
+      setVerifying(false)
+    }
+  }
 
   useEffect(() => {
     if (!orgName || orgName.length < 2) {
@@ -83,7 +131,11 @@ export default function SignupPage() {
           organisationName: orgName,
           userName,
           email,
-          password
+          password,
+          // Include linked Social user info if verified
+          ...(linkedSocialUser && {
+            linkedSocialUserId: linkedSocialUser.id,
+          }),
         })
       })
 
@@ -200,6 +252,77 @@ export default function SignupPage() {
                 placeholder="Confirm your password"
                 className="mt-1"
               />
+            </div>
+
+            {/* Link Social Account Section */}
+            <div className="border rounded-lg border-slate-200">
+              <button
+                type="button"
+                onClick={() => setLinkMode(!linkMode)}
+                className="w-full px-4 py-3 flex items-center justify-between text-sm text-slate-600 hover:bg-slate-50 rounded-lg"
+              >
+                <span className="flex items-center gap-2">
+                  <Link2 className="w-4 h-4" />
+                  Already have a Kaziki Social account?
+                </span>
+                {linkMode ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </button>
+
+              {linkMode && (
+                <div className="px-4 pb-4 space-y-3 border-t border-slate-200">
+                  {linkedSocialUser ? (
+                    <div className="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      <div>
+                        <p className="text-green-800 font-medium text-sm">
+                          Linked to {linkedSocialUser.name || 'Social account'}
+                        </p>
+                        <p className="text-green-600 text-xs">{linkedSocialUser.email}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-xs text-slate-500 mt-3">
+                        Link your accounts to share credits and manage both from one place.
+                      </p>
+                      <div>
+                        <Label htmlFor="socialEmail" className="text-xs">Social Email</Label>
+                        <Input
+                          id="socialEmail"
+                          type="email"
+                          placeholder="Your Social account email"
+                          value={socialEmail}
+                          onChange={(e) => setSocialEmail(e.target.value)}
+                          disabled={verifying}
+                          className="mt-1 h-9"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="socialPassword" className="text-xs">Social Password</Label>
+                        <Input
+                          id="socialPassword"
+                          type="password"
+                          placeholder="Your Social account password"
+                          value={socialPassword}
+                          onChange={(e) => setSocialPassword(e.target.value)}
+                          disabled={verifying}
+                          className="mt-1 h-9"
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleVerifySocialAccount}
+                        disabled={verifying}
+                        className="w-full"
+                      >
+                        {verifying ? 'Verifying...' : 'Verify & Link'}
+                      </Button>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
 
             {error && (

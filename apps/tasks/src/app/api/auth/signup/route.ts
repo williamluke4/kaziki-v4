@@ -3,10 +3,12 @@ import { prisma } from '@/lib/prisma'
 import { hashPassword, createToken, DEFAULT_PERMISSIONS, AUTH_COOKIE_OPTIONS, AUTH_COOKIE_NAME } from '@/lib/auth'
 import { addDays, startOfDay } from 'date-fns'
 
+const SOCIAL_API_URL = process.env.SOCIAL_API_URL || 'https://social.kaziki.app'
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { organisationName, userName, email, password } = body
+    const { organisationName, userName, email, password, linkedSocialUserId } = body
 
     if (!organisationName || !userName || !email || !password) {
       return NextResponse.json(
@@ -79,7 +81,7 @@ export async function POST(request: NextRequest) {
         }
       })
 
-      // Create admin user
+      // Create admin user with optional Social link
       const adminUser = await tx.user.create({
         data: {
           name: userName,
@@ -87,7 +89,9 @@ export async function POST(request: NextRequest) {
           passwordHash,
           role: 'admin',
           permissions: DEFAULT_PERMISSIONS.admin,
-          organisationId: org.id
+          organisationId: org.id,
+          // Link to Social account if provided
+          ...(linkedSocialUserId && { linkedSocialUserId }),
         }
       })
 
@@ -164,6 +168,27 @@ export async function POST(request: NextRequest) {
     })
 
     const { organisation, user } = result
+
+    // If linked to Social, update the Social user with the Tasks user ID
+    if (linkedSocialUserId) {
+      try {
+        await fetch(`${SOCIAL_API_URL}/api/internal/link-tasks-user`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${process.env.INTERNAL_API_KEY}`,
+          },
+          body: JSON.stringify({
+            socialUserId: linkedSocialUserId,
+            tasksUserId: user.id,
+            tasksOrgId: organisation.id,
+          }),
+        })
+      } catch (linkError) {
+        console.error('Failed to update Social user with Tasks link:', linkError)
+        // Don't fail the signup, just log the error
+      }
+    }
 
     const token = await createToken({
       userId: user.id,
