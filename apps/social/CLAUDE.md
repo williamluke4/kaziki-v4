@@ -18,7 +18,7 @@
 - **Database:** PostgreSQL (Supabase or direct) with Prisma ORM
 - **Auth:** NextAuth with credentials provider
 - **AI:** Claude API (Anthropic)
-- **Publishing:** Post for Me API (postforme.dev)
+- **Publishing:** Late API (getlate.dev)
 - **WhatsApp:** Twilio
 - **Storage:** Cloudflare R2
 - **Hosting:** Vercel (web app) + RackNerd VPS (n8n)
@@ -103,7 +103,7 @@
 
 #### Phase 11: Integrations (Library Files)
 - [x] Claude API integration (lib/claude.ts)
-- [x] Post for Me integration (lib/postforme.ts)
+- [x] Late API integration (lib/late.ts)
 - [x] Twilio/WhatsApp integration (lib/twilio.ts)
 - [x] R2 Storage integration (lib/storage.ts)
 - [x] System prompts (lib/prompts.ts)
@@ -220,7 +220,7 @@ DATABASE_URL                 # PostgreSQL connection string
 NEXTAUTH_SECRET              # Generate with openssl rand -base64 32
 NEXTAUTH_URL                 # http://localhost:3000 or production URL
 ANTHROPIC_API_KEY            # Claude API key
-POSTFORME_API_KEY            # Post for Me API key (from postforme.dev)
+LATE_API_KEY                 # Late API key (from getlate.dev)
 TWILIO_ACCOUNT_SID           # Twilio account SID
 TWILIO_AUTH_TOKEN            # Twilio auth token
 TWILIO_WHATSAPP_NUMBER       # WhatsApp number (whatsapp:+1...)
@@ -276,7 +276,7 @@ INTERNAL_API_KEY             # For n8n -> web app auth
 
 ## Last Updated
 
-2026-01-15 - Migrated from Ayrshare to Post for Me for social media publishing. Post for Me offers $10/mo for 1,000 posts with unlimited connected accounts (vs Ayrshare's $149/mo).
+2026-01-15 - Migrated from Post for Me to Late (getlate.dev) for social media publishing. Late offers $33/mo for 50 profiles with unlimited posts and better reliability.
 
 ## Build Verification
 

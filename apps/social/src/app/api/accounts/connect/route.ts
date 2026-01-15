@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { generateAuthUrl } from "@/lib/postforme";
+import { generateAuthUrl, createProfile } from "@/lib/late";
+import prisma from "@/lib/db";
 
 const SUPPORTED_PLATFORMS = [
   "instagram",
@@ -24,25 +25,34 @@ export async function GET(request: NextRequest) {
 
     const searchParams = request.nextUrl.searchParams;
     const platform = searchParams.get("platform");
-    const returnTo = searchParams.get("returnTo"); // Optional return path
 
     if (!platform || !SUPPORTED_PLATFORMS.includes(platform)) {
       return NextResponse.json({ error: "Invalid platform" }, { status: 400 });
     }
 
-    // Build callback URL with optional returnTo
-    const baseUrl = process.env.NEXTAUTH_URL || "https://social.kaziki.app";
-    const callbackParams = new URLSearchParams({
-      platform,
-      success: "true",
+    // Get or create Late profile for this user
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { lateProfileId: true, name: true, email: true },
     });
-    if (returnTo) {
-      callbackParams.set("returnTo", returnTo);
-    }
-    const callbackUrl = `${baseUrl}/api/accounts/callback?${callbackParams.toString()}`;
 
-    // Generate OAuth URL via Post for Me
-    const result = await generateAuthUrl(platform, session.user.id, callbackUrl);
+    let lateProfileId = user?.lateProfileId;
+
+    if (!lateProfileId) {
+      // Create a new Late profile for this user
+      const profileName = user?.name || user?.email || `User ${session.user.id.slice(0, 8)}`;
+      const profile = await createProfile(profileName);
+      lateProfileId = profile._id;
+
+      // Save the profile ID to the user
+      await prisma.user.update({
+        where: { id: session.user.id },
+        data: { lateProfileId },
+      });
+    }
+
+    // Generate OAuth URL via Late
+    const result = await generateAuthUrl(platform, lateProfileId);
 
     return NextResponse.json({ url: result.url });
   } catch (error) {
