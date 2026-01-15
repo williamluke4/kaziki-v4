@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       })
 
       // Create Core routine (system-locked - cannot be deleted)
-      const coreRoutine = await tx.routine.create({
+      await tx.routine.create({
         data: {
           name: 'Core',
           isActive: true,
