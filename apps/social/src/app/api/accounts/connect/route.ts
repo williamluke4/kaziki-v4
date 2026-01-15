@@ -1,7 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { generateUserJWT, getOrCreateProfile } from "@/lib/ayrshare";
+import { generateAuthUrl } from "@/lib/postforme";
+
+const SUPPORTED_PLATFORMS = [
+  "instagram",
+  "facebook",
+  "tiktok",
+  "linkedin",
+  "youtube",
+  "x",
+  "threads",
+  "pinterest",
+  "bluesky",
+];
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,15 +25,12 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const platform = searchParams.get("platform");
 
-    if (!platform || !["instagram", "facebook", "tiktok"].includes(platform)) {
+    if (!platform || !SUPPORTED_PLATFORMS.includes(platform)) {
       return NextResponse.json({ error: "Invalid platform" }, { status: 400 });
     }
 
-    // Ensure user has an Ayrshare profile
-    await getOrCreateProfile(session.user.id);
-
-    // Generate JWT for OAuth flow
-    const result = await generateUserJWT(session.user.id);
+    // Generate OAuth URL via Post for Me
+    const result = await generateAuthUrl(platform, session.user.id);
 
     return NextResponse.json({ url: result.url });
   } catch (error) {

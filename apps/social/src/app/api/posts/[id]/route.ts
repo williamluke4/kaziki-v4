@@ -89,6 +89,11 @@ export async function PATCH(
         tiktokCaption: body.tiktokCaption,
         tiktokHashtags: body.tiktokHashtags,
         tiktokIncluded: body.tiktokIncluded,
+        linkedinCaption: body.linkedinCaption,
+        linkedinHashtags: body.linkedinHashtags,
+        linkedinIncluded: body.linkedinIncluded,
+        whatsappMessage: body.whatsappMessage,
+        whatsappIncluded: body.whatsappIncluded,
       },
     });
 

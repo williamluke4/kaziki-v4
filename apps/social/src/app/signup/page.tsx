@@ -77,6 +77,10 @@ export default function SignupPage() {
           </Link>
           <CardTitle>Create your account</CardTitle>
           <CardDescription>Start creating social media posts in seconds</CardDescription>
+          <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
+            <p className="text-green-800 font-medium">$5 free credits to start</p>
+            <p className="text-green-600 text-sm">~25 cents per post • No credit card required</p>
+          </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">

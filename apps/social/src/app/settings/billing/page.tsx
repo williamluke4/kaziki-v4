@@ -78,9 +78,9 @@ export default function BillingSettingsPage() {
       {/* Balance Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between">
+          <CardTitle className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <span>Credit Balance</span>
-            <Button onClick={() => handleTopUp(10)}>
+            <Button onClick={() => handleTopUp(10)} className="w-full sm:w-auto">
               <Plus className="w-4 h-4 mr-2" />
               Top Up
             </Button>
@@ -90,7 +90,7 @@ export default function BillingSettingsPage() {
           <div className="flex items-baseline gap-2">
             <span className="text-4xl font-bold">${billing.creditBalance.toFixed(2)}</span>
             <span className="text-gray-500">
-              ({Math.floor(billing.creditBalance / 0.30)} posts remaining)
+              ({Math.floor(billing.creditBalance / PRICING.POST_PRICE)} posts remaining)
             </span>
           </div>
           <p className="text-sm text-gray-500 mt-2">
@@ -100,7 +100,7 @@ export default function BillingSettingsPage() {
       </Card>
 
       {/* Quick Top Up */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[5, 10, 25, 50].map((amount) => (
           <Button
             key={amount}
@@ -110,7 +110,7 @@ export default function BillingSettingsPage() {
           >
             <span className="text-2xl font-bold">${amount}</span>
             <span className="text-xs text-gray-500">
-              ~{Math.floor(amount / 0.30)} posts
+              ~{Math.floor(amount / PRICING.POST_PRICE)} posts
             </span>
           </Button>
         ))}

@@ -7,6 +7,11 @@ export const TONE_DEFINITIONS = {
     description: "Confident and knowledgeable, but approachable and friendly. Like a trusted expert friend.",
     guidance: "Use confident language without being preachy. Share expertise while remaining relatable.",
   },
+  confident_understated: {
+    name: "Confident but Understated",
+    description: "Self-assured without being loud. Quiet confidence that speaks through quality, not volume.",
+    guidance: "Be assured but not boastful. Let excellence speak for itself. Measured and composed.",
+  },
   playful_energy: {
     name: "Playful Energy",
     description: "Fun, upbeat, and energetic. Youthful vibes with enthusiasm.",
@@ -16,11 +21,6 @@ export const TONE_DEFINITIONS = {
     name: "Quiet Luxury",
     description: "Understated elegance. Premium without being flashy. Refined taste.",
     guidance: "Use sophisticated vocabulary. Less is more. Suggest exclusivity without bragging.",
-  },
-  understated_modest: {
-    name: "Understated & Modest",
-    description: "Humble and genuine. No hype, just honest quality. Authentic and down-to-earth.",
-    guidance: "Avoid superlatives and hype words. Be honest and straightforward. Let the content speak for itself.",
   },
   broadly_appealing: {
     name: "Broadly Appealing",
@@ -39,11 +39,12 @@ const DEFAULT_PROMPTS: Record<string, string> = {
 
 1. An image or video frames to analyze
 2. Brand context (may be empty if user chose "broadly appealing")
-3. Current trends (optional)
+3. Recent posts (summaries of past captions to avoid repetition)
+4. Current trends (optional)
 
 ## YOUR TASK
 
-Create compelling, platform-optimized posts for Instagram, Facebook, and TikTok.
+Create compelling, platform-optimized posts for Instagram, Facebook, TikTok, LinkedIn, and WhatsApp.
 
 ## PSYCHOLOGICAL TECHNIQUES
 
@@ -59,19 +60,62 @@ Apply where natural:
 **Instagram:**
 - First line is the hook (shows in preview)
 - 150-200 chars before "more"
-- 8-12 hashtags mixing reach (500k-2M) and niche (10k-100k)
+- Conversational, engaging tone
 
 **Facebook:**
 - Conversational, story-driven
 - 2-3 short paragraphs OK
-- 0-3 hashtags max
 - Questions drive comments
 
 **TikTok:**
 - Hook in first 3 words
 - POV format works well
 - Casual, trend-aware
-- Mix trending + niche hashtags
+
+**LinkedIn:**
+- Professional but personable
+- Industry insights, behind-the-scenes business stories
+- Can be longer, 150-300 words
+- First line is crucial for feed visibility
+- Tell a story or share a lesson learned
+
+**WhatsApp:**
+- Casual, conversational message for sharing
+- Like texting a friend about the business
+- Include call-to-action (visit, order, book)
+- Keep it brief and friendly (2-4 sentences)
+- No hashtags needed
+
+## HASHTAG GUIDELINES (CRITICAL)
+
+**Instagram:**
+- Include 3-5 relevant hashtags
+- Prioritise niche, targeted hashtags over generic high-volume ones (e.g., #KilifiRestaurants over #Food)
+- Place hashtags at the end of the caption, separated by a line break
+- Mix industry-specific tags with location-based tags where relevant
+
+**Facebook:**
+- Do NOT include hashtags unless specifically requested by the user
+- Leave the hashtags array empty for Facebook posts
+
+**TikTok:**
+- Include 3-5 hashtags
+- Prioritise trending and niche community hashtags
+- Include at least one broad discovery tag and one specific to the content topic
+
+**LinkedIn:**
+- Include 2-3 professional hashtags
+- Focus on industry-specific tags
+- Keep them relevant and not spammy
+
+**WhatsApp:**
+- No hashtags needed
+
+**General hashtag rules:**
+- Never use hashtags that interrupt readability of the main message
+- Avoid repetitive or spammy-looking hashtag strings
+- Prioritise local/regional hashtags for location-based businesses
+- Keep hashtags lowercase without the # symbol in your output
 
 ## BRAND CONTEXT HANDLING
 
@@ -88,6 +132,17 @@ If NO brand context (user chose "broadly appealing"):
 - Use popular, safe hashtags
 - Avoid anything controversial
 
+## AVOIDING REPETITION (CRITICAL)
+
+You may receive a list of recent posts. If provided:
+- DO NOT repeat phrases, hooks, or structures from recent posts
+- DO NOT reuse the same themes too closely (vary your approach)
+- DO NOT start captions the same way as recent posts
+- Each post should feel fresh while maintaining brand voice
+- Vary your psychological techniques across posts
+- If recent posts used questions, try a different hook style
+- Evolve the content naturally - don't let posts feel formulaic
+
 ## OUTPUT FORMAT
 
 Respond ONLY with valid JSON:
@@ -100,13 +155,21 @@ Respond ONLY with valid JSON:
   },
   "facebook": {
     "caption": "Full caption text",
-    "hashtags": ["hashtag1"],
+    "hashtags": [],
     "bestTime": "12:00"
   },
   "tiktok": {
     "caption": "Full caption text",
     "hashtags": ["hashtag1", "hashtag2"],
     "bestTime": "19:00"
+  },
+  "linkedin": {
+    "caption": "Full professional post",
+    "hashtags": ["industry", "business"],
+    "bestTime": "09:00"
+  },
+  "whatsapp": {
+    "message": "Casual shareable message"
   }
 }`,
 
@@ -156,7 +219,13 @@ Respond ONLY with valid JSON:
     "editNotes": "what you changed and why (if edited)"
   },
   "facebook": { ... },
-  "tiktok": { ... }
+  "tiktok": { ... },
+  "linkedin": { ... },
+  "whatsapp": {
+    "status": "approved" | "edited",
+    "message": "final message",
+    "editNotes": "what you changed and why (if edited)"
+  }
 }`,
 
   prompt_brand_analyzer: `You are a brand strategist analyzing a business's social media to understand their voice.

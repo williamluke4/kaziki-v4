@@ -11,13 +11,22 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Kaziki Social — Turn photos into posts",
   description:
-    "Send a photo. Get posts everywhere. Turn one photo into ready-to-publish content for Instagram, Facebook, and TikTok — in seconds.",
-  keywords: ["social media", "content creation", "Instagram", "Facebook", "TikTok", "AI"],
+    "Send a photo. Get posts everywhere. Turn one photo into ready-to-publish content for Instagram, Facebook, TikTok, LinkedIn, and WhatsApp — in seconds.",
+  keywords: ["social media", "content creation", "Instagram", "Facebook", "TikTok", "LinkedIn", "WhatsApp", "AI"],
   authors: [{ name: "Kaziki" }],
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Kaziki Social",
+  },
+  formatDetection: {
+    telephone: false,
+  },
   openGraph: {
     title: "Kaziki Social — Turn photos into posts",
     description:
-      "Turn one photo into ready-to-publish content for Instagram, Facebook, and TikTok — in seconds.",
+      "Turn one photo into ready-to-publish content for Instagram, Facebook, TikTok, LinkedIn, and WhatsApp — in seconds.",
     url: "https://social.kaziki.app",
     siteName: "Kaziki Social",
     type: "website",
@@ -31,6 +40,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <meta name="application-name" content="Kaziki Social" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="Kaziki Social" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="theme-color" content="#2563eb" />
+        <link rel="apple-touch-icon" href="/icon-192.png" />
+      </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <Providers>{children}</Providers>
       </body>

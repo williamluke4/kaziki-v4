@@ -19,7 +19,7 @@ export const PRICING = {
   AI_REVIEW: 0.03,
   PUBLISHING_PER_PLATFORM: 0.02,
   WHATSAPP_MESSAGE: 0.005,
-  POST_PRICE: 0.30,
+  POST_PRICE: 0.25, // $0.25 per image post for all 5 platforms
 
   // Subscription tiers
   TIERS: {

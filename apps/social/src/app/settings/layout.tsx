@@ -18,8 +18,14 @@ export default async function SettingsLayout({
   return (
     <div className="min-h-screen bg-gray-50">
       <DashboardNav user={session.user} />
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex gap-8">
+      <div className="container mx-auto px-4 py-6 md:py-8">
+        {/* Mobile: Stacked layout */}
+        <div className="md:hidden">
+          <SettingsSidebar />
+          <div>{children}</div>
+        </div>
+        {/* Desktop: Side-by-side layout */}
+        <div className="hidden md:flex gap-8">
           <SettingsSidebar />
           <div className="flex-1">{children}</div>
         </div>

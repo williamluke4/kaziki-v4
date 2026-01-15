@@ -29,6 +29,8 @@ import {
   Trash2,
   Instagram,
   Facebook,
+  Linkedin,
+  MessageCircle,
 } from "lucide-react";
 
 interface Post {
@@ -39,15 +41,22 @@ interface Post {
   instagramIncluded: boolean;
   facebookIncluded: boolean;
   tiktokIncluded: boolean;
+  linkedinIncluded: boolean;
+  whatsappIncluded: boolean;
   scheduledFor?: string;
   createdAt: string;
   publishedAt?: string;
 }
 
 const statusConfig = {
+  processing: {
+    label: "Processing",
+    color: "text-blue-600 border-blue-300 bg-blue-50",
+    icon: Loader2,
+  },
   pending: {
-    label: "Pending",
-    color: "text-amber-600 border-amber-300 bg-amber-50",
+    label: "Ready to Review",
+    color: "text-blue-600 border-blue-300 bg-blue-50",
     icon: Clock,
   },
   scheduled: {
@@ -92,6 +101,14 @@ export default function QueuePage() {
           const res = await fetch(`/api/posts/${processingId}`);
           const data = await res.json();
           if (data.status !== "processing") {
+            // Show success notification
+            toast.success("Your post is ready!", {
+              description: "Tap to review and publish",
+              action: {
+                label: "View",
+                onClick: () => router.push(`/post/${processingId}`),
+              },
+            });
             // Clear processing param and refresh
             router.replace("/dashboard/queue");
             fetchPosts();
@@ -99,7 +116,7 @@ export default function QueuePage() {
         } catch {
           // Silently fail
         }
-      }, 3000); // Poll every 3 seconds
+      }, 10000); // Poll every 10 seconds
 
       return () => clearInterval(interval);
     }
@@ -155,23 +172,6 @@ export default function QueuePage() {
         <p className="text-gray-500">Manage your pending and published posts</p>
       </div>
 
-      {/* Processing Banner */}
-      {processingId && (
-        <div className="p-4 bg-blue-50 rounded-xl border border-blue-100">
-          <div className="flex items-center gap-3">
-            <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-            <div>
-              <p className="font-medium text-blue-900">
-                Your content is being processed
-              </p>
-              <p className="text-sm text-blue-700">
-                Check back in a moment. We&apos;ll notify you via WhatsApp when it&apos;s ready.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
       <Tabs value={filter} onValueChange={setFilter}>
         <TabsList>
           <TabsTrigger value="all">
@@ -219,7 +219,7 @@ export default function QueuePage() {
                   )}
                   <div className="absolute top-2 left-2">
                     <Badge className={statusInfo?.color}>
-                      <Icon className="w-3 h-3 mr-1" />
+                      <Icon className={`w-3 h-3 mr-1 ${post.status === "processing" ? "animate-spin" : ""}`} />
                       {statusInfo?.label}
                     </Badge>
                   </div>
@@ -233,6 +233,12 @@ export default function QueuePage() {
                       <Facebook className="w-4 h-4 text-blue-600" />
                     )}
                     {post.tiktokIncluded && <TikTokIcon />}
+                    {post.linkedinIncluded && (
+                      <Linkedin className="w-4 h-4 text-blue-700" />
+                    )}
+                    {post.whatsappIncluded && (
+                      <MessageCircle className="w-4 h-4 text-green-500" />
+                    )}
                   </div>
                   <p className="text-sm text-gray-500 mb-3">
                     {post.publishedAt

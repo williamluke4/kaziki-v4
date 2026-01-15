@@ -32,7 +32,7 @@ export const authOptions: NextAuthOptions = {
 
         return {
           id: user.id,
-          email: user.email,
+          email: user.email!, // Email is guaranteed to exist for credentials login
           name: user.name,
           role: user.role,
           onboardingComplete: user.onboardingComplete,
@@ -105,7 +105,8 @@ export async function createUser(
       email,
       passwordHash,
       name,
-      creditBalance: 3.0, // $3 free credits (10 posts at $0.30)
+      status: "ACTIVE", // Web signups are immediately active (still need credits though)
+      creditBalance: 0, // No free credits
     },
     select: {
       id: true,
@@ -113,7 +114,7 @@ export async function createUser(
     },
   });
 
-  return user;
+  return { id: user.id, email: user.email! };
 }
 
 /**

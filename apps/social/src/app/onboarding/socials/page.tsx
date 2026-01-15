@@ -7,7 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Share2, Instagram, Facebook, ChevronRight, ChevronLeft, Check } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Share2, Instagram, Facebook, ChevronRight, ChevronLeft } from "lucide-react";
 
 interface ConnectedPlatform {
   platform: string;
@@ -28,7 +29,7 @@ export default function OnboardingStep2() {
   const connectPlatform = async (platform: string) => {
     setIsLoading(true);
     try {
-      // In production, this would open an OAuth flow via Ayrshare
+      // In production, this would open an OAuth flow via Post for Me
       const response = await fetch(`/api/accounts/connect?platform=${platform}`);
       const data = await response.json();
 
@@ -115,122 +116,79 @@ export default function OnboardingStep2() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {/* Instagram */}
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-                  <Instagram className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <p className="font-medium">Instagram</p>
-                  {platforms[0].connected && (
-                    <p className="text-sm text-gray-500">{platforms[0].username}</p>
-                  )}
-                </div>
+            {/* Social Connections - Coming Soon */}
+            <div className="relative">
+              <div className="absolute inset-0 bg-slate-100/80 z-10 flex items-center justify-center rounded-lg">
+                <Badge variant="secondary" className="text-sm font-medium px-4 py-1 bg-slate-200">
+                  Coming Soon
+                </Badge>
               </div>
-              {platforms[0].connected ? (
-                <div className="flex items-center gap-2 text-green-600">
-                  <Check className="w-5 h-5" />
-                  <span className="text-sm font-medium">Connected</span>
+              <div className="space-y-4 opacity-60">
+                {/* Instagram */}
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                      <Instagram className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Instagram</p>
+                    </div>
+                  </div>
+                  <Button variant="outline" disabled>
+                    Connect
+                  </Button>
                 </div>
-              ) : (
-                <Button
-                  variant="outline"
-                  onClick={() => connectPlatform("instagram")}
-                  disabled={isLoading}
-                >
-                  Connect
-                </Button>
-              )}
-            </div>
 
-            {/* Facebook */}
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                  <Facebook className="w-5 h-5 text-white" />
+                {/* Facebook */}
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                      <Facebook className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Facebook</p>
+                    </div>
+                  </div>
+                  <Button variant="outline" disabled>
+                    Connect
+                  </Button>
                 </div>
-                <div>
-                  <p className="font-medium">Facebook</p>
-                  {platforms[1].connected && (
-                    <p className="text-sm text-gray-500">{platforms[1].username}</p>
-                  )}
-                </div>
-              </div>
-              {platforms[1].connected ? (
-                <div className="flex items-center gap-2 text-green-600">
-                  <Check className="w-5 h-5" />
-                  <span className="text-sm font-medium">Connected</span>
-                </div>
-              ) : (
-                <Button
-                  variant="outline"
-                  onClick={() => connectPlatform("facebook")}
-                  disabled={isLoading}
-                >
-                  Connect
-                </Button>
-              )}
-            </div>
 
-            {/* TikTok */}
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-black rounded-lg flex items-center justify-center text-white">
-                  <TikTokIcon />
+                {/* TikTok */}
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-black rounded-lg flex items-center justify-center text-white">
+                      <TikTokIcon />
+                    </div>
+                    <div>
+                      <p className="font-medium">TikTok</p>
+                    </div>
+                  </div>
+                  <Button variant="outline" disabled>
+                    Connect
+                  </Button>
                 </div>
-                <div>
-                  <p className="font-medium">TikTok</p>
-                  {platforms[2].connected && (
-                    <p className="text-sm text-gray-500">{platforms[2].username}</p>
-                  )}
-                </div>
-              </div>
-              {platforms[2].connected ? (
-                <div className="flex items-center gap-2 text-green-600">
-                  <Check className="w-5 h-5" />
-                  <span className="text-sm font-medium">Connected</span>
-                </div>
-              ) : (
-                <Button
-                  variant="outline"
-                  onClick={() => connectPlatform("tiktok")}
-                  disabled={isLoading}
-                >
-                  Connect
-                </Button>
-              )}
-            </div>
 
-            {/* Analyze history option */}
-            <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg mt-6">
-              <Checkbox
-                id="analyzeHistory"
-                checked={analyzeHistory}
-                onCheckedChange={(checked) => setAnalyzeHistory(checked as boolean)}
-              />
-              <div>
-                <Label htmlFor="analyzeHistory" className="font-medium cursor-pointer">
-                  Analyze my posting history
-                </Label>
-                <p className="text-sm text-gray-500 mt-1">
-                  We&apos;ll learn your brand voice from your existing posts to create more on-brand
-                  content
-                </p>
+                {/* Analyze history option */}
+                <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
+                  <Checkbox id="analyzeHistory" disabled />
+                  <div>
+                    <Label htmlFor="analyzeHistory" className="font-medium">
+                      Analyze my posting history
+                    </Label>
+                    <p className="text-sm text-gray-500 mt-1">
+                      We&apos;ll learn your brand voice from your existing posts
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Skip option */}
-            <div className="p-4 border border-dashed rounded-lg bg-gray-50 mt-6">
-              <button
-                onClick={handleSkip}
-                className="w-full text-center text-gray-600 hover:text-gray-900"
-              >
-                <p className="font-medium">Skip for now - I&apos;ll post manually</p>
-                <p className="text-sm text-gray-500 mt-1">
-                  You can still use AI to generate posts, then copy and paste them yourself
-                </p>
-              </button>
+            {/* Info message */}
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg mt-4">
+              <p className="text-sm text-blue-800">
+                <strong>Auto-publishing coming soon!</strong> For now, you can generate posts and copy them to your social accounts manually.
+              </p>
             </div>
 
             <div className="flex gap-3 pt-4">
@@ -244,10 +202,10 @@ export default function OnboardingStep2() {
               </Button>
               <Button
                 className="flex-1"
-                onClick={handleContinue}
+                onClick={handleSkip}
                 disabled={isLoading}
               >
-                {isLoading ? "Saving..." : "Continue with Auto-Publish"}
+                {isLoading ? "Saving..." : "Continue"}
                 <ChevronRight className="w-4 h-4 ml-2" />
               </Button>
             </div>

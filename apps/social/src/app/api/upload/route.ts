@@ -21,13 +21,15 @@ export async function POST(request: NextRequest) {
     const includeInstagram = formData.get("instagram") !== "false";
     const includeFacebook = formData.get("facebook") !== "false";
     const includeTiktok = formData.get("tiktok") !== "false";
+    const includeLinkedin = formData.get("linkedin") !== "false";
+    const includeWhatsapp = formData.get("whatsapp") !== "false";
 
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
     // Must select at least one platform
-    if (!includeInstagram && !includeFacebook && !includeTiktok) {
+    if (!includeInstagram && !includeFacebook && !includeTiktok && !includeLinkedin && !includeWhatsapp) {
       return NextResponse.json({ error: "Please select at least one platform" }, { status: 400 });
     }
 
@@ -56,6 +58,8 @@ export async function POST(request: NextRequest) {
     if (includeInstagram) selectedPlatforms.push("instagram");
     if (includeFacebook) selectedPlatforms.push("facebook");
     if (includeTiktok) selectedPlatforms.push("tiktok");
+    if (includeLinkedin) selectedPlatforms.push("linkedin");
+    if (includeWhatsapp) selectedPlatforms.push("whatsapp");
     const estimate = calculateCostEstimate(mediaType, selectedPlatforms);
 
     // Create post record - store the storage key, not the URL
@@ -70,32 +74,38 @@ export async function POST(request: NextRequest) {
         instagramIncluded: includeInstagram,
         facebookIncluded: includeFacebook,
         tiktokIncluded: includeTiktok,
+        linkedinIncluded: includeLinkedin,
+        whatsappIncluded: includeWhatsapp,
       },
     });
 
-    // Trigger n8n webhook to process the upload
-    if (process.env.N8N_WEBHOOK_URL) {
-      fetch(`${process.env.N8N_WEBHOOK_URL}/process-upload`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.INTERNAL_API_KEY}`,
-        },
-        body: JSON.stringify({
-          post_id: post.id,
-          user_id: session.user.id,
-          media_key: uploadResult.key,
-          media_type: mediaType,
-          user_context: userContext || null,
-          tone: tone || "broadly_appealing",
-          platforms: {
-            instagram: includeInstagram,
-            facebook: includeFacebook,
-            tiktok: includeTiktok,
-          },
-        }),
-      }).catch(console.error); // Fire and forget
-    }
+    // Trigger internal processing API (async, fire and forget)
+    const processPayload = {
+      post_id: post.id,
+      user_id: session.user.id,
+      media_key: uploadResult.key,
+      media_type: mediaType,
+      user_context: userContext || null,
+      tone: tone || "broadly_appealing",
+      platforms: {
+        instagram: includeInstagram,
+        facebook: includeFacebook,
+        tiktok: includeTiktok,
+        linkedin: includeLinkedin,
+        whatsapp: includeWhatsapp,
+      },
+    };
+
+    // Use internal processing API to generate AI content
+    const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+    fetch(`${baseUrl}/api/internal/process`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.INTERNAL_API_KEY}`,
+      },
+      body: JSON.stringify(processPayload),
+    }).catch(console.error); // Fire and forget
 
     return NextResponse.json({
       postId: post.id,

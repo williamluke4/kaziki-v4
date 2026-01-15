@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { MessageCircle, Copy, ExternalLink, ChevronLeft, Check, Loader2 } from "lucide-react";
 
@@ -108,8 +109,14 @@ export default function OnboardingStep4() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            {!verified ? (
-              <>
+            {/* Coming Soon Overlay */}
+            <div className="relative">
+              <div className="absolute inset-0 bg-slate-100/80 z-10 flex items-center justify-center rounded-lg">
+                <Badge variant="secondary" className="text-sm font-medium px-4 py-1 bg-slate-200">
+                  Coming Soon
+                </Badge>
+              </div>
+              <div className="opacity-60 space-y-4">
                 {/* WhatsApp number */}
                 <div className="bg-gray-50 p-4 rounded-lg">
                   <p className="text-sm text-gray-600 mb-2">
@@ -117,7 +124,7 @@ export default function OnboardingStep4() {
                   </p>
                   <div className="flex items-center justify-between">
                     <span className="text-xl font-mono font-bold">{WHATSAPP_NUMBER}</span>
-                    <Button variant="outline" size="sm" onClick={copyNumber}>
+                    <Button variant="outline" size="sm" disabled>
                       <Copy className="w-4 h-4 mr-2" />
                       Copy
                     </Button>
@@ -125,65 +132,43 @@ export default function OnboardingStep4() {
                 </div>
 
                 {/* Open WhatsApp button */}
-                <Button className="w-full" onClick={openWhatsApp} disabled={isVerifying}>
-                  {isVerifying ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Waiting for connection...
-                    </>
-                  ) : (
-                    <>
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      Open WhatsApp
-                    </>
-                  )}
+                <Button className="w-full" disabled>
+                  <ExternalLink className="w-4 h-4 mr-2" />
+                  Open WhatsApp
                 </Button>
-
-                {isVerifying && (
-                  <p className="text-sm text-center text-gray-500">
-                    Send any message to the bot to verify your number
-                  </p>
-                )}
-              </>
-            ) : (
-              <div className="text-center py-4">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Check className="w-8 h-8 text-green-600" />
-                </div>
-                <p className="text-lg font-medium text-green-600">WhatsApp Connected!</p>
-                <p className="text-sm text-gray-500 mt-2">
-                  You can now send photos directly via WhatsApp
-                </p>
               </div>
-            )}
+            </div>
+
+            {/* Info message */}
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <p className="text-sm text-blue-800">
+                <strong>WhatsApp integration coming soon!</strong> You&apos;ll be able to send photos directly via WhatsApp and approve posts with a simple reply.
+              </p>
+            </div>
 
             <div className="flex gap-3 pt-4">
               <Button
                 variant="outline"
                 onClick={() => router.push("/onboarding/brand")}
-                disabled={isLoading || isVerifying}
+                disabled={isLoading}
               >
                 <ChevronLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
-              {verified ? (
-                <Button
-                  className="flex-1"
-                  onClick={completeOnboarding}
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Completing..." : "Go to Dashboard"}
-                </Button>
-              ) : (
-                <Button
-                  className="flex-1"
-                  variant="outline"
-                  onClick={skipWhatsApp}
-                  disabled={isLoading || isVerifying}
-                >
-                  {isLoading ? "Completing..." : "Skip for now"}
-                </Button>
-              )}
+              <Button
+                className="flex-1"
+                onClick={skipWhatsApp}
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Loading...
+                  </>
+                ) : (
+                  "Go to Dashboard"
+                )}
+              </Button>
             </div>
           </CardContent>
         </Card>

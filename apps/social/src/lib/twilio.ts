@@ -52,14 +52,17 @@ export function formatPostsForWhatsApp(
     instagram: { caption: string; hashtags: string[] };
     facebook: { caption: string; hashtags: string[] };
     tiktok: { caption: string; hashtags: string[] };
+    linkedin?: { caption: string; hashtags: string[] };
+    whatsapp?: { message: string };
   },
   cost: number,
   balance: number
 ): string {
   const instagramHashtags = posts.instagram.hashtags.map((h) => `#${h}`).join(" ");
   const tiktokHashtags = posts.tiktok.hashtags.map((h) => `#${h}`).join(" ");
+  const linkedinHashtags = posts.linkedin?.hashtags?.map((h) => `#${h}`).join(" ") || "";
 
-  return `Here's what I've got:
+  let message = `Here's what I've got:
 
 *INSTAGRAM:*
 ${posts.instagram.caption}
@@ -70,15 +73,34 @@ ${posts.facebook.caption}
 
 *TIKTOK:*
 ${posts.tiktok.caption}
-${tiktokHashtags}
+${tiktokHashtags}`;
+
+  if (posts.linkedin) {
+    message += `
+
+*LINKEDIN:*
+${posts.linkedin.caption}
+${linkedinHashtags}`;
+  }
+
+  if (posts.whatsapp) {
+    message += `
+
+*WHATSAPP:*
+${posts.whatsapp.message}`;
+  }
+
+  message += `
 
 💰 Cost: $${cost.toFixed(2)} (Balance: $${balance.toFixed(2)})
 
 Reply:
 ✅ YES - post all
-1️⃣ 2️⃣ 3️⃣ - edit platform
+1️⃣-5️⃣ - edit platform
 SKIP - remove platform
 REDO - regenerate all`;
+
+  return message;
 }
 
 /**
@@ -132,7 +154,7 @@ export async function sendErrorMessage(to: string, error: string): Promise<strin
  */
 export function parseWhatsAppCommand(body: string): {
   command: "approve" | "edit" | "skip" | "redo" | "hashtags" | "caption" | "unknown";
-  platform?: "instagram" | "facebook" | "tiktok";
+  platform?: "instagram" | "facebook" | "tiktok" | "linkedin" | "whatsapp";
   value?: string;
 } {
   const trimmed = body.trim().toUpperCase();
@@ -151,6 +173,14 @@ export function parseWhatsAppCommand(body: string): {
 
   if (trimmed === "3" || trimmed === "TIKTOK") {
     return { command: "edit", platform: "tiktok" };
+  }
+
+  if (trimmed === "4" || trimmed === "LINKEDIN") {
+    return { command: "edit", platform: "linkedin" };
+  }
+
+  if (trimmed === "5" || trimmed === "WHATSAPP") {
+    return { command: "edit", platform: "whatsapp" };
   }
 
   if (trimmed === "SKIP") {

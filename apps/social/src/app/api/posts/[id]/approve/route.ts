@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { Decimal } from "@prisma/client/runtime/library";
+import { PRICING } from "@/lib/pricing";
 
 export async function POST(
   request: NextRequest,
@@ -42,7 +43,7 @@ export async function POST(
     }
 
     // Check if at least one platform is included
-    if (!post.instagramIncluded && !post.facebookIncluded && !post.tiktokIncluded) {
+    if (!post.instagramIncluded && !post.facebookIncluded && !post.tiktokIncluded && !post.linkedinIncluded && !post.whatsappIncluded) {
       return NextResponse.json(
         { error: "At least one platform must be selected" },
         { status: 400 }
@@ -50,7 +51,7 @@ export async function POST(
     }
 
     // Check credit balance
-    const cost = post.estimatedCost || new Decimal(0.30);
+    const cost = post.estimatedCost || new Decimal(PRICING.POST_PRICE);
     const balance = user?.creditBalance || new Decimal(0);
 
     if (balance.lessThan(cost)) {

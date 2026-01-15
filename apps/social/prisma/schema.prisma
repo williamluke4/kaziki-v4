@@ -1,5 +1,5 @@
 // Kaziki Social - Database Schema
-// Social media post generator for Instagram, Facebook, and TikTok
+// Social media post generator for Instagram, Facebook, TikTok, LinkedIn, and WhatsApp
 
 generator client {
   provider = "prisma-client-js"
@@ -14,18 +14,59 @@ datasource db {
 // USER & AUTHENTICATION
 // ============================================
 
+enum UserStatus {
+  ONBOARDING       // Still answering WhatsApp questions
+  AWAITING_SETUP   // Finished questions, needs payment (and optionally social connections)
+  ACTIVE           // Has credits, ready to use
+}
+
+enum ConversationState {
+  IDLE                    // Default state, waiting for input
+  ONBOARDING_NAME         // Asked for name
+  ONBOARDING_BUSINESS     // Asked for business name
+  ONBOARDING_DESCRIPTION  // Asked for business description
+  ONBOARDING_TONE         // Asked for brand tone
+  ONBOARDING_PLATFORMS    // Asked for platforms
+  ONBOARDING_CONSTRAINTS  // Asked for no-go topics
+  ONBOARDING_CONFIRM      // Showing profile summary
+  AWAITING_APPROVAL       // Sent post preview, waiting for YES/edit
+  EDITING_CAPTION         // User selected edit, waiting for new caption
+  SELECTING_SKIP          // User selected skip, waiting for platform number
+}
+
 model User {
-  id                  String   @id @default(uuid())
-  email               String   @unique
+  id                  String            @id @default(uuid())
+
+  // WhatsApp-first: phone can be primary identifier
+  whatsappNumber      String?           @unique
+
+  // Web credentials (optional, set via setup link)
+  email               String?           @unique
+  passwordHash        String?
   name                String?
-  passwordHash        String?  // For email/password auth
-  creditBalance       Decimal  @default(0) @db.Decimal(10, 2)
-  whatsappNumber      String?
-  whatsappVerified    Boolean  @default(false)
-  onboardingComplete  Boolean  @default(false)
-  role                String   @default("user") // user, admin
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+
+  // User status
+  status              UserStatus        @default(ONBOARDING)
+
+  // WhatsApp conversation state
+  conversationState   ConversationState @default(IDLE)
+  pendingPostId       String?           // Post being reviewed/edited
+  editingPlatform     String?           // Platform currently being edited
+
+  // Setup token (magic link for web access)
+  setupToken          String?           @unique
+  setupTokenExpiry    DateTime?
+
+  // Credits
+  creditBalance       Decimal           @default(0) @db.Decimal(10, 2)
+
+  // Legacy fields (kept for compatibility)
+  whatsappVerified    Boolean           @default(false)
+  onboardingComplete  Boolean           @default(false)
+
+  role                String            @default("user") // user, admin
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
 
   // Relations
   brandProfile        BrandProfile?
@@ -120,7 +161,7 @@ model BrandProfile {
 model ConnectedAccount {
   id               String    @id @default(uuid())
   userId           String
-  platform         String    // instagram, facebook, tiktok
+  platform         String    // instagram, facebook, tiktok, linkedin
   platformUserId   String?
   platformUsername String?
   accessToken      String?
@@ -163,6 +204,13 @@ model Post {
   tiktokCaption        String?   @db.Text
   tiktokHashtags       String[]
   tiktokIncluded       Boolean   @default(true)
+
+  linkedinCaption      String?   @db.Text
+  linkedinHashtags     String[]
+  linkedinIncluded     Boolean   @default(true)
+
+  whatsappMessage      String?   @db.Text
+  whatsappIncluded     Boolean   @default(true)
 
   // Scheduling
   scheduledFor         DateTime?

@@ -12,7 +12,9 @@ import {
   Check,
   Instagram,
   Facebook,
+  Linkedin,
   MessageCircle,
+  Brain,
 } from "lucide-react";
 
 export default function LandingPage() {
@@ -38,40 +40,48 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="container mx-auto px-4 py-20 text-center">
         <Badge variant="secondary" className="mb-6">
-          Now with WhatsApp integration
+          Now with LinkedIn &amp; WhatsApp
         </Badge>
-        <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-          Send a photo.
+        <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-none">
+          Submit a photo.
           <br />
-          <span className="text-blue-600">Get posts everywhere.</span>
+          <span className="text-blue-600">Receive ready-to-publish posts.</span>
         </h1>
         <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-          Turn one photo into ready-to-publish content for Instagram, Facebook, and TikTok — in
-          seconds. Via WhatsApp or our web app.
+          Our AI agent goes through a refined multi-step process to craft fully contextualized captions
+          for Instagram, Facebook, TikTok, LinkedIn, and WhatsApp. You review before posting.
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
+          <a href="https://wa.me/14155238886?text=Hi" target="_blank" rel="noopener noreferrer">
+            <Button size="lg" className="text-lg px-8 bg-green-600 hover:bg-green-700">
+              <MessageCircle className="mr-2 h-5 w-5" />
+              Start via WhatsApp
+            </Button>
+          </a>
           <Link href="/signup">
-            <Button size="lg" className="text-lg px-8">
-              Get Started Free
+            <Button size="lg" variant="outline" className="text-lg px-8">
+              Sign up on Web
             </Button>
           </Link>
-          <Button size="lg" variant="outline" className="text-lg px-8">
-            See How It Works
-          </Button>
         </div>
+        <p className="text-sm text-gray-500 mb-12">
+          WhatsApp is the fastest way to get started — no account needed
+        </p>
 
         {/* Platform Icons */}
-        <div className="flex items-center justify-center gap-8 text-gray-400">
-          <Instagram className="w-8 h-8" />
-          <Facebook className="w-8 h-8" />
-          <svg className="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+        <div className="flex items-center justify-center gap-6 text-gray-400 flex-wrap">
+          <Instagram className="w-7 h-7" />
+          <Facebook className="w-7 h-7" />
+          <svg className="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
           </svg>
+          <Linkedin className="w-7 h-7" />
+          <MessageCircle className="w-7 h-7" />
         </div>
       </section>
 
       {/* How It Works */}
-      <section className="bg-white py-20">
+      <section id="how-it-works" className="bg-white py-20 scroll-mt-20">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-4">How It Works</h2>
           <p className="text-gray-600 text-center mb-12 max-w-xl mx-auto">
@@ -95,7 +105,7 @@ export default function LandingPage() {
               </div>
               <h3 className="text-xl font-semibold mb-2">2. We write it</h3>
               <p className="text-gray-600">
-                AI creates platform-optimized captions for Instagram, Facebook & TikTok
+                AI creates platform-optimized captions for all 5 platforms
               </p>
             </div>
 
@@ -123,20 +133,31 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
             <Card>
               <CardHeader>
-                <Repeat className="w-10 h-10 text-blue-600 mb-2" />
-                <CardTitle>Set it and forget it</CardTitle>
+                <Brain className="w-10 h-10 text-indigo-600 mb-2" />
+                <CardTitle>Scientifically-backed engagement</CardTitle>
                 <CardDescription>
-                  Configure your brand voice once, and every post matches your style automatically
+                  We use proven psychology principles behind social media engagement to create genuine,
+                  substantive posts — not just AI slop.
                 </CardDescription>
               </CardHeader>
             </Card>
 
             <Card>
               <CardHeader>
-                <Users className="w-10 h-10 text-purple-600 mb-2" />
-                <CardTitle>All platforms, one photo</CardTitle>
+                <Repeat className="w-10 h-10 text-blue-600 mb-2" />
+                <CardTitle>Zero hassle social media</CardTitle>
                 <CardDescription>
-                  Instagram, Facebook, and TikTok — each optimized for its platform
+                  Take all the hassle out of effective social media management. Just send a photo and we handle the rest.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <Sparkles className="w-10 h-10 text-amber-600 mb-2" />
+                <CardTitle>Personalized to your brand</CardTitle>
+                <CardDescription>
+                  Tell us about you, your brand, and your context. We&apos;ll craft personalized posts that resonate with your audience.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -153,20 +174,10 @@ export default function LandingPage() {
 
             <Card>
               <CardHeader>
-                <Sparkles className="w-10 h-10 text-amber-600 mb-2" />
-                <CardTitle>AI that learns your brand</CardTitle>
+                <Users className="w-10 h-10 text-purple-600 mb-2" />
+                <CardTitle>All platforms, one photo</CardTitle>
                 <CardDescription>
-                  Connect your socials and we&apos;ll analyze your existing posts to match your voice
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <Fingerprint className="w-10 h-10 text-red-600 mb-2" />
-                <CardTitle>Skip brand setup</CardTitle>
-                <CardDescription>
-                  Not sure about your brand voice? No problem — we&apos;ll make broadly appealing content
+                  Instagram, Facebook, TikTok, LinkedIn, and WhatsApp — each optimized for its platform
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -188,132 +199,79 @@ export default function LandingPage() {
       {/* Pricing */}
       <section className="bg-white py-20" id="pricing">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-4">Simple Pricing</h2>
+          <h2 className="text-3xl font-bold text-center mb-4">Simple, Pay-As-You-Go Pricing</h2>
           <p className="text-gray-600 text-center mb-12 max-w-xl mx-auto">
-            Start free, scale as you grow. No hidden fees.
+            No subscriptions. No commitments. Just pay for what you use.
           </p>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            {/* Starter */}
-            <Card className="border-2">
-              <CardHeader>
-                <CardTitle>Starter</CardTitle>
-                <CardDescription>Perfect for trying it out</CardDescription>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">Free</span>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>10 posts/month</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>All 3 platforms</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>WhatsApp workflow</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>Basic brand setup</span>
-                  </li>
-                </ul>
-                <Link href="/signup" className="block mt-6">
-                  <Button className="w-full" variant="outline">
-                    Get Started
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-
-            {/* Growth */}
-            <Card className="border-2 border-blue-600 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <Badge className="bg-blue-600">Most Popular</Badge>
+          <div className="max-w-lg mx-auto">
+            <Card className="border-2 border-blue-600 relative overflow-hidden">
+              <div className="absolute top-0 right-0 bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-bl-lg">
+                No subscription required
               </div>
-              <CardHeader>
-                <CardTitle>Growth</CardTitle>
-                <CardDescription>For active social presence</CardDescription>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">$15</span>
-                  <span className="text-gray-600">/month</span>
+              <CardHeader className="text-center pt-8">
+                <CardTitle className="text-2xl">Pay As You Go</CardTitle>
+                <CardDescription>From R9.90 per post, all 5 platforms</CardDescription>
+                <div className="mt-6">
+                  <span className="text-5xl font-bold">R9.90</span>
+                  <p className="text-gray-500 mt-2">per post (10 credits for R99)</p>
+                  <p className="text-blue-600 font-semibold mt-3">Buy more, save more</p>
                 </div>
               </CardHeader>
-              <CardContent>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>50 posts/month</span>
+              <CardContent className="pt-4">
+                <ul className="space-y-4">
+                  <li className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Check className="w-5 h-5 text-green-600" />
+                    </div>
+                    <span>AI-generated captions for 5 platforms</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>All 3 platforms</span>
+                  <li className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Check className="w-5 h-5 text-green-600" />
+                    </div>
+                    <span>Personalized to your brand voice</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>WhatsApp workflow</span>
+                  <li className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Check className="w-5 h-5 text-green-600" />
+                    </div>
+                    <span>Platform-optimized hashtags</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>Brand voice learning</span>
+                  <li className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Check className="w-5 h-5 text-green-600" />
+                    </div>
+                    <span>Quality-checked by AI before you see it</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>$0.25/extra post</span>
+                  <li className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Check className="w-5 h-5 text-green-600" />
+                    </div>
+                    <span>Edit and regenerate until you&apos;re happy</span>
                   </li>
                 </ul>
-                <Link href="/signup" className="block mt-6">
-                  <Button className="w-full">Get Started</Button>
-                </Link>
-              </CardContent>
-            </Card>
-
-            {/* Scale */}
-            <Card className="border-2">
-              <CardHeader>
-                <CardTitle>Scale</CardTitle>
-                <CardDescription>For high-volume posting</CardDescription>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">$49</span>
-                  <span className="text-gray-600">/month</span>
+                <div className="mt-8 space-y-3">
+                  <a
+                    href="https://wa.me/14155238886?text=Hi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block"
+                  >
+                    <Button className="w-full h-12 text-lg bg-green-600 hover:bg-green-700">
+                      <MessageCircle className="mr-2 h-5 w-5" />
+                      Start via WhatsApp
+                    </Button>
+                  </a>
+                  <Link href="/signup" className="block">
+                    <Button variant="outline" className="w-full h-12 text-lg">
+                      Sign up on Web
+                    </Button>
+                  </Link>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>200 posts/month</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>All 3 platforms</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>WhatsApp workflow</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>Brand voice learning</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>$0.20/extra post</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-600" />
-                    <span>Priority support</span>
-                  </li>
-                </ul>
-                <Link href="/signup" className="block mt-6">
-                  <Button className="w-full" variant="outline">
-                    Get Started
-                  </Button>
-                </Link>
+                <p className="text-center text-sm text-gray-500 mt-4">
+                  WhatsApp is fastest — set up in 2 minutes via chat
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -328,11 +286,19 @@ export default function LandingPage() {
             Join businesses that spend less time on social media and more time running their
             business.
           </p>
-          <Link href="/signup">
-            <Button size="lg" variant="secondary" className="text-lg px-8">
-              Start Free — No Credit Card
-            </Button>
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="https://wa.me/14155238886?text=Hi" target="_blank" rel="noopener noreferrer">
+              <Button size="lg" className="text-lg px-8 bg-green-600 hover:bg-green-700">
+                <MessageCircle className="mr-2 h-5 w-5" />
+                Start via WhatsApp
+              </Button>
+            </a>
+            <Link href="/signup">
+              <Button size="lg" variant="secondary" className="text-lg px-8">
+                Sign up on Web
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -345,7 +311,7 @@ export default function LandingPage() {
                 Kaziki<span className="text-blue-400">Social</span>
               </h3>
               <p className="text-sm">
-                Turn one photo into posts for Instagram, Facebook, and TikTok.
+                Turn one photo into posts for Instagram, Facebook, TikTok, LinkedIn, and WhatsApp.
               </p>
             </div>
             <div>

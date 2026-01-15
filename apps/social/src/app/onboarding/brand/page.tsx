@@ -9,44 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Palette, ChevronRight, ChevronLeft } from "lucide-react";
-
-const TONES = [
-  {
-    id: "warm_authority",
-    name: "Warm Authority",
-    description: "Confident but approachable. Expert but friendly.",
-  },
-  {
-    id: "playful_energy",
-    name: "Playful Energy",
-    description: "Fun, casual, doesn't take itself too seriously.",
-  },
-  {
-    id: "quiet_luxury",
-    name: "Quiet Luxury",
-    description: "Understated, refined, sophisticated.",
-  },
-  {
-    id: "none",
-    name: "Skip — Make it broadly appealing",
-    description: "We'll create universally relatable content without specific brand voice.",
-  },
-];
-
-const MODIFIERS = [
-  { id: "local_pride", name: "Local Pride", description: "Celebrate your location and community" },
-  {
-    id: "aspirational",
-    name: "Aspirational",
-    description: "Inspire and motivate your audience",
-  },
-  {
-    id: "behind_the_scenes",
-    name: "Behind the Scenes",
-    description: "Show the human side of your business",
-  },
-  { id: "educational", name: "Educational", description: "Share tips and teach your audience" },
-];
+import { TONE_OPTIONS, TONE_MODIFIERS } from "@/lib/tones";
 
 export default function OnboardingStep3() {
   const router = useRouter();
@@ -123,7 +86,7 @@ export default function OnboardingStep3() {
             <div className="space-y-3">
               <Label className="text-base font-medium">Primary Tone *</Label>
               <div className="grid gap-3">
-                {TONES.map((tone) => (
+                {TONE_OPTIONS.map((tone) => (
                   <div
                     key={tone.id}
                     className={`p-4 border rounded-lg cursor-pointer transition-colors ${
@@ -133,13 +96,14 @@ export default function OnboardingStep3() {
                     }`}
                     onClick={() => setPrimaryTone(tone.id)}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-start gap-3">
                       <div
-                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 ${
                           primaryTone === tone.id
                             ? "border-blue-600 bg-blue-600"
                             : "border-gray-300"
                         }`}
+                        style={{ minWidth: "20px", minHeight: "20px" }}
                       >
                         {primaryTone === tone.id && (
                           <div className="w-2 h-2 bg-white rounded-full" />
@@ -156,13 +120,13 @@ export default function OnboardingStep3() {
             </div>
 
             {/* Tone Modifiers */}
-            {primaryTone && primaryTone !== "none" && (
+            {primaryTone && primaryTone !== "broadly_appealing" && (
               <div className="space-y-3">
                 <Label className="text-base font-medium">
                   Tone Modifiers (optional, max 2)
                 </Label>
                 <div className="grid grid-cols-2 gap-3">
-                  {MODIFIERS.map((modifier) => (
+                  {TONE_MODIFIERS.map((modifier) => (
                     <div
                       key={modifier.id}
                       className={`p-3 border rounded-lg cursor-pointer transition-colors ${
@@ -189,7 +153,7 @@ export default function OnboardingStep3() {
             )}
 
             {/* No-go topics */}
-            {primaryTone && primaryTone !== "none" && (
+            {primaryTone && primaryTone !== "broadly_appealing" && (
               <div className="space-y-2">
                 <Label htmlFor="noGoTopics">Topics to avoid (optional)</Label>
                 <Textarea

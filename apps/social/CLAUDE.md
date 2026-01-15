@@ -18,7 +18,7 @@
 - **Database:** PostgreSQL (Supabase or direct) with Prisma ORM
 - **Auth:** NextAuth with credentials provider
 - **AI:** Claude API (Anthropic)
-- **Publishing:** Ayrshare API
+- **Publishing:** Post for Me API (postforme.dev)
 - **WhatsApp:** Twilio
 - **Storage:** Cloudflare R2
 - **Hosting:** Vercel (web app) + RackNerd VPS (n8n)
@@ -103,7 +103,7 @@
 
 #### Phase 11: Integrations (Library Files)
 - [x] Claude API integration (lib/claude.ts)
-- [x] Ayrshare integration (lib/ayrshare.ts)
+- [x] Post for Me integration (lib/postforme.ts)
 - [x] Twilio/WhatsApp integration (lib/twilio.ts)
 - [x] R2 Storage integration (lib/storage.ts)
 - [x] System prompts (lib/prompts.ts)
@@ -135,7 +135,7 @@
 - [ ] Configure environment variables
 - [ ] End-to-end testing
 - [ ] WhatsApp bot testing (requires Twilio setup)
-- [ ] Publishing flow testing (requires Ayrshare setup)
+- [ ] Publishing flow testing (requires Post for Me setup)
 - [ ] Deploy to Vercel
 - [ ] DNS configuration
 
@@ -202,7 +202,7 @@
 /db.ts                       # Prisma client
 /auth.ts                     # NextAuth config + helpers
 /claude.ts                   # Claude API wrapper
-/ayrshare.ts                 # Ayrshare API wrapper
+/postforme.ts                # Post for Me API wrapper
 /twilio.ts                   # Twilio/WhatsApp wrapper
 /storage.ts                  # R2 storage wrapper
 /prompts.ts                  # System prompts with defaults
@@ -220,8 +220,7 @@ DATABASE_URL                 # PostgreSQL connection string
 NEXTAUTH_SECRET              # Generate with openssl rand -base64 32
 NEXTAUTH_URL                 # http://localhost:3000 or production URL
 ANTHROPIC_API_KEY            # Claude API key
-AYRSHARE_API_KEY             # Ayrshare API key
-AYRSHARE_PRIVATE_KEY         # Ayrshare private key for JWT
+POSTFORME_API_KEY            # Post for Me API key (from postforme.dev)
 TWILIO_ACCOUNT_SID           # Twilio account SID
 TWILIO_AUTH_TOKEN            # Twilio auth token
 TWILIO_WHATSAPP_NUMBER       # WhatsApp number (whatsapp:+1...)
@@ -246,7 +245,7 @@ INTERNAL_API_KEY             # For n8n -> web app auth
 
 2. **API Keys:**
    - Get Anthropic API key
-   - Set up Ayrshare account
+   - Set up Post for Me account (postforme.dev) - $10/mo for 1,000 posts
    - Set up Twilio account with WhatsApp
    - Set up Cloudflare R2 bucket
 
@@ -277,7 +276,7 @@ INTERNAL_API_KEY             # For n8n -> web app auth
 
 ## Last Updated
 
-2026-01-14 - Web app complete and build verified. TypeScript compiles with zero errors. All 28 routes generated. Ready for external setup (database, APIs, n8n).
+2026-01-15 - Migrated from Ayrshare to Post for Me for social media publishing. Post for Me offers $10/mo for 1,000 posts with unlimited connected accounts (vs Ayrshare's $149/mo).
 
 ## Build Verification
 

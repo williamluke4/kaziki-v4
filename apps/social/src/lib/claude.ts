@@ -38,6 +38,14 @@ export interface GeneratedPosts {
     hashtags: string[];
     bestTime: string;
   };
+  linkedin?: {
+    caption: string;
+    hashtags: string[];
+    bestTime: string;
+  };
+  whatsapp?: {
+    message: string;
+  };
 }
 
 export interface ReviewedPosts {
