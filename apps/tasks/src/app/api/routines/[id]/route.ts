@@ -29,6 +29,18 @@ export async function PUT(
     const body = await request.json()
     const { name, isActive } = body
 
+    // Check if routine is system-locked (only allow isActive toggle)
+    const existingRoutine = await prisma.routine.findUnique({
+      where: { id, organisationId: user.organisationId }
+    })
+
+    if (existingRoutine?.isSystemLocked && name !== undefined) {
+      return NextResponse.json(
+        { success: false, error: 'Cannot rename system routine' },
+        { status: 403 }
+      )
+    }
+
     const routine = await prisma.routine.update({
       where: {
         id,
@@ -72,6 +84,18 @@ export async function DELETE(
     if (!permissions.canManageRoutines && user.role !== 'admin') {
       return NextResponse.json(
         { success: false, error: 'Permission denied' },
+        { status: 403 }
+      )
+    }
+
+    // Check if routine is system-locked
+    const routine = await prisma.routine.findUnique({
+      where: { id, organisationId: user.organisationId }
+    })
+
+    if (routine?.isSystemLocked) {
+      return NextResponse.json(
+        { success: false, error: 'Cannot delete system routine' },
         { status: 403 }
       )
     }

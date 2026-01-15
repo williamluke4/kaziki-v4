@@ -24,6 +24,7 @@ import { UserEditModal } from '@/components/user-edit-modal'
 import { Permissions } from '@/lib/types'
 import { Pencil, Link2, Plus } from 'lucide-react'
 import { toast } from 'sonner'
+import { SetupPopover } from '@/components/ui/setup-popover'
 
 interface User {
   id: string
@@ -216,22 +217,28 @@ export default function TeamPage() {
           <p className="text-slate-500">Manage team members and invites</p>
         </div>
         {canManageUsers && (
-          <Dialog open={dialogOpen} onOpenChange={(open) => {
-            setDialogOpen(open)
-            if (!open) {
-              setNewInviteLink('')
-              setNewMemberName('')
-              setSelectedRole('user')
-              setSelectedDepts([])
-              setCreateError('')
-            }
-          }}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline ml-2">Add Team Member</span>
-              </Button>
-            </DialogTrigger>
+          <SetupPopover
+            id="team-intro"
+            title="Build Your Team"
+            description="Add team members here. They'll receive an invite link to set up their account and start receiving task assignments."
+            show={users.length <= 1}
+          >
+            <Dialog open={dialogOpen} onOpenChange={(open) => {
+              setDialogOpen(open)
+              if (!open) {
+                setNewInviteLink('')
+                setNewMemberName('')
+                setSelectedRole('user')
+                setSelectedDepts([])
+                setCreateError('')
+              }
+            }}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Plus className="h-4 w-4" />
+                  <span className="hidden sm:inline ml-2">Add Team Member</span>
+                </Button>
+              </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Add Team Member</DialogTitle>
@@ -336,6 +343,7 @@ export default function TeamPage() {
               )}
             </DialogContent>
           </Dialog>
+          </SetupPopover>
         )}
       </div>
 

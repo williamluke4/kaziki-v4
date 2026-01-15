@@ -26,6 +26,18 @@ export async function PUT(
       )
     }
 
+    // Check if department is system-locked
+    const existingDepartment = await prisma.department.findUnique({
+      where: { id, organisationId: user.organisationId }
+    })
+
+    if (existingDepartment?.isSystemLocked) {
+      return NextResponse.json(
+        { success: false, error: 'Cannot modify system department' },
+        { status: 403 }
+      )
+    }
+
     const body = await request.json()
     const { name } = body
 
@@ -69,6 +81,18 @@ export async function DELETE(
     if (!permissions.canManageDepartments && user.role !== 'admin') {
       return NextResponse.json(
         { success: false, error: 'Permission denied' },
+        { status: 403 }
+      )
+    }
+
+    // Check if department is system-locked
+    const department = await prisma.department.findUnique({
+      where: { id, organisationId: user.organisationId }
+    })
+
+    if (department?.isSystemLocked) {
+      return NextResponse.json(
+        { success: false, error: 'Cannot delete system department' },
         { status: 403 }
       )
     }

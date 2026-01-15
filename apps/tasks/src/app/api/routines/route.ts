@@ -26,10 +26,11 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      data: routines.map((routine: { id: string; name: string; isActive: boolean; _count: { tasks: number } }) => ({
+      data: routines.map((routine: { id: string; name: string; isActive: boolean; isSystemLocked: boolean; _count: { tasks: number } }) => ({
         id: routine.id,
         name: routine.name,
         isActive: routine.isActive,
+        isSystemLocked: routine.isSystemLocked,
         taskCount: routine._count.tasks
       }))
     })

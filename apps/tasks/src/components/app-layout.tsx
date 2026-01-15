@@ -66,14 +66,14 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
               <DropdownMenuItem asChild>
                 <Link href="/dashboard" className={`cursor-pointer ${pathname === '/dashboard' ? 'bg-slate-100' : ''}`}>
                   {navIcons['/dashboard']}
-                  Dashboard
+                  My Tasks
                 </Link>
               </DropdownMenuItem>
               {isAdmin && (
                 <DropdownMenuItem asChild>
                   <Link href="/tasks" className={`cursor-pointer ${pathname === '/tasks' ? 'bg-slate-100' : ''}`}>
                     {navIcons['/tasks']}
-                    Tasks
+                    Manage Tasks
                   </Link>
                 </DropdownMenuItem>
               )}

@@ -4,6 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum BillingStatus {
@@ -99,6 +100,7 @@ model Department {
   id             String   @id @default(uuid())
   organisationId String
   name           String
+  isSystemLocked Boolean  @default(false)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -128,6 +130,7 @@ model Routine {
   organisationId String
   name           String
   isActive       Boolean  @default(false)
+  isSystemLocked Boolean  @default(false)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 

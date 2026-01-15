@@ -14,12 +14,14 @@ import {
   DialogTrigger
 } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
-import { Plus } from 'lucide-react'
+import { Plus, Lock, Trash2 } from 'lucide-react'
+import { SetupPopover } from '@/components/ui/setup-popover'
 
 interface Routine {
   id: string
   name: string
   isActive: boolean
+  isSystemLocked: boolean
   taskCount: number
 }
 
@@ -101,6 +103,26 @@ export default function RoutinesPage() {
     }
   }
 
+  const handleDelete = async (routineId: string) => {
+    if (!confirm('Are you sure you want to delete this routine? All tasks in this routine will also be deleted.')) return
+
+    try {
+      const response = await fetch(`/api/routines/${routineId}`, {
+        method: 'DELETE'
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        setRoutines(routines.filter(r => r.id !== routineId))
+      } else {
+        alert(data.error || 'Failed to delete routine')
+      }
+    } catch {
+      console.error('Failed to delete routine')
+    }
+  }
+
   if (isLoading) {
     return <div className="text-center py-12 text-slate-500">Loading...</div>
   }
@@ -112,14 +134,20 @@ export default function RoutinesPage() {
           <h1 className="text-xl font-semibold text-gray-900">Routines</h1>
           <p className="text-slate-500">Manage your task routines</p>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline ml-2">Create Routine</span>
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
+        <SetupPopover
+          id="routines-intro"
+          title="Schedule Recurring Tasks"
+          description="Routines are groups of recurring tasks. The 'Core' routine handles daily essentials. Create additional routines for different operational needs like 'Guest Arrivals' or 'Weekly Deep Clean'."
+          show={routines.filter(r => !r.isSystemLocked).length === 0}
+        >
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline ml-2">Create Routine</span>
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
             <DialogHeader>
               <DialogTitle>Create routine</DialogTitle>
             </DialogHeader>
@@ -146,6 +174,7 @@ export default function RoutinesPage() {
             </form>
           </DialogContent>
         </Dialog>
+        </SetupPopover>
       </div>
 
       {routines.length === 0 ? (
@@ -165,7 +194,14 @@ export default function RoutinesPage() {
             <Card key={routine.id}>
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between">
-                  <CardTitle className="text-lg">{routine.name}</CardTitle>
+                  <div className="flex items-center gap-2">
+                    <CardTitle className="text-lg">{routine.name}</CardTitle>
+                    {routine.isSystemLocked && (
+                      <span title="System routine">
+                        <Lock className="w-3 h-3 text-slate-400" />
+                      </span>
+                    )}
+                  </div>
                   <Switch
                     checked={routine.isActive}
                     onCheckedChange={() => handleToggle(routine.id)}
@@ -177,11 +213,24 @@ export default function RoutinesPage() {
                 <p className="text-sm text-slate-500 mb-4">
                   {routine.taskCount} task{routine.taskCount !== 1 ? 's' : ''}
                 </p>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link href={`/tasks?routineId=${routine.id}`}>
-                    View tasks
-                  </Link>
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link href={`/tasks?routineId=${routine.id}`}>
+                      View tasks
+                    </Link>
+                  </Button>
+                  {!routine.isSystemLocked && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                      onClick={() => handleDelete(routine.id)}
+                      title="Delete routine"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
               </CardContent>
             </Card>
           ))}

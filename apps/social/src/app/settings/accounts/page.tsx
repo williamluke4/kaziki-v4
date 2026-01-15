@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,15 +19,31 @@ export default function AccountsSettingsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
   const [connecting, setConnecting] = useState<string | null>(null);
+  const [polling, setPolling] = useState(false);
+  const pollingRef = useRef<NodeJS.Timeout | null>(null);
+  const initialAccountsRef = useRef<string[]>([]);
+
+  const fetchAccounts = useCallback(async () => {
+    try {
+      const response = await fetch("/api/accounts");
+      if (response.ok) {
+        const data = await response.json();
+        setAccounts(data);
+        return data as ConnectedAccount[];
+      }
+    } catch {
+      // Silently fail during polling
+    }
+    return null;
+  }, []);
 
   useEffect(() => {
-    // Handle OAuth callback messages
+    // Handle OAuth callback messages (legacy support)
     const connected = searchParams.get("connected");
     const error = searchParams.get("error");
 
     if (connected) {
       toast.success(`${connected} connected successfully!`);
-      // Clear the URL params
       router.replace("/settings/accounts");
     }
     if (error) {
@@ -35,32 +51,103 @@ export default function AccountsSettingsPage() {
       router.replace("/settings/accounts");
     }
 
-    fetchAccounts();
-  }, [searchParams, router]);
+    fetchAccounts().then(() => setIsLoading(false));
+  }, [searchParams, router, fetchAccounts]);
 
-  const fetchAccounts = async () => {
-    try {
-      const response = await fetch("/api/accounts");
-      if (response.ok) {
-        const data = await response.json();
-        setAccounts(data);
+  // Cleanup polling on unmount
+  useEffect(() => {
+    return () => {
+      if (pollingRef.current) {
+        clearInterval(pollingRef.current);
       }
-    } catch {
-      toast.error("Failed to load accounts");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    };
+  }, []);
 
   const connectPlatform = async (platform: string) => {
     setConnecting(platform);
+
     try {
       const response = await fetch(`/api/accounts/connect?platform=${platform}`);
       const data = await response.json();
 
       if (data.url) {
-        // Redirect to OAuth flow - will return via callback
-        window.location.href = data.url;
+        // Store current accounts to detect new ones
+        initialAccountsRef.current = accounts.map((a) => a.platform);
+
+        // Open OAuth in a popup window
+        const width = 600;
+        const height = 700;
+        const left = window.screenX + (window.outerWidth - width) / 2;
+        const top = window.screenY + (window.outerHeight - height) / 2;
+
+        const popup = window.open(
+          data.url,
+          "oauth_popup",
+          `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no`
+        );
+
+        // Start polling for new account
+        setPolling(true);
+        let pollCount = 0;
+        const maxPolls = 60; // Poll for up to 2 minutes (every 2 seconds)
+
+        pollingRef.current = setInterval(async () => {
+          pollCount++;
+
+          // Check if popup was closed
+          if (popup && popup.closed) {
+            // Give it a few more polls after popup closes
+            if (pollCount > 5) {
+              clearInterval(pollingRef.current!);
+              pollingRef.current = null;
+              setPolling(false);
+              setConnecting(null);
+
+              // Check one final time
+              const finalAccounts = await fetchAccounts();
+              if (finalAccounts) {
+                const newAccount = finalAccounts.find(
+                  (a) => a.platform === platform && !initialAccountsRef.current.includes(a.platform)
+                );
+                if (newAccount) {
+                  toast.success(`${platform} connected successfully!`);
+                } else {
+                  toast.error(`Connection may still be processing. Please refresh if ${platform} doesn't appear.`);
+                }
+              }
+              return;
+            }
+          }
+
+          // Stop after max polls
+          if (pollCount >= maxPolls) {
+            clearInterval(pollingRef.current!);
+            pollingRef.current = null;
+            setPolling(false);
+            setConnecting(null);
+            toast.error("Connection timed out. Please try again.");
+            if (popup && !popup.closed) popup.close();
+            return;
+          }
+
+          // Check for new account
+          const currentAccounts = await fetchAccounts();
+          if (currentAccounts) {
+            const newAccount = currentAccounts.find(
+              (a) => a.platform === platform && !initialAccountsRef.current.includes(a.platform)
+            );
+
+            if (newAccount) {
+              // Found the new account!
+              clearInterval(pollingRef.current!);
+              pollingRef.current = null;
+              setPolling(false);
+              setConnecting(null);
+              toast.success(`${platform} connected successfully!`);
+              if (popup && !popup.closed) popup.close();
+            }
+          }
+        }, 2000);
       } else {
         toast.error("Failed to get connection URL");
         setConnecting(null);
@@ -172,11 +259,16 @@ export default function AccountsSettingsPage() {
                       className="w-full sm:w-auto"
                     >
                       {connecting === platform.id ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          {polling ? "Waiting for connection..." : "Opening..."}
+                        </>
                       ) : (
-                        <ExternalLink className="w-4 h-4 mr-2" />
+                        <>
+                          <ExternalLink className="w-4 h-4 mr-2" />
+                          Connect
+                        </>
                       )}
-                      Connect
                     </Button>
                   )}
                 </div>

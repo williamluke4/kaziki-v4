@@ -27,9 +27,10 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      data: departments.map((dept: { id: string; name: string; labels: unknown[]; _count: { users: number; tasks: number } }) => ({
+      data: departments.map((dept: { id: string; name: string; isSystemLocked: boolean; labels: unknown[]; _count: { users: number; tasks: number } }) => ({
         id: dept.id,
         name: dept.name,
+        isSystemLocked: dept.isSystemLocked,
         labels: dept.labels,
         userCount: dept._count.users,
         taskCount: dept._count.tasks

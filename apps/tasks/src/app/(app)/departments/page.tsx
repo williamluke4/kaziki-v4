@@ -13,7 +13,8 @@ import {
   DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog'
-import { Tag, Trash2, Plus, Pencil } from 'lucide-react'
+import { Tag, Trash2, Plus, Pencil, Lock } from 'lucide-react'
+import { SetupPopover } from '@/components/ui/setup-popover'
 
 interface LabelType {
   id: string
@@ -24,6 +25,7 @@ interface LabelType {
 interface Department {
   id: string
   name: string
+  isSystemLocked: boolean
   labels: LabelType[]
   userCount: number
   taskCount: number
@@ -206,13 +208,19 @@ export default function DepartmentsPage() {
           <h1 className="text-xl font-semibold text-gray-900">Departments</h1>
           <p className="text-slate-500">Organize your team into departments</p>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline ml-2">Create Department</span>
-            </Button>
-          </DialogTrigger>
+        <SetupPopover
+          id="departments-intro"
+          title="Organize Your Team"
+          description="Departments help you group team members by role or area. Create departments like 'Kitchen', 'Service', or 'Housekeeping' to organize your staff."
+          show={departments.filter(d => !d.isSystemLocked).length === 0}
+        >
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline ml-2">Create Department</span>
+              </Button>
+            </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Create department</DialogTitle>
@@ -240,6 +248,7 @@ export default function DepartmentsPage() {
             </form>
           </DialogContent>
         </Dialog>
+        </SetupPopover>
       </div>
 
       {departments.length === 0 ? (
@@ -267,29 +276,36 @@ export default function DepartmentsPage() {
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold text-slate-700">{dept.name}</span>
+                      {dept.isSystemLocked && (
+                        <span title="System department">
+                          <Lock className="w-3 h-3 text-slate-400" />
+                        </span>
+                      )}
                       <span className="text-xs text-slate-400">
                         {dept.userCount} member{dept.userCount !== 1 ? 's' : ''} · {dept.taskCount} task{dept.taskCount !== 1 ? 's' : ''}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openLabelDialog(dept)}
-                        title="Manage labels"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                        onClick={() => handleDelete(dept.id)}
-                        title="Delete department"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
+                    {!dept.isSystemLocked && (
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openLabelDialog(dept)}
+                          title="Manage labels"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                          onClick={() => handleDelete(dept.id)}
+                          title="Delete department"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
 
                   {/* Labels nested under department */}

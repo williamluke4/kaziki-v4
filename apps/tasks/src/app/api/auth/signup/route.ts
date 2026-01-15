@@ -50,10 +50,21 @@ export async function POST(request: NextRequest) {
         }
       })
 
-      // Create Admin department
+      // Create Admin department (system-locked - cannot be deleted)
       const adminDepartment = await tx.department.create({
         data: {
           name: 'Admin',
+          isSystemLocked: true,
+          organisationId: org.id
+        }
+      })
+
+      // Create Core routine (system-locked - cannot be deleted)
+      await tx.routine.create({
+        data: {
+          name: 'Core',
+          isActive: true,
+          isSystemLocked: true,
           organisationId: org.id
         }
       })

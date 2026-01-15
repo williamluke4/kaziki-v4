@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,11 +25,35 @@ function OnboardingStep2Content() {
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const [analyzeHistory, setAnalyzeHistory] = useState(true);
+  const [connectingPlatform, setConnectingPlatform] = useState<string | null>(null);
+  const [polling, setPolling] = useState(false);
+  const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const [platforms, setPlatforms] = useState<ConnectedPlatform[]>([
     { platform: "instagram", connected: false },
     { platform: "facebook", connected: false },
     { platform: "tiktok", connected: false },
   ]);
+
+  const fetchAccounts = useCallback(async () => {
+    try {
+      const response = await fetch("/api/accounts");
+      if (response.ok) {
+        const accounts: ConnectedAccount[] = await response.json();
+        setPlatforms((prev) =>
+          prev.map((p) => {
+            const account = accounts.find((a) => a.platform === p.platform);
+            return account
+              ? { ...p, connected: true, username: account.platformUsername }
+              : p;
+          })
+        );
+        return accounts;
+      }
+    } catch {
+      // Silently fail - will show as not connected
+    }
+    return null;
+  }, []);
 
   // Fetch connected accounts and handle success message
   useEffect(() => {
@@ -39,47 +63,105 @@ function OnboardingStep2Content() {
       router.replace("/onboarding/socials");
     }
 
-    // Fetch actual connected accounts
-    const fetchAccounts = async () => {
-      try {
-        const response = await fetch("/api/accounts");
-        if (response.ok) {
-          const accounts: ConnectedAccount[] = await response.json();
-          setPlatforms((prev) =>
-            prev.map((p) => {
-              const account = accounts.find((a) => a.platform === p.platform);
-              return account
-                ? { ...p, connected: true, username: account.platformUsername }
-                : p;
-            })
-          );
-        }
-      } catch {
-        // Silently fail - will show as not connected
+    fetchAccounts();
+  }, [searchParams, router, fetchAccounts]);
+
+  // Cleanup polling on unmount
+  useEffect(() => {
+    return () => {
+      if (pollingRef.current) {
+        clearInterval(pollingRef.current);
       }
     };
-
-    fetchAccounts();
-  }, [searchParams, router]);
+  }, []);
 
   const connectPlatform = async (platform: string) => {
-    setIsLoading(true);
+    setConnectingPlatform(platform);
     try {
-      // Request OAuth URL with returnTo so we come back to onboarding
-      const returnTo = encodeURIComponent("/onboarding/socials");
-      const response = await fetch(`/api/accounts/connect?platform=${platform}&returnTo=${returnTo}`);
+      const response = await fetch(`/api/accounts/connect?platform=${platform}`);
       const data = await response.json();
 
       if (data.url) {
-        // Redirect to OAuth flow - will return here after completion
-        window.location.href = data.url;
+        // Get initial connected platforms
+        const initialConnected = platforms.filter((p) => p.connected).map((p) => p.platform);
+
+        // Open OAuth in a popup window
+        const width = 600;
+        const height = 700;
+        const left = window.screenX + (window.outerWidth - width) / 2;
+        const top = window.screenY + (window.outerHeight - height) / 2;
+
+        const popup = window.open(
+          data.url,
+          "oauth_popup",
+          `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no`
+        );
+
+        // Start polling for new account
+        setPolling(true);
+        let pollCount = 0;
+        const maxPolls = 60; // Poll for up to 2 minutes
+
+        pollingRef.current = setInterval(async () => {
+          pollCount++;
+
+          // Check if popup was closed
+          if (popup && popup.closed && pollCount > 5) {
+            clearInterval(pollingRef.current!);
+            pollingRef.current = null;
+            setPolling(false);
+            setConnectingPlatform(null);
+
+            // Final check
+            const accounts = await fetchAccounts();
+            if (accounts) {
+              const newAccount = accounts.find(
+                (a) => a.platform === platform && !initialConnected.includes(a.platform)
+              );
+              if (newAccount) {
+                toast.success(`${platform} connected successfully!`);
+              } else {
+                toast.error(`Connection may still be processing. Please refresh if ${platform} doesn't appear.`);
+              }
+            }
+            return;
+          }
+
+          // Stop after max polls
+          if (pollCount >= maxPolls) {
+            clearInterval(pollingRef.current!);
+            pollingRef.current = null;
+            setPolling(false);
+            setConnectingPlatform(null);
+            toast.error("Connection timed out. Please try again.");
+            if (popup && !popup.closed) popup.close();
+            return;
+          }
+
+          // Check for new account
+          const accounts = await fetchAccounts();
+          if (accounts) {
+            const newAccount = accounts.find(
+              (a) => a.platform === platform && !initialConnected.includes(a.platform)
+            );
+
+            if (newAccount) {
+              clearInterval(pollingRef.current!);
+              pollingRef.current = null;
+              setPolling(false);
+              setConnectingPlatform(null);
+              toast.success(`${platform} connected successfully!`);
+              if (popup && !popup.closed) popup.close();
+            }
+          }
+        }, 2000);
       } else {
         toast.error("Failed to get connection URL");
-        setIsLoading(false);
+        setConnectingPlatform(null);
       }
     } catch {
       toast.error(`Failed to connect ${platform}`);
-      setIsLoading(false);
+      setConnectingPlatform(null);
     }
   };
 
@@ -163,9 +245,11 @@ function OnboardingStep2Content() {
                 <Button
                   variant={platforms.find(p => p.platform === "instagram")?.connected ? "secondary" : "outline"}
                   onClick={() => connectPlatform("instagram")}
-                  disabled={isLoading}
+                  disabled={connectingPlatform !== null}
                 >
-                  {platforms.find(p => p.platform === "instagram")?.connected ? "Connected" : "Connect"}
+                  {connectingPlatform === "instagram" ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{polling ? "Waiting..." : "Opening..."}</>
+                  ) : platforms.find(p => p.platform === "instagram")?.connected ? "Connected" : "Connect"}
                 </Button>
               </div>
 
@@ -185,9 +269,11 @@ function OnboardingStep2Content() {
                 <Button
                   variant={platforms.find(p => p.platform === "facebook")?.connected ? "secondary" : "outline"}
                   onClick={() => connectPlatform("facebook")}
-                  disabled={isLoading}
+                  disabled={connectingPlatform !== null}
                 >
-                  {platforms.find(p => p.platform === "facebook")?.connected ? "Connected" : "Connect"}
+                  {connectingPlatform === "facebook" ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{polling ? "Waiting..." : "Opening..."}</>
+                  ) : platforms.find(p => p.platform === "facebook")?.connected ? "Connected" : "Connect"}
                 </Button>
               </div>
 
@@ -207,9 +293,11 @@ function OnboardingStep2Content() {
                 <Button
                   variant={platforms.find(p => p.platform === "tiktok")?.connected ? "secondary" : "outline"}
                   onClick={() => connectPlatform("tiktok")}
-                  disabled={isLoading}
+                  disabled={connectingPlatform !== null}
                 >
-                  {platforms.find(p => p.platform === "tiktok")?.connected ? "Connected" : "Connect"}
+                  {connectingPlatform === "tiktok" ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{polling ? "Waiting..." : "Opening..."}</>
+                  ) : platforms.find(p => p.platform === "tiktok")?.connected ? "Connected" : "Connect"}
                 </Button>
               </div>
 
