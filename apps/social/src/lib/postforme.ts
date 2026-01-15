@@ -18,23 +18,35 @@ export interface PostForMeSocialAccount {
 
 /**
  * Generate OAuth URL for user to connect their social accounts
+ *
+ * When using Post for Me's managed credentials, the OAuth flow is handled
+ * entirely by Post for Me. After successful connection, Post for Me will
+ * redirect the user back to the specified redirect URL.
  */
 export async function generateAuthUrl(
   platform: string,
   userId: string,
   redirectUrl?: string
 ): Promise<{ url: string }> {
+  const baseUrl = process.env.NEXTAUTH_URL || "https://social.kaziki.app";
+  // Use our callback route to sync accounts after OAuth completes
+  const callbackUrl = redirectUrl || `${baseUrl}/api/accounts/callback?platform=${platform}&success=true`;
+
+  const body: Record<string, string> = {
+    platform,
+    external_id: userId,
+  };
+
+  // Set redirect URL for Post for Me to redirect back after OAuth
+  body.redirect_url_override = callbackUrl;
+
   const response = await fetch(`${POSTFORME_BASE_URL}/social-accounts/auth-url`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${POSTFORME_API_KEY}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      platform,
-      external_id: userId,
-      redirect_url_override: redirectUrl || `${process.env.NEXTAUTH_URL}/api/accounts/callback`,
-    }),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
@@ -48,24 +60,70 @@ export async function generateAuthUrl(
 
 /**
  * Get connected accounts for a user
+ *
+ * @param userId - The user's ID (used as external_id in Post for Me)
+ * @param options - Optional configuration
+ * @param options.retries - Number of retry attempts (default: 0)
+ * @param options.retryDelay - Delay between retries in ms (default: 1000)
  */
-export async function getConnectedAccounts(userId: string): Promise<PostForMeSocialAccount[]> {
-  const response = await fetch(
-    `${POSTFORME_BASE_URL}/social-accounts?external_id=${encodeURIComponent(userId)}`,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${POSTFORME_API_KEY}`,
-      },
-    }
-  );
+export async function getConnectedAccounts(
+  userId: string,
+  options?: { retries?: number; retryDelay?: number }
+): Promise<PostForMeSocialAccount[]> {
+  const retries = options?.retries ?? 0;
+  const retryDelay = options?.retryDelay ?? 1000;
 
-  if (!response.ok) {
-    return [];
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await fetch(
+        `${POSTFORME_BASE_URL}/social-accounts?external_id=${encodeURIComponent(userId)}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${POSTFORME_API_KEY}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`Post for Me API error (attempt ${attempt + 1}/${retries + 1}):`, {
+          status: response.status,
+          statusText: response.statusText,
+          body: errorText,
+          userId,
+        });
+
+        // If we have retries left, wait and try again
+        if (attempt < retries) {
+          await new Promise(resolve => setTimeout(resolve, retryDelay));
+          continue;
+        }
+        return [];
+      }
+
+      const data = await response.json();
+      const accounts = data.data || [];
+
+      // If no accounts found and we have retries left, the account might not be available yet
+      if (accounts.length === 0 && attempt < retries) {
+        console.log(`No accounts found for user ${userId}, retrying in ${retryDelay}ms (attempt ${attempt + 1}/${retries + 1})`);
+        await new Promise(resolve => setTimeout(resolve, retryDelay));
+        continue;
+      }
+
+      return accounts;
+    } catch (error) {
+      console.error(`Post for Me fetch error (attempt ${attempt + 1}/${retries + 1}):`, error);
+      if (attempt < retries) {
+        await new Promise(resolve => setTimeout(resolve, retryDelay));
+        continue;
+      }
+      return [];
+    }
   }
 
-  const data = await response.json();
-  return data.data || [];
+  return [];
 }
 
 /**

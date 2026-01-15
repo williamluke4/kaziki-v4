@@ -73,6 +73,12 @@ interface Post {
   linkedinIncluded: boolean;
   whatsappMessage: string;
   whatsappIncluded: boolean;
+  xCaption: string;
+  xIncluded: boolean;
+  blueskyCaption: string;
+  blueskyIncluded: boolean;
+  threadsCaption: string;
+  threadsIncluded: boolean;
   estimatedCost: number;
   imageAnalysis: string;
   scheduledFor?: string;
@@ -123,6 +129,15 @@ export default function PostPage() {
 
   const [whatsappMessage, setWhatsappMessage] = useState("");
   const [whatsappIncluded, setWhatsappIncluded] = useState(true);
+
+  const [xCaption, setXCaption] = useState("");
+  const [xIncluded, setXIncluded] = useState(true);
+
+  const [blueskyCaption, setBlueskyCaption] = useState("");
+  const [blueskyIncluded, setBlueskyIncluded] = useState(true);
+
+  const [threadsCaption, setThreadsCaption] = useState("");
+  const [threadsIncluded, setThreadsIncluded] = useState(true);
 
   useEffect(() => {
     fetchPost();
@@ -217,6 +232,15 @@ export default function PostPage() {
 
       setWhatsappMessage(data.whatsappMessage || "");
       setWhatsappIncluded(data.whatsappIncluded ?? true);
+
+      setXCaption(data.xCaption || "");
+      setXIncluded(data.xIncluded ?? true);
+
+      setBlueskyCaption(data.blueskyCaption || "");
+      setBlueskyIncluded(data.blueskyIncluded ?? true);
+
+      setThreadsCaption(data.threadsCaption || "");
+      setThreadsIncluded(data.threadsIncluded ?? true);
     } catch {
       toast.error("Failed to load post");
     } finally {
@@ -245,6 +269,12 @@ export default function PostPage() {
           linkedinIncluded,
           whatsappMessage,
           whatsappIncluded,
+          xCaption,
+          xIncluded,
+          blueskyCaption,
+          blueskyIncluded,
+          threadsCaption,
+          threadsIncluded,
         }),
       });
       toast.success("Changes saved");
@@ -392,6 +422,12 @@ export default function PostPage() {
       hashtags = linkedinHashtags;
     } else if (platform === "whatsapp") {
       return whatsappMessage; // WhatsApp doesn't use hashtags
+    } else if (platform === "x") {
+      return xCaption; // X is short, no separate hashtags
+    } else if (platform === "bluesky") {
+      return blueskyCaption; // Bluesky is short, no separate hashtags
+    } else if (platform === "threads") {
+      return threadsCaption; // Threads is short, no separate hashtags
     }
 
     const hashtagString = hashtags.map((t) => `#${t.replace(/^#/, '')}`).join(" ");
@@ -419,7 +455,7 @@ export default function PostPage() {
     if (facebookIncluded) {
       posts.push(`📘 FACEBOOK:\n${formatPostForCopy("facebook")}`);
     }
-    if (tiktokIncluded) {
+    if (tiktokIncluded && post?.mediaType === "video") {
       posts.push(`🎵 TIKTOK:\n${formatPostForCopy("tiktok")}`);
     }
     if (linkedinIncluded) {
@@ -427,6 +463,15 @@ export default function PostPage() {
     }
     if (whatsappIncluded) {
       posts.push(`💬 WHATSAPP:\n${formatPostForCopy("whatsapp")}`);
+    }
+    if (xIncluded) {
+      posts.push(`✖️ X (TWITTER):\n${formatPostForCopy("x")}`);
+    }
+    if (blueskyIncluded) {
+      posts.push(`🦋 BLUESKY:\n${formatPostForCopy("bluesky")}`);
+    }
+    if (threadsIncluded) {
+      posts.push(`🧵 THREADS:\n${formatPostForCopy("threads")}`);
     }
 
     const allText = posts.join("\n\n---\n\n");
@@ -466,9 +511,12 @@ export default function PostPage() {
   const includedPlatforms = [
     instagramIncluded && "Instagram",
     facebookIncluded && "Facebook",
-    tiktokIncluded && "TikTok",
+    tiktokIncluded && post?.mediaType === "video" && "TikTok",
     linkedinIncluded && "LinkedIn",
     whatsappIncluded && "WhatsApp",
+    xIncluded && "X",
+    blueskyIncluded && "Bluesky",
+    threadsIncluded && "Threads",
   ].filter(Boolean);
 
   return (
@@ -752,83 +800,103 @@ export default function PostPage() {
               </CardContent>
             </Card>
 
-            {/* TikTok */}
-            <Card className={`relative overflow-hidden ${!tiktokIncluded ? "opacity-50" : ""}`}>
-              {regeneratingPlatform === "tiktok" && (
-                <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-blue-600">
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    <span className="font-medium">Regenerating...</span>
-                  </div>
-                </div>
-              )}
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white">
-                      <TikTokIcon />
+            {/* TikTok - Video Only */}
+            {post.mediaType === "video" ? (
+              <Card className={`relative overflow-hidden ${!tiktokIncluded ? "opacity-50" : ""}`}>
+                {regeneratingPlatform === "tiktok" && (
+                  <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
+                    <div className="flex items-center gap-2 text-blue-600">
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <span className="font-medium">Regenerating...</span>
                     </div>
-                    <CardTitle className="text-base">TikTok</CardTitle>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => openRegenerateDialog("tiktok")}
-                      disabled={!tiktokIncluded || regeneratingPlatform === "tiktok"}
-                    >
-                      {regeneratingPlatform === "tiktok" ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <RefreshCw className="w-4 h-4" />
-                      )}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => copyToClipboard("tiktok")}
-                      disabled={!tiktokIncluded}
-                    >
-                      {copiedPlatform === "tiktok" ? (
-                        <ClipboardCheck className="w-4 h-4" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                    </Button>
+                )}
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Checkbox
-                        checked={tiktokIncluded}
-                        onCheckedChange={(checked) =>
-                          setTiktokIncluded(checked as boolean)
-                        }
-                      />
-                      <Label className="text-sm">Include</Label>
+                      <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white">
+                        <TikTokIcon />
+                      </div>
+                      <CardTitle className="text-base">TikTok</CardTitle>
+                      <Badge variant="outline" className="text-xs">Video</Badge>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openRegenerateDialog("tiktok")}
+                        disabled={!tiktokIncluded || regeneratingPlatform === "tiktok"}
+                      >
+                        {regeneratingPlatform === "tiktok" ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <RefreshCw className="w-4 h-4" />
+                        )}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => copyToClipboard("tiktok")}
+                        disabled={!tiktokIncluded}
+                      >
+                        {copiedPlatform === "tiktok" ? (
+                          <ClipboardCheck className="w-4 h-4" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </Button>
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          checked={tiktokIncluded}
+                          onCheckedChange={(checked) =>
+                            setTiktokIncluded(checked as boolean)
+                          }
+                        />
+                        <Label className="text-sm">Include</Label>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Textarea
-                  value={tiktokCaption}
-                  onChange={(e) => setTiktokCaption(e.target.value)}
-                  rows={4}
-                  disabled={!tiktokIncluded}
-                />
-                <div className="flex flex-wrap gap-2">
-                  {tiktokHashtags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                      className="cursor-pointer"
-                      onClick={() => tiktokIncluded && removeHashtag("tiktok", tag)}
-                    >
-                      #{tag.replace(/^#/, '')}
-                      <X className="w-3 h-3 ml-1" />
-                    </Badge>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <Textarea
+                    value={tiktokCaption}
+                    onChange={(e) => setTiktokCaption(e.target.value)}
+                    rows={4}
+                    disabled={!tiktokIncluded}
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    {tiktokHashtags.map((tag) => (
+                      <Badge
+                        key={tag}
+                        variant="secondary"
+                        className="cursor-pointer"
+                        onClick={() => tiktokIncluded && removeHashtag("tiktok", tag)}
+                      >
+                        #{tag.replace(/^#/, '')}
+                        <X className="w-3 h-3 ml-1" />
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="opacity-50">
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 bg-gray-400 rounded-lg flex items-center justify-center text-white">
+                        <TikTokIcon />
+                      </div>
+                      <CardTitle className="text-base text-gray-500">TikTok</CardTitle>
+                      <Badge variant="outline" className="text-xs">Video only</Badge>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-500">TikTok is only available for video uploads. Upload a video to generate TikTok content.</p>
+                </CardContent>
+              </Card>
+            )}
 
             {/* LinkedIn */}
             <Card className={`relative overflow-hidden ${!linkedinIncluded ? "opacity-50" : ""}`}>
@@ -975,17 +1043,222 @@ export default function PostPage() {
               </CardContent>
             </Card>
 
+            {/* X (Twitter) */}
+            <Card className={`relative overflow-hidden ${!xIncluded ? "opacity-50" : ""}`}>
+              {regeneratingPlatform === "x" && (
+                <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span className="font-medium">Regenerating...</span>
+                  </div>
+                </div>
+              )}
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
+                      <X className="w-4 h-4 text-white" />
+                    </div>
+                    <CardTitle className="text-base">X (Twitter)</CardTitle>
+                    <Badge variant="outline" className="text-xs">280 chars</Badge>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openRegenerateDialog("x")}
+                      disabled={!xIncluded || regeneratingPlatform === "x"}
+                    >
+                      {regeneratingPlatform === "x" ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <RefreshCw className="w-4 h-4" />
+                      )}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard("x")}
+                      disabled={!xIncluded}
+                    >
+                      {copiedPlatform === "x" ? (
+                        <ClipboardCheck className="w-4 h-4" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        checked={xIncluded}
+                        onCheckedChange={(checked) =>
+                          setXIncluded(checked as boolean)
+                        }
+                      />
+                      <Label className="text-sm">Include</Label>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Textarea
+                  value={xCaption}
+                  onChange={(e) => setXCaption(e.target.value)}
+                  rows={3}
+                  disabled={!xIncluded}
+                  maxLength={280}
+                  placeholder="Punchy tweet under 280 characters..."
+                />
+                <p className="text-xs text-gray-500">{xCaption.length}/280 characters</p>
+              </CardContent>
+            </Card>
+
+            {/* Bluesky */}
+            <Card className={`relative overflow-hidden ${!blueskyIncluded ? "opacity-50" : ""}`}>
+              {regeneratingPlatform === "bluesky" && (
+                <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span className="font-medium">Regenerating...</span>
+                  </div>
+                </div>
+              )}
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-sky-500 rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15l-4-4 1.41-1.41L11 14.17l6.59-6.59L19 9l-8 8z"/>
+                      </svg>
+                    </div>
+                    <CardTitle className="text-base">Bluesky</CardTitle>
+                    <Badge variant="outline" className="text-xs">300 chars</Badge>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openRegenerateDialog("bluesky")}
+                      disabled={!blueskyIncluded || regeneratingPlatform === "bluesky"}
+                    >
+                      {regeneratingPlatform === "bluesky" ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <RefreshCw className="w-4 h-4" />
+                      )}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard("bluesky")}
+                      disabled={!blueskyIncluded}
+                    >
+                      {copiedPlatform === "bluesky" ? (
+                        <ClipboardCheck className="w-4 h-4" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        checked={blueskyIncluded}
+                        onCheckedChange={(checked) =>
+                          setBlueskyIncluded(checked as boolean)
+                        }
+                      />
+                      <Label className="text-sm">Include</Label>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Textarea
+                  value={blueskyCaption}
+                  onChange={(e) => setBlueskyCaption(e.target.value)}
+                  rows={3}
+                  disabled={!blueskyIncluded}
+                  maxLength={300}
+                  placeholder="Authentic post under 300 characters..."
+                />
+                <p className="text-xs text-gray-500">{blueskyCaption.length}/300 characters</p>
+              </CardContent>
+            </Card>
+
+            {/* Threads */}
+            <Card className={`relative overflow-hidden ${!threadsIncluded ? "opacity-50" : ""}`}>
+              {regeneratingPlatform === "threads" && (
+                <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span className="font-medium">Regenerating...</span>
+                  </div>
+                </div>
+              )}
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.91 3.589 12c.027 3.086.718 5.488 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.96-.065-1.182.408-2.256 1.33-3.024.9-.75 2.1-1.238 3.39-1.374a10.9 10.9 0 0 1 1.398-.065c.832 0 1.643.08 2.412.24.256-1.327.292-2.517.108-3.55-.257-1.44-.857-2.593-1.787-3.43C14.629 3.006 13.432 2.59 12 2.59c-2.17 0-4.107.654-5.583 1.876-1.585 1.307-2.49 3.18-2.74 5.544H1.5c.28-3.063 1.368-5.52 3.305-7.317C6.685.859 9.147.009 12 .009c2.166 0 4.08.444 5.63 1.32 1.594.9 2.815 2.177 3.585 3.755.796 1.633 1.013 3.495.646 5.538l-.027.128c.9.524 1.6 1.25 2.035 2.138.694 1.412.744 3.193.14 5.017-.554 1.668-1.562 3.032-3.008 4.063-1.57 1.121-3.584 1.73-5.978 1.808l-.037.001zm-1.418-8.674c-.808.063-1.508.299-2.01.679-.396.299-.594.669-.565 1.04.033.43.316.816.803 1.1.54.315 1.247.465 2.046.435 1.01-.055 1.757-.442 2.283-1.183.395-.557.644-1.283.771-2.223-.82-.144-1.69-.206-2.585-.148l-.743.3z"/>
+                      </svg>
+                    </div>
+                    <CardTitle className="text-base">Threads</CardTitle>
+                    <Badge variant="outline" className="text-xs">500 chars</Badge>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openRegenerateDialog("threads")}
+                      disabled={!threadsIncluded || regeneratingPlatform === "threads"}
+                    >
+                      {regeneratingPlatform === "threads" ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <RefreshCw className="w-4 h-4" />
+                      )}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard("threads")}
+                      disabled={!threadsIncluded}
+                    >
+                      {copiedPlatform === "threads" ? (
+                        <ClipboardCheck className="w-4 h-4" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        checked={threadsIncluded}
+                        onCheckedChange={(checked) =>
+                          setThreadsIncluded(checked as boolean)
+                        }
+                      />
+                      <Label className="text-sm">Include</Label>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Textarea
+                  value={threadsCaption}
+                  onChange={(e) => setThreadsCaption(e.target.value)}
+                  rows={4}
+                  disabled={!threadsIncluded}
+                  maxLength={500}
+                  placeholder="Conversational post under 500 characters..."
+                />
+                <p className="text-xs text-gray-500">{threadsCaption.length}/500 characters</p>
+              </CardContent>
+            </Card>
+
             <Separator />
 
             {/* Publish Section */}
-            <Card className="border-2 border-slate-200 bg-slate-50 relative overflow-hidden">
-              {/* Coming Soon Overlay */}
-              <div className="absolute inset-0 bg-slate-100/80 z-10 flex items-center justify-center">
-                <Badge variant="secondary" className="text-sm font-medium px-4 py-1 bg-slate-200">
-                  Coming Soon
-                </Badge>
-              </div>
-              <CardContent className="p-6 opacity-60">
+            <Card className="border-2 border-blue-200 bg-blue-50/30">
+              <CardContent className="p-6">
                 {/* Processing Status */}
                 {post.status === "processing" && (
                   <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-center gap-3">

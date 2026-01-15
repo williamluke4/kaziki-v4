@@ -1,5 +1,5 @@
 // Kaziki Social - Database Schema
-// Social media post generator for Instagram, Facebook, TikTok, LinkedIn, and WhatsApp
+// Social media post generator for Instagram, Facebook, TikTok, LinkedIn, WhatsApp, X, Bluesky, and Threads
 
 generator client {
   provider = "prisma-client-js"
@@ -211,6 +211,15 @@ model Post {
 
   whatsappMessage      String?   @db.Text
   whatsappIncluded     Boolean   @default(true)
+
+  xCaption             String?   @db.Text
+  xIncluded            Boolean   @default(true)
+
+  blueskyCaption       String?   @db.Text
+  blueskyIncluded      Boolean   @default(true)
+
+  threadsCaption       String?   @db.Text
+  threadsIncluded      Boolean   @default(true)
 
   // Scheduling
   scheduledFor         DateTime?

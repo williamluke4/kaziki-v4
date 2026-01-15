@@ -8,13 +8,13 @@ import {
   Send,
   Repeat,
   Users,
-  Fingerprint,
   Check,
   Instagram,
   Facebook,
   Linkedin,
   MessageCircle,
   Brain,
+  Upload,
 } from "lucide-react";
 
 export default function LandingPage() {
@@ -40,7 +40,7 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="container mx-auto px-4 py-20 text-center">
         <Badge variant="secondary" className="mb-6">
-          Now with LinkedIn &amp; WhatsApp
+          5 platforms, one upload
         </Badge>
         <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-none">
           Submit a photo.
@@ -51,22 +51,13 @@ export default function LandingPage() {
           Our AI agent goes through a refined multi-step process to craft fully contextualized captions
           for Instagram, Facebook, TikTok, LinkedIn, and WhatsApp. You review before posting.
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
-          <a href="https://wa.me/14155238886?text=Hi" target="_blank" rel="noopener noreferrer">
-            <Button size="lg" className="text-lg px-8 bg-green-600 hover:bg-green-700">
-              <MessageCircle className="mr-2 h-5 w-5" />
-              Start via WhatsApp
-            </Button>
-          </a>
+        <div className="flex justify-center mb-12">
           <Link href="/signup">
-            <Button size="lg" variant="outline" className="text-lg px-8">
-              Sign up on Web
+            <Button size="lg" className="text-lg px-8">
+              Get Started
             </Button>
           </Link>
         </div>
-        <p className="text-sm text-gray-500 mb-12">
-          WhatsApp is the fastest way to get started — no account needed
-        </p>
 
         {/* Platform Icons */}
         <div className="flex items-center justify-center gap-6 text-gray-400 flex-wrap">
@@ -91,11 +82,11 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
             <div className="text-center">
               <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Camera className="w-8 h-8 text-blue-600" />
+                <Upload className="w-8 h-8 text-blue-600" />
               </div>
-              <h3 className="text-xl font-semibold mb-2">1. Send a photo</h3>
+              <h3 className="text-xl font-semibold mb-2">1. Upload a photo</h3>
               <p className="text-gray-600">
-                Upload via our web app or just send it to our WhatsApp bot
+                Drop your image into our web app — that&apos;s all you need to do
               </p>
             </div>
 
@@ -115,7 +106,7 @@ export default function LandingPage() {
               </div>
               <h3 className="text-xl font-semibold mb-2">3. You approve</h3>
               <p className="text-gray-600">
-                Review, edit if needed, and we publish to all your connected accounts
+                Review, edit if needed, then copy to your socials or auto-publish
               </p>
             </div>
           </div>
@@ -147,7 +138,7 @@ export default function LandingPage() {
                 <Repeat className="w-10 h-10 text-blue-600 mb-2" />
                 <CardTitle>Zero hassle social media</CardTitle>
                 <CardDescription>
-                  Take all the hassle out of effective social media management. Just send a photo and we handle the rest.
+                  Take all the hassle out of effective social media management. Just upload a photo and we handle the rest.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -164,10 +155,10 @@ export default function LandingPage() {
 
             <Card>
               <CardHeader>
-                <MessageCircle className="w-10 h-10 text-green-600 mb-2" />
-                <CardTitle>WhatsApp workflow</CardTitle>
+                <Upload className="w-10 h-10 text-green-600 mb-2" />
+                <CardTitle>Simple upload workflow</CardTitle>
                 <CardDescription>
-                  Send a photo via WhatsApp, approve with a reply. No app needed.
+                  Just drag and drop your photo. We handle everything else — captions, hashtags, formatting.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -251,27 +242,13 @@ export default function LandingPage() {
                     <span>Edit and regenerate until you&apos;re happy</span>
                   </li>
                 </ul>
-                <div className="mt-8 space-y-3">
-                  <a
-                    href="https://wa.me/14155238886?text=Hi"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block"
-                  >
-                    <Button className="w-full h-12 text-lg bg-green-600 hover:bg-green-700">
-                      <MessageCircle className="mr-2 h-5 w-5" />
-                      Start via WhatsApp
-                    </Button>
-                  </a>
+                <div className="mt-8">
                   <Link href="/signup" className="block">
-                    <Button variant="outline" className="w-full h-12 text-lg">
-                      Sign up on Web
+                    <Button className="w-full h-12 text-lg">
+                      Get Started
                     </Button>
                   </Link>
                 </div>
-                <p className="text-center text-sm text-gray-500 mt-4">
-                  WhatsApp is fastest — set up in 2 minutes via chat
-                </p>
               </CardContent>
             </Card>
           </div>
@@ -286,19 +263,11 @@ export default function LandingPage() {
             Join businesses that spend less time on social media and more time running their
             business.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="https://wa.me/14155238886?text=Hi" target="_blank" rel="noopener noreferrer">
-              <Button size="lg" className="text-lg px-8 bg-green-600 hover:bg-green-700">
-                <MessageCircle className="mr-2 h-5 w-5" />
-                Start via WhatsApp
-              </Button>
-            </a>
-            <Link href="/signup">
-              <Button size="lg" variant="secondary" className="text-lg px-8">
-                Sign up on Web
-              </Button>
-            </Link>
-          </div>
+          <Link href="/signup">
+            <Button size="lg" variant="secondary" className="text-lg px-8">
+              Get Started
+            </Button>
+          </Link>
         </div>
       </section>
 

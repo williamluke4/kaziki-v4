@@ -1,5 +1,5 @@
 import prisma from "@/lib/db";
-import { sendWhatsAppMessage } from "@/lib/twilio";
+import { sendWhatsAppMessage, sendWhatsAppWithButtons } from "@/lib/twilio";
 import { ConversationState, UserStatus } from "@prisma/client";
 import { randomBytes } from "crypto";
 
@@ -28,9 +28,11 @@ type UserWithBrand = {
 
 // Onboarding messages
 const MESSAGES = {
-  welcome: `Welcome to Kaziki Social!
+  welcome: `Welcome to Kaziki Social! 🎉
 
-I turn your photos into ready-to-post social media content.
+I turn your photos into ready-to-post captions for Instagram, Facebook, TikTok, LinkedIn & WhatsApp.
+
+*You've got $5 in free credits to start!* That's about 20 posts at ~$0.25 each.
 
 Let's get you set up. What's your name?`,
 
@@ -47,7 +49,8 @@ Let's get you set up. What's your name?`,
 1️⃣ Professional & polished
 2️⃣ Friendly & warm
 3️⃣ Fun & playful
-4️⃣ Bold & edgy`,
+
+(or type "bold" for Bold & edgy)`,
 
   askPlatforms: `Which platforms do you post to?
 
@@ -88,7 +91,7 @@ Type SKIP if none.`,
 🚫 Avoid: ${constraintList}
 ━━━━━━━━━━━━━━━━━━━━━━━━━
 
-To start creating posts, you'll need to add credits.
+*You've got $5 in free credits* — that's about 20 posts!
 
 Connecting your social accounts is *optional* - without them, I'll generate posts you can copy & paste.
 
@@ -101,23 +104,23 @@ Tap here to complete setup:`;
 (This link is yours - valid for 24 hours)`,
 
   awaitingSetup: (credits: number, hasConnections: boolean) => {
-    const creditStatus = credits > 0 ? `💳 Credits: ${credits}` : "💳 Credits: 0";
+    const creditDisplay = credits > 0 ? `$${credits.toFixed(2)}` : "$0";
     const connectionStatus = hasConnections
       ? "✅ Social accounts connected"
       : "📱 No social accounts connected (optional)";
 
     if (credits === 0) {
-      return `You're almost ready to start creating posts!
+      return `You're almost ready!
 
-${creditStatus}
+💳 Credits: ${creditDisplay}
 ${connectionStatus}
 
-Add credits to get started:`;
+Your $5 free credits will be added when you complete setup:`;
     }
 
-    return `You're all set!
+    return `You're all set! 🎉
 
-${creditStatus}
+💳 Credits: ${creditDisplay} (~${Math.floor(credits / 0.25)} posts)
 ${connectionStatus}
 
 Send me a photo to create your first post!`;
@@ -126,7 +129,8 @@ Send me a photo to create your first post!`;
   insufficientCredits: (balance: number) =>
     `I'd love to create a post for you, but you're out of credits!
 
-💳 Current balance: ${balance}
+💳 Current balance: $${balance.toFixed(2)}
+📊 Each post costs ~$0.25
 
 Add more here:`,
 
@@ -135,23 +139,21 @@ Add more here:`,
 
   help: `📚 *How to use Kaziki:*
 
-📸 Send a photo/video → I create posts
-✅ YES → Publish to your platforms
-1️⃣-5️⃣ → Edit specific platform
-🔄 REDO → Regenerate all
-⏭️ SKIP → Choose which to post
+📸 Send a photo → I create posts for all your platforms
 
-*Other commands:*
-• CREDITS - check balance
-• LOGIN - access web dashboard
-• SETTINGS - view your settings
-• HELP - show this message`,
+*After I generate posts:*
+• YES - approve & use
+• 1-5 - edit that platform
+• REDO - regenerate all
+• SKIP - exclude a platform`,
 
   credits: (balance: number, postsCreated: number) =>
     `💳 *Your Balance*
 
-Credits: ${balance}
+Credits: $${balance.toFixed(2)} (~${Math.floor(balance / 0.25)} posts left)
 Posts created: ${postsCreated}
+
+Each post costs ~$0.25
 
 Need more? Type LOGIN to add credits.`,
 
@@ -179,16 +181,21 @@ Use this to:
 • Edit your brand profile`,
 };
 
-// Tone mapping
+// Tone mapping - handles button responses, numbers, and text
 const TONE_MAP: Record<string, string> = {
   "1": "professional",
   "2": "friendly",
   "3": "playful",
   "4": "edgy",
   professional: "professional",
+  "professional & polished": "professional",
   friendly: "friendly",
+  "friendly & warm": "friendly",
   playful: "playful",
+  "fun & playful": "playful",
   edgy: "edgy",
+  "bold & edgy": "edgy",
+  bold: "edgy",
 };
 
 const TONE_DISPLAY: Record<string, string> = {
@@ -370,7 +377,17 @@ async function handleDescriptionInput(
     data: { conversationState: "ONBOARDING_TONE" },
   });
 
-  await sendWhatsAppMessage(phoneNumber, MESSAGES.askTone);
+  // Send tone options with buttons (only 3 buttons allowed, so we use the main ones)
+  await sendWhatsAppWithButtons(
+    phoneNumber,
+    "How would you describe your brand's voice?\n\nPick one that feels right:",
+    [
+      { id: "1", title: "Professional" },
+      { id: "2", title: "Friendly & Warm" },
+      { id: "3", title: "Fun & Playful" },
+    ],
+    "Brand Voice"
+  );
 }
 
 async function handleToneInput(user: UserWithBrand, input: string): Promise<void> {
@@ -430,7 +447,14 @@ async function handlePlatformsInput(
     data: { conversationState: "ONBOARDING_CONSTRAINTS" },
   });
 
-  await sendWhatsAppMessage(phoneNumber, MESSAGES.askConstraints);
+  await sendWhatsAppWithButtons(
+    phoneNumber,
+    MESSAGES.askConstraints,
+    [
+      { id: "skip", title: "Skip" },
+    ],
+    "Almost done!"
+  );
 }
 
 async function handleConstraintsInput(
@@ -494,7 +518,14 @@ async function handleConstraintsInput(
   });
 
   await sendWhatsAppMessage(phoneNumber, summary);
-  await sendWhatsAppMessage(phoneNumber, MESSAGES.setupLink(setupToken));
+  // Send setup link with button
+  await sendWhatsAppWithButtons(
+    phoneNumber,
+    MESSAGES.setupLink(setupToken),
+    [
+      { id: "help", title: "Need Help?" },
+    ]
+  );
 }
 
 /**
@@ -519,10 +550,24 @@ export async function handleAwaitingSetup(user: UserWithBrand): Promise<void> {
   }
 
   const message = MESSAGES.awaitingSetup(credits, hasConnections);
-  await sendWhatsAppMessage(phoneNumber, message);
 
   if (credits === 0) {
-    await sendWhatsAppMessage(phoneNumber, MESSAGES.creditsLink(token!));
+    await sendWhatsAppWithButtons(
+      phoneNumber,
+      message + "\n\n" + MESSAGES.creditsLink(token!),
+      [
+        { id: "help", title: "Need Help?" },
+      ]
+    );
+  } else {
+    await sendWhatsAppWithButtons(
+      phoneNumber,
+      message,
+      [
+        { id: "help", title: "Help" },
+        { id: "credits", title: "Check Balance" },
+      ]
+    );
   }
 }
 
@@ -538,7 +583,16 @@ export async function handleAccountCommand(
 
   switch (upperCommand) {
     case "HELP":
-      await sendWhatsAppMessage(phoneNumber, MESSAGES.help);
+      await sendWhatsAppWithButtons(
+        phoneNumber,
+        MESSAGES.help,
+        [
+          { id: "credits", title: "Check Balance" },
+          { id: "login", title: "Open Dashboard" },
+          { id: "settings", title: "View Settings" },
+        ],
+        "Quick Actions"
+      );
       return true;
 
     case "CREDITS":

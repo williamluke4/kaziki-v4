@@ -103,10 +103,10 @@ export async function POST(request: NextRequest) {
       updateData.facebookHashtags = reviewedPosts.facebook?.hashtags || generatedPosts.facebook.hashtags;
     }
 
-    // TikTok
-    if (platforms?.tiktok !== false) {
-      updateData.tiktokCaption = reviewedPosts.tiktok?.caption || generatedPosts.tiktok.caption;
-      updateData.tiktokHashtags = reviewedPosts.tiktok?.hashtags || generatedPosts.tiktok.hashtags;
+    // TikTok (video only)
+    if (platforms?.tiktok !== false && generatedPosts.tiktok) {
+      updateData.tiktokCaption = reviewedPosts.tiktok?.caption || generatedPosts.tiktok?.caption;
+      updateData.tiktokHashtags = reviewedPosts.tiktok?.hashtags || generatedPosts.tiktok?.hashtags;
     }
 
     // LinkedIn

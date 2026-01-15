@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,6 +14,7 @@ import { TONE_OPTIONS, TONE_MODIFIERS } from "@/lib/tones";
 
 export default function OnboardingStep3() {
   const router = useRouter();
+  const { update } = useSession();
   const [isLoading, setIsLoading] = useState(false);
   const [primaryTone, setPrimaryTone] = useState<string>("");
   const [toneModifiers, setToneModifiers] = useState<string[]>([]);
@@ -36,6 +38,7 @@ export default function OnboardingStep3() {
 
     setIsLoading(true);
     try {
+      // Save brand settings
       await fetch("/api/brand", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -49,7 +52,10 @@ export default function OnboardingStep3() {
         }),
       });
 
-      router.push("/onboarding/whatsapp");
+      // Complete onboarding
+      await fetch("/api/onboarding/complete", { method: "POST" });
+      await update({ onboardingComplete: true });
+      router.push("/dashboard");
     } catch {
       toast.error("Something went wrong");
     } finally {
@@ -63,11 +69,11 @@ export default function OnboardingStep3() {
         {/* Progress */}
         <div className="mb-8">
           <div className="flex items-center justify-between text-sm text-gray-500 mb-2">
-            <span>Step 3 of 4</span>
+            <span>Step 3 of 3</span>
             <span>Brand Voice</span>
           </div>
           <div className="h-2 bg-gray-200 rounded-full">
-            <div className="h-2 bg-blue-600 rounded-full w-3/4"></div>
+            <div className="h-2 bg-blue-600 rounded-full w-full"></div>
           </div>
         </div>
 
@@ -183,8 +189,7 @@ export default function OnboardingStep3() {
                 onClick={handleSubmit}
                 disabled={isLoading || !primaryTone}
               >
-                {isLoading ? "Saving..." : "Continue"}
-                <ChevronRight className="w-4 h-4 ml-2" />
+                {isLoading ? "Saving..." : "Complete Setup"}
               </Button>
             </div>
           </CardContent>

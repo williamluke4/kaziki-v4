@@ -70,11 +70,11 @@ export default function OnboardingStep1() {
         {/* Progress */}
         <div className="mb-8">
           <div className="flex items-center justify-between text-sm text-gray-500 mb-2">
-            <span>Step 1 of 4</span>
+            <span>Step 1 of 3</span>
             <span>Business Basics</span>
           </div>
           <div className="h-2 bg-gray-200 rounded-full">
-            <div className="h-2 bg-blue-600 rounded-full w-1/4"></div>
+            <div className="h-2 bg-blue-600 rounded-full w-1/3"></div>
           </div>
         </div>
 

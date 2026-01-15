@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Instagram, Facebook, Check, Loader2, ExternalLink, ArrowRight } from "lucide-react";
+import { Instagram, Facebook, Check, Loader2, ExternalLink } from "lucide-react";
 
 interface ConnectedAccount {
   platform: string;
@@ -16,14 +15,28 @@ interface ConnectedAccount {
 
 export default function AccountsSettingsPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(true);
   const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
   const [connecting, setConnecting] = useState<string | null>(null);
-  const [showOverlay, setShowOverlay] = useState(true);
 
   useEffect(() => {
+    // Handle OAuth callback messages
+    const connected = searchParams.get("connected");
+    const error = searchParams.get("error");
+
+    if (connected) {
+      toast.success(`${connected} connected successfully!`);
+      // Clear the URL params
+      router.replace("/settings/accounts");
+    }
+    if (error) {
+      toast.error(`Connection failed: ${error}`);
+      router.replace("/settings/accounts");
+    }
+
     fetchAccounts();
-  }, []);
+  }, [searchParams, router]);
 
   const fetchAccounts = async () => {
     try {
@@ -46,22 +59,14 @@ export default function AccountsSettingsPage() {
       const data = await response.json();
 
       if (data.url) {
+        // Redirect to OAuth flow - will return via callback
         window.location.href = data.url;
       } else {
-        // Demo mode - simulate connection
-        setAccounts([
-          ...accounts,
-          {
-            platform,
-            platformUsername: `@demo_${platform}`,
-            connectedAt: new Date().toISOString(),
-          },
-        ]);
-        toast.success(`${platform} connected!`);
+        toast.error("Failed to get connection URL");
+        setConnecting(null);
       }
     } catch {
       toast.error(`Failed to connect ${platform}`);
-    } finally {
       setConnecting(null);
     }
   };
@@ -112,32 +117,7 @@ export default function AccountsSettingsPage() {
   }
 
   return (
-    <div className="space-y-6 relative">
-      {/* Feature Not Finished Overlay */}
-      {showOverlay && (
-        <div className="absolute inset-0 bg-slate-100/90 z-20 flex items-center justify-center rounded-lg">
-          <Card className="max-w-md mx-4 shadow-lg">
-            <CardHeader className="text-center">
-              <Badge variant="secondary" className="w-fit mx-auto mb-2">Coming Soon</Badge>
-              <CardTitle>Feature Not Finished Yet</CardTitle>
-              <CardDescription>
-                Social account connections are coming soon. For now, you can still
-                generate posts and copy them manually to your social platforms.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2">
-              <Button onClick={() => router.push("/dashboard")} className="w-full">
-                Continue to Dashboard
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-              <Button variant="outline" onClick={() => setShowOverlay(false)} className="w-full">
-                View Anyway
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Connected Accounts</h1>
         <p className="text-gray-500">Manage your social media connections</p>

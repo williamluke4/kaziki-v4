@@ -394,11 +394,6 @@ export default function DashboardPage() {
     }
   };
 
-  const copyWhatsAppNumber = () => {
-    navigator.clipboard.writeText("+1 415 523 8886");
-    toast.success("Number copied!");
-  };
-
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: {

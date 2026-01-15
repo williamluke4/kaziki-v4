@@ -120,8 +120,8 @@ export async function POST(request: NextRequest) {
         instagramHashtags: reviewedPosts.instagram?.hashtags || generatedPosts.instagram.hashtags,
         facebookCaption: reviewedPosts.facebook?.caption || generatedPosts.facebook.caption,
         facebookHashtags: reviewedPosts.facebook?.hashtags || generatedPosts.facebook.hashtags,
-        tiktokCaption: reviewedPosts.tiktok?.caption || generatedPosts.tiktok.caption,
-        tiktokHashtags: reviewedPosts.tiktok?.hashtags || generatedPosts.tiktok.hashtags,
+        tiktokCaption: reviewedPosts.tiktok?.caption || generatedPosts.tiktok?.caption,
+        tiktokHashtags: reviewedPosts.tiktok?.hashtags || generatedPosts.tiktok?.hashtags,
         linkedinCaption: (reviewedPosts as any).linkedin?.caption || generatedPosts.linkedin?.caption,
         linkedinHashtags: (reviewedPosts as any).linkedin?.hashtags || generatedPosts.linkedin?.hashtags,
         whatsappMessage: (reviewedPosts as any).whatsapp?.message || generatedPosts.whatsapp?.message,
@@ -139,33 +139,39 @@ export async function POST(request: NextRequest) {
     await sendWhatsAppWithMedia(phone_number, "Here's what I've created:", signedUrl);
 
     // Format and send captions
-    const formattedPosts = formatPostsForWhatsApp(
-      {
-        instagram: {
-          caption: reviewedPosts.instagram?.caption || generatedPosts.instagram.caption,
-          hashtags: reviewedPosts.instagram?.hashtags || generatedPosts.instagram.hashtags,
-        },
-        facebook: {
-          caption: reviewedPosts.facebook?.caption || generatedPosts.facebook.caption,
-          hashtags: reviewedPosts.facebook?.hashtags || generatedPosts.facebook.hashtags,
-        },
-        tiktok: {
-          caption: reviewedPosts.tiktok?.caption || generatedPosts.tiktok.caption,
-          hashtags: reviewedPosts.tiktok?.hashtags || generatedPosts.tiktok.hashtags,
-        },
-        linkedin: generatedPosts.linkedin
-          ? {
-              caption: (reviewedPosts as any).linkedin?.caption || generatedPosts.linkedin.caption,
-              hashtags: (reviewedPosts as any).linkedin?.hashtags || generatedPosts.linkedin.hashtags,
-            }
-          : undefined,
-        whatsapp: generatedPosts.whatsapp
-          ? { message: (reviewedPosts as any).whatsapp?.message || generatedPosts.whatsapp.message }
-          : undefined,
+    // Build posts object with required fields first, then conditionally add optional platforms
+    const postsForWhatsApp: Parameters<typeof formatPostsForWhatsApp>[0] = {
+      instagram: {
+        caption: reviewedPosts.instagram?.caption || generatedPosts.instagram.caption,
+        hashtags: reviewedPosts.instagram?.hashtags || generatedPosts.instagram.hashtags,
       },
-      cost,
-      userBalance
-    );
+      facebook: {
+        caption: reviewedPosts.facebook?.caption || generatedPosts.facebook.caption,
+        hashtags: reviewedPosts.facebook?.hashtags || generatedPosts.facebook.hashtags,
+      },
+    };
+
+    if (generatedPosts.tiktok) {
+      postsForWhatsApp.tiktok = {
+        caption: reviewedPosts.tiktok?.caption || generatedPosts.tiktok.caption,
+        hashtags: reviewedPosts.tiktok?.hashtags || generatedPosts.tiktok.hashtags,
+      };
+    }
+
+    if (generatedPosts.linkedin) {
+      postsForWhatsApp.linkedin = {
+        caption: (reviewedPosts as any).linkedin?.caption || generatedPosts.linkedin.caption,
+        hashtags: (reviewedPosts as any).linkedin?.hashtags || generatedPosts.linkedin.hashtags,
+      };
+    }
+
+    if (generatedPosts.whatsapp) {
+      postsForWhatsApp.whatsapp = {
+        message: (reviewedPosts as any).whatsapp?.message || generatedPosts.whatsapp.message,
+      };
+    }
+
+    const formattedPosts = formatPostsForWhatsApp(postsForWhatsApp, cost, userBalance);
 
     await sendWhatsAppMessage(phone_number, formattedPosts);
     console.log(`[WhatsApp Process] Sent preview to ${phone_number}`);

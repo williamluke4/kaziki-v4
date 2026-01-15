@@ -13,6 +13,19 @@ export interface WhatsAppMessage {
   mediaUrl?: string;
 }
 
+export interface QuickReplyButton {
+  id: string;
+  title: string; // Max 20 characters
+}
+
+export interface InteractiveButton {
+  type: "reply";
+  reply: {
+    id: string;
+    title: string;
+  };
+}
+
 /**
  * Send a WhatsApp text message
  */
@@ -21,6 +34,80 @@ export async function sendWhatsAppMessage(to: string, body: string): Promise<str
     from: WHATSAPP_NUMBER,
     to: `whatsapp:${to}`,
     body,
+  });
+
+  return message.sid;
+}
+
+/**
+ * Send a WhatsApp interactive message with quick reply buttons
+ * Buttons allow users to tap to send predefined responses
+ *
+ * Note: This uses Twilio's Content API for interactive messages.
+ * Alternatively, you can use contentSid for pre-registered templates.
+ */
+export async function sendWhatsAppWithButtons(
+  to: string,
+  body: string,
+  buttons: QuickReplyButton[],
+  header?: string
+): Promise<string> {
+  // Build interactive message structure for WhatsApp Business API via Twilio
+  const interactiveButtons: InteractiveButton[] = buttons.slice(0, 3).map((btn) => ({
+    type: "reply" as const,
+    reply: {
+      id: btn.id,
+      title: btn.title.substring(0, 20), // Max 20 chars for button titles
+    },
+  }));
+
+  // Create the interactive message payload
+  const contentVariables = JSON.stringify({
+    1: body,
+  });
+
+  try {
+    // Try sending as interactive message
+    const message = await client.messages.create({
+      from: WHATSAPP_NUMBER,
+      to: `whatsapp:${to}`,
+      contentSid: process.env.TWILIO_CONTENT_SID_BUTTONS, // Pre-registered content template
+      contentVariables,
+    });
+    return message.sid;
+  } catch {
+    // Fallback to regular message with text buttons if content template not set up
+    const buttonText = buttons
+      .map((btn, i) => `${i + 1}️⃣ ${btn.title}`)
+      .join("\n");
+
+    const fallbackBody = header
+      ? `*${header}*\n\n${body}\n\n${buttonText}`
+      : `${body}\n\n${buttonText}`;
+
+    const message = await client.messages.create({
+      from: WHATSAPP_NUMBER,
+      to: `whatsapp:${to}`,
+      body: fallbackBody,
+    });
+    return message.sid;
+  }
+}
+
+/**
+ * Send a WhatsApp message using a Content Template
+ * Content Templates must be pre-registered in Twilio Console
+ */
+export async function sendWhatsAppTemplate(
+  to: string,
+  contentSid: string,
+  variables?: Record<string, string>
+): Promise<string> {
+  const message = await client.messages.create({
+    from: WHATSAPP_NUMBER,
+    to: `whatsapp:${to}`,
+    contentSid,
+    ...(variables && { contentVariables: JSON.stringify(variables) }),
   });
 
   return message.sid;
@@ -51,7 +138,7 @@ export function formatPostsForWhatsApp(
   posts: {
     instagram: { caption: string; hashtags: string[] };
     facebook: { caption: string; hashtags: string[] };
-    tiktok: { caption: string; hashtags: string[] };
+    tiktok?: { caption: string; hashtags: string[] }; // Optional - video only
     linkedin?: { caption: string; hashtags: string[] };
     whatsapp?: { message: string };
   },
@@ -59,7 +146,7 @@ export function formatPostsForWhatsApp(
   balance: number
 ): string {
   const instagramHashtags = posts.instagram.hashtags.map((h) => `#${h}`).join(" ");
-  const tiktokHashtags = posts.tiktok.hashtags.map((h) => `#${h}`).join(" ");
+  const tiktokHashtags = posts.tiktok?.hashtags?.map((h) => `#${h}`).join(" ") || "";
   const linkedinHashtags = posts.linkedin?.hashtags?.map((h) => `#${h}`).join(" ") || "";
 
   let message = `Here's what I've got:
@@ -69,11 +156,15 @@ ${posts.instagram.caption}
 ${instagramHashtags}
 
 *FACEBOOK:*
-${posts.facebook.caption}
+${posts.facebook.caption}`;
+
+  if (posts.tiktok) {
+    message += `
 
 *TIKTOK:*
 ${posts.tiktok.caption}
 ${tiktokHashtags}`;
+  }
 
   if (posts.linkedin) {
     message += `
@@ -112,7 +203,9 @@ export async function sendPostPreview(
   posts: {
     instagram: { caption: string; hashtags: string[] };
     facebook: { caption: string; hashtags: string[] };
-    tiktok: { caption: string; hashtags: string[] };
+    tiktok?: { caption: string; hashtags: string[] }; // Optional - video only
+    linkedin?: { caption: string; hashtags: string[] };
+    whatsapp?: { message: string };
   },
   cost: number,
   balance: number

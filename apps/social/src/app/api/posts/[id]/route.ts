@@ -80,20 +80,34 @@ export async function PATCH(
     const updatedPost = await prisma.post.update({
       where: { id },
       data: {
+        // Instagram
         instagramCaption: body.instagramCaption,
         instagramHashtags: body.instagramHashtags,
         instagramIncluded: body.instagramIncluded,
+        // Facebook
         facebookCaption: body.facebookCaption,
         facebookHashtags: body.facebookHashtags,
         facebookIncluded: body.facebookIncluded,
+        // TikTok (video only)
         tiktokCaption: body.tiktokCaption,
         tiktokHashtags: body.tiktokHashtags,
         tiktokIncluded: body.tiktokIncluded,
+        // LinkedIn
         linkedinCaption: body.linkedinCaption,
         linkedinHashtags: body.linkedinHashtags,
         linkedinIncluded: body.linkedinIncluded,
+        // WhatsApp
         whatsappMessage: body.whatsappMessage,
         whatsappIncluded: body.whatsappIncluded,
+        // X (Twitter)
+        xCaption: body.xCaption,
+        xIncluded: body.xIncluded,
+        // Bluesky
+        blueskyCaption: body.blueskyCaption,
+        blueskyIncluded: body.blueskyIncluded,
+        // Threads
+        threadsCaption: body.threadsCaption,
+        threadsIncluded: body.threadsIncluded,
       },
     });
 

@@ -52,15 +52,28 @@ export async function PUT(
     where: { id },
     data: {
       status: body.status,
+      // Instagram
       instagramCaption: body.instagramCaption,
       instagramHashtags: body.instagramHashtags,
+      // Facebook
       facebookCaption: body.facebookCaption,
       facebookHashtags: body.facebookHashtags,
+      // TikTok (video only)
       tiktokCaption: body.tiktokCaption,
       tiktokHashtags: body.tiktokHashtags,
+      tiktokIncluded: body.tiktokIncluded,
+      // LinkedIn
       linkedinCaption: body.linkedinCaption,
       linkedinHashtags: body.linkedinHashtags,
+      // WhatsApp
       whatsappMessage: body.whatsappMessage,
+      // X (Twitter)
+      xCaption: body.xCaption,
+      // Bluesky
+      blueskyCaption: body.blueskyCaption,
+      // Threads
+      threadsCaption: body.threadsCaption,
+      // Metadata
       imageAnalysis: body.imageAnalysis,
       reviewNotes: body.reviewNotes,
       publishResults: body.publishResults,

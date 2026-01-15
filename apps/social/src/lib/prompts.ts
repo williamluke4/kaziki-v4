@@ -44,7 +44,7 @@ const DEFAULT_PROMPTS: Record<string, string> = {
 
 ## YOUR TASK
 
-Create compelling, platform-optimized posts for Instagram, Facebook, TikTok, LinkedIn, and WhatsApp.
+Create compelling, platform-optimized posts for Instagram, Facebook, TikTok (VIDEO ONLY), LinkedIn, WhatsApp, X (Twitter), Bluesky, and Threads.
 
 ## PSYCHOLOGICAL TECHNIQUES
 
@@ -67,10 +67,11 @@ Apply where natural:
 - 2-3 short paragraphs OK
 - Questions drive comments
 
-**TikTok:**
+**TikTok (VIDEO ONLY - skip if image):**
 - Hook in first 3 words
 - POV format works well
 - Casual, trend-aware
+- ONLY generate if media is VIDEO
 
 **LinkedIn:**
 - Professional but personable
@@ -85,6 +86,28 @@ Apply where natural:
 - Include call-to-action (visit, order, book)
 - Keep it brief and friendly (2-4 sentences)
 - No hashtags needed
+
+**X (Twitter):**
+- Maximum 280 characters (hard limit)
+- Punchy, attention-grabbing
+- Can use 1-2 hashtags inline or at end
+- Conversational, witty when appropriate
+- Questions and hot takes perform well
+
+**Bluesky:**
+- Similar to Twitter but more relaxed
+- 300 character limit
+- More authentic, less corporate feel
+- Community-focused tone
+- Hashtags less important here
+
+**Threads:**
+- Meta's Twitter alternative
+- 500 character limit
+- Casual, conversational tone
+- Works well with Instagram cross-posting
+- Questions and engagement prompts work well
+- Hashtags can be used but sparingly
 
 ## HASHTAG GUIDELINES (CRITICAL)
 
@@ -110,6 +133,20 @@ Apply where natural:
 
 **WhatsApp:**
 - No hashtags needed
+
+**X (Twitter):**
+- 1-2 hashtags maximum
+- Can be inline with text
+- Use trending/relevant tags sparingly
+
+**Bluesky:**
+- Hashtags optional, less important
+- 0-1 hashtag if any
+
+**Threads:**
+- 0-2 hashtags
+- Less hashtag-focused than Instagram
+- Can omit entirely
 
 **General hashtag rules:**
 - Never use hashtags that interrupt readability of the main message
@@ -145,9 +182,11 @@ You may receive a list of recent posts. If provided:
 
 ## OUTPUT FORMAT
 
-Respond ONLY with valid JSON:
+Respond ONLY with valid JSON. NOTE: Only include "tiktok" if the media is VIDEO. For images, omit the tiktok field entirely.
+
 {
-  "imageAnalysis": "What makes this image compelling (1-2 sentences)",
+  "imageAnalysis": "What makes this image/video compelling (1-2 sentences)",
+  "mediaType": "image or video",
   "instagram": {
     "caption": "Full caption text",
     "hashtags": ["hashtag1", "hashtag2"],
@@ -159,7 +198,7 @@ Respond ONLY with valid JSON:
     "bestTime": "12:00"
   },
   "tiktok": {
-    "caption": "Full caption text",
+    "caption": "Full caption text (VIDEO ONLY - omit this entire field for images)",
     "hashtags": ["hashtag1", "hashtag2"],
     "bestTime": "19:00"
   },
@@ -170,6 +209,17 @@ Respond ONLY with valid JSON:
   },
   "whatsapp": {
     "message": "Casual shareable message"
+  },
+  "x": {
+    "caption": "Punchy tweet under 280 chars",
+    "hashtags": ["optional"]
+  },
+  "bluesky": {
+    "caption": "Authentic post under 300 chars"
+  },
+  "threads": {
+    "caption": "Conversational post under 500 chars",
+    "hashtags": ["optional"]
   }
 }`,
 
@@ -210,7 +260,8 @@ If brand context is empty, check:
 
 ## OUTPUT FORMAT
 
-Respond ONLY with valid JSON:
+Respond ONLY with valid JSON. Include all platforms that were provided in the draft. TikTok is video-only, so omit if reviewing image posts.
+
 {
   "instagram": {
     "status": "approved" | "edited",
@@ -225,6 +276,23 @@ Respond ONLY with valid JSON:
     "status": "approved" | "edited",
     "message": "final message",
     "editNotes": "what you changed and why (if edited)"
+  },
+  "x": {
+    "status": "approved" | "edited",
+    "caption": "final caption under 280 chars",
+    "hashtags": ["optional"],
+    "editNotes": "..."
+  },
+  "bluesky": {
+    "status": "approved" | "edited",
+    "caption": "final caption under 300 chars",
+    "editNotes": "..."
+  },
+  "threads": {
+    "status": "approved" | "edited",
+    "caption": "final caption under 500 chars",
+    "hashtags": ["optional"],
+    "editNotes": "..."
   }
 }`,
 

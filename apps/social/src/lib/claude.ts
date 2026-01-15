@@ -23,28 +23,41 @@ export interface BrandContext {
 
 export interface GeneratedPosts {
   imageAnalysis: string;
+  mediaType?: "image" | "video";
   instagram: {
     caption: string;
     hashtags: string[];
-    bestTime: string;
+    bestTime?: string;
   };
   facebook: {
     caption: string;
     hashtags: string[];
-    bestTime: string;
+    bestTime?: string;
   };
-  tiktok: {
+  tiktok?: {
+    // Optional - only for video content
     caption: string;
     hashtags: string[];
-    bestTime: string;
+    bestTime?: string;
   };
   linkedin?: {
     caption: string;
     hashtags: string[];
-    bestTime: string;
+    bestTime?: string;
   };
   whatsapp?: {
     message: string;
+  };
+  x?: {
+    caption: string;
+    hashtags?: string[];
+  };
+  bluesky?: {
+    caption: string;
+  };
+  threads?: {
+    caption: string;
+    hashtags?: string[];
   };
 }
 
@@ -61,10 +74,38 @@ export interface ReviewedPosts {
     hashtags: string[];
     editNotes?: string;
   };
-  tiktok: {
+  tiktok?: {
     status: "approved" | "edited";
     caption: string;
     hashtags: string[];
+    editNotes?: string;
+  };
+  linkedin?: {
+    status: "approved" | "edited";
+    caption: string;
+    hashtags: string[];
+    editNotes?: string;
+  };
+  whatsapp?: {
+    status: "approved" | "edited";
+    message: string;
+    editNotes?: string;
+  };
+  x?: {
+    status: "approved" | "edited";
+    caption: string;
+    hashtags?: string[];
+    editNotes?: string;
+  };
+  bluesky?: {
+    status: "approved" | "edited";
+    caption: string;
+    editNotes?: string;
+  };
+  threads?: {
+    status: "approved" | "edited";
+    caption: string;
+    hashtags?: string[];
     editNotes?: string;
   };
 }
@@ -72,9 +113,14 @@ export interface ReviewedPosts {
 export async function generatePosts(
   imageBase64: string,
   brandContext: BrandContext | null,
-  customPrompt?: string
+  customPrompt?: string,
+  mediaType: "image" | "video" = "image"
 ): Promise<GeneratedPosts> {
   const systemPrompt = customPrompt || (await getPrompt("prompt_content_generator"));
+
+  const mediaTypeNote = mediaType === "video"
+    ? "This is VIDEO content - include TikTok in your response."
+    : "This is IMAGE content - do NOT include TikTok (TikTok is video-only).";
 
   const userContent: Anthropic.MessageCreateParams["messages"][0]["content"] = [
     {
@@ -88,8 +134,8 @@ export async function generatePosts(
     {
       type: "text",
       text: brandContext
-        ? `BRAND CONTEXT:\n${JSON.stringify(brandContext, null, 2)}\n\nGenerate posts for all platforms.`
-        : `No brand context provided. Generate broadly appealing posts.`,
+        ? `BRAND CONTEXT:\n${JSON.stringify(brandContext, null, 2)}\n\nMEDIA TYPE: ${mediaType.toUpperCase()}\n${mediaTypeNote}\n\nGenerate posts for all applicable platforms.`
+        : `No brand context provided. Generate broadly appealing posts.\n\nMEDIA TYPE: ${mediaType.toUpperCase()}\n${mediaTypeNote}`,
     },
   ];
 
