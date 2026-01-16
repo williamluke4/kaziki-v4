@@ -318,6 +318,11 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
               <TaskCard
                 key={instance.id}
                 name={instance.task.name}
+                assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
+                description={instance.task.description || undefined}
+                recurrence={formatRecurrence(instance.task.recurrence)}
+                label={instance.task.label?.name}
+                dueTime={isTimedTask(instance.dueDate) ? formatDueTime(instance.dueDate) : undefined}
                 isCompleted
                 completedBy={instance.completedByUser?.name}
                 completedAt={formatTime(instance.completedAt!)}
