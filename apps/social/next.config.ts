@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Sharp needs to be external for Vercel serverless functions
+  serverExternalPackages: ['sharp'],
 };
 
 export default nextConfig;
