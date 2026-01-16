@@ -1,0 +1,129 @@
+'use client'
+
+import { useState } from 'react'
+import { DemoTaskItem } from './demo-task-item'
+import { initialDemoTasks, demoLabels, type DemoTask } from './demo-data'
+
+export function DemoTaskList() {
+  const [tasks, setTasks] = useState<DemoTask[]>(initialDemoTasks)
+
+  const toggleTask = (taskId: string) => {
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id === taskId) {
+          const nowCompleting = !t.isCompleted
+          return {
+            ...t,
+            isCompleted: nowCompleting,
+            isOverdue: false,
+            completedBy: nowCompleting ? 'Mary' : undefined,
+            completedAt: nowCompleting ? 'just now' : undefined
+          }
+        }
+        return t
+      })
+    )
+  }
+
+  // Group tasks by status first, then by label within pending
+  const overdueTasks = tasks.filter((t) => t.isOverdue && !t.isCompleted)
+  const pendingTasks = tasks.filter((t) => !t.isOverdue && !t.isCompleted)
+  const completedTasks = tasks.filter((t) => t.isCompleted)
+
+  // Group pending tasks by label
+  const pendingByLabel = pendingTasks.reduce(
+    (acc, task) => {
+      const labelId = task.labelId
+      if (!acc[labelId]) {
+        acc[labelId] = []
+      }
+      acc[labelId].push(task)
+      return acc
+    },
+    {} as Record<string, DemoTask[]>
+  )
+
+  // Get ordered labels (only those that have pending tasks)
+  const orderedLabels = demoLabels.filter((label) => pendingByLabel[label.id]?.length > 0)
+
+  return (
+    <div className="p-3 space-y-4 overflow-y-auto flex-1">
+      {/* Welcome */}
+      <div>
+        <h1 className="text-lg font-bold">
+          <span className="text-gray-900">Hi </span>
+          <span className="text-blue-600">Mary</span>
+        </h1>
+        <p className="text-sm text-slate-500">Here&apos;s what needs doing today</p>
+      </div>
+
+      {/* Overdue Section */}
+      {overdueTasks.length > 0 && (
+        <div>
+          <h2 className="text-xs font-medium text-red-600 mb-2">OVERDUE ({overdueTasks.length})</h2>
+          <div className="space-y-2">
+            {overdueTasks.map((task) => (
+              <DemoTaskItem
+                key={task.id}
+                name={task.name}
+                assignee={task.assignee}
+                description={task.description}
+                dueTime={task.dueTime}
+                recurrence={task.recurrence}
+                isCompleted={task.isCompleted}
+                isOverdue={task.isOverdue}
+                onToggle={() => toggleTask(task.id)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Pending Tasks - Grouped by Label */}
+      {orderedLabels.map((label) => (
+        <div key={label.id}>
+          <h2 className="text-xs font-medium text-slate-600 mb-2">
+            {label.name.toUpperCase()} ({pendingByLabel[label.id].length})
+          </h2>
+          <div className="space-y-2">
+            {pendingByLabel[label.id].map((task) => (
+              <DemoTaskItem
+                key={task.id}
+                name={task.name}
+                assignee={task.assignee}
+                description={task.description}
+                dueTime={task.dueTime}
+                recurrence={task.recurrence}
+                isCompleted={task.isCompleted}
+                isOverdue={task.isOverdue}
+                onToggle={() => toggleTask(task.id)}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {/* Completed Section */}
+      {completedTasks.length > 0 && (
+        <div>
+          <h2 className="text-xs font-medium text-slate-400 mb-2">COMPLETED TODAY ({completedTasks.length})</h2>
+          <div className="space-y-2">
+            {completedTasks.map((task) => (
+              <DemoTaskItem
+                key={task.id}
+                name={task.name}
+                assignee={task.assignee}
+                recurrence={task.recurrence}
+                isCompleted={task.isCompleted}
+                isOverdue={false}
+                completedBy={task.completedBy}
+                completedAt={task.completedAt}
+                onToggle={() => toggleTask(task.id)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

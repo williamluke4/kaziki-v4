@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { headers } from 'next/headers'
+import { DemoContainer } from '@/components/demo'
 
 // Main Kaziki landing page (kaziki.app) - shows all products
 function KazikiMainLanding() {
@@ -150,11 +151,23 @@ function KazikiTasksLanding() {
             <Button size="lg" asChild>
               <Link href="/signup">Get started for free</Link>
             </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link href="#features">See how it works</Link>
-            </Button>
           </div>
         </div>
+
+        {/* Interactive Demo */}
+        <section className="mt-16 max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <p className="text-sm font-medium text-blue-600 mb-2">See it in action</p>
+            <p className="text-slate-600 max-w-md mx-auto">
+              Try completing tasks and switching between views.<br />
+              Click any task to mark it done.
+            </p>
+          </div>
+
+          <div className="flex justify-center">
+            <DemoContainer />
+          </div>
+        </section>
 
         {/* Features - icons without circles */}
         <section id="features" className="mt-24 max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
