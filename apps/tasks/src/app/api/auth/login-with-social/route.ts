@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     const socialUser = verifyData.user
 
     // Check if there's already a Tasks user linked to this Social user
-    let user = await prisma.user.findFirst({
+    const user = await prisma.user.findFirst({
       where: { linkedSocialUserId: socialUser.id },
       include: { organisation: true }
     })

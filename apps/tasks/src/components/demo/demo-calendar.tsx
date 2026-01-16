@@ -13,8 +13,7 @@ import {
   format,
   addMonths,
   subMonths,
-  parseISO,
-  isWithinInterval
+  parseISO
 } from 'date-fns'
 import { generateDemoEvents, demoEventTypes, type DemoEvent } from './demo-data'
 
