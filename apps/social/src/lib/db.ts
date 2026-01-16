@@ -10,6 +10,7 @@ export const prisma =
     log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+// Always cache in global for serverless environments to prevent connection exhaustion
+globalForPrisma.prisma = prisma;
 
 export default prisma;
