@@ -25,20 +25,17 @@ export interface PostForMeSocialAccount {
  */
 export async function generateAuthUrl(
   platform: string,
-  userId: string,
-  redirectUrl?: string
+  userId: string
 ): Promise<{ url: string }> {
-  const baseUrl = process.env.NEXTAUTH_URL || "https://social.kaziki.app";
-  // Use our callback route to sync accounts after OAuth completes
-  const callbackUrl = redirectUrl || `${baseUrl}/api/accounts/callback?platform=${platform}&success=true`;
+  // Note: For Quickstart projects (managed credentials), redirect_url_override is NOT supported.
+  // The Project Redirect URL must be set in Post for Me Dashboard → Project Settings.
+  // Set it to: https://social.kaziki.app/api/accounts/callback
 
-  const body: Record<string, string> = {
+  const body: Record<string, unknown> = {
     platform,
     external_id: userId,
+    permissions: ["posts", "feeds"], // Required permissions for publishing and reading feeds
   };
-
-  // Set redirect URL for Post for Me to redirect back after OAuth
-  body.redirect_url_override = callbackUrl;
 
   const response = await fetch(`${POSTFORME_BASE_URL}/social-accounts/auth-url`, {
     method: "POST",
