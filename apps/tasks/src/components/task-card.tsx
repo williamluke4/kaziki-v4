@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Check, Loader2 } from 'lucide-react'
+import { Check, Loader2, Clock } from 'lucide-react'
 
 interface TaskCardProps {
   name: string
@@ -11,6 +11,7 @@ interface TaskCardProps {
   description?: string
   dueTime?: string
   recurrence?: string
+  label?: string
   isCompleted?: boolean
   isOverdue?: boolean
   completedBy?: string
@@ -25,6 +26,7 @@ export function TaskCard({
   description,
   dueTime,
   recurrence,
+  label,
   isCompleted = false,
   isOverdue = false,
   completedBy,
@@ -42,18 +44,18 @@ export function TaskCard({
     setTimeout(() => setIsAnimating(false), 500)
   }
 
-  // Build secondary line: Housekeeping · Daily · 8:00 AM
-  const secondaryParts: string[] = []
-  if (assignee && !description) {
-    secondaryParts.push(assignee)
+  // Build metadata line: Housekeeping / Morning Tasks · Daily · 8:00 AM
+  const metadataParts: string[] = []
+
+  // Assignee with optional label
+  if (assignee) {
+    metadataParts.push(label ? `${assignee} / ${label}` : assignee)
   }
+
+  // Recurrence
   if (recurrence) {
-    secondaryParts.push(recurrence)
+    metadataParts.push(recurrence)
   }
-  if (dueTime && !isCompleted) {
-    secondaryParts.push(dueTime)
-  }
-  const secondaryText = secondaryParts.join(' · ')
 
   // Completed task card
   if (isCompleted) {
@@ -81,28 +83,48 @@ export function TaskCard({
   // Pending/Overdue task card
   const showLoading = isCompleting || isAnimating
 
+  // Build the metadata text (without time - that's shown separately with icon)
+  const metadataText = metadataParts.join(' · ')
+
   return (
     <Card className={isOverdue ? 'border-red-200 bg-red-50' : ''}>
-      <CardContent className="py-3 px-4 flex items-center justify-between">
+      <CardContent className="py-4 px-4 flex items-start gap-3">
         <div className="flex-1 min-w-0">
+          {/* Task name with overdue badge */}
           <div className="flex items-center gap-2">
-            <p className="font-medium text-slate-900">{name}</p>
+            <h3 className="font-medium text-slate-900">{name}</h3>
             {isOverdue && (
               <Badge variant="destructive" className="text-xs px-1.5 py-0">Overdue</Badge>
             )}
           </div>
+
+          {/* Description - show full text, truncate only if very long */}
           {description && (
-            <p className="text-sm text-slate-500 truncate">{description}</p>
+            <p className="text-sm text-slate-500 mt-1 line-clamp-3">{description}</p>
           )}
-          {secondaryText && (
-            <p className="text-sm text-slate-500">{secondaryText}</p>
-          )}
+
+          {/* Metadata line: Department / Label · Recurrence · Time */}
+          <div className="flex items-center gap-1.5 mt-2 flex-wrap text-sm text-slate-500">
+            {metadataText && <span>{metadataText}</span>}
+
+            {/* Time with icon */}
+            {dueTime && (
+              <>
+                {metadataText && <span>·</span>}
+                <span className="flex items-center">
+                  <Clock className="w-3 h-3 mr-0.5" />
+                  {dueTime}
+                </span>
+              </>
+            )}
+          </div>
         </div>
+
         {/* Complete button on right - green outline circle */}
         <button
           onClick={handleClick}
           disabled={showLoading}
-          className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors ml-3 ${
+          className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
             showLoading
               ? 'border-2 border-green-500 text-green-500'
               : 'border-2 border-green-500 hover:bg-green-500 hover:text-white text-green-500'

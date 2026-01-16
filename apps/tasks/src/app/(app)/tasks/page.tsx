@@ -244,8 +244,30 @@ export default function TasksPage() {
     const groups: Record<string, { name: string; tasks: Task[] }> = {}
 
     filteredTasks.forEach(task => {
-      const deptId = task.assignedDepartment?.id || task.assignedUser?.id || 'unassigned'
-      const deptName = task.assignedDepartment?.name || task.assignedUser?.name || 'Unassigned'
+      let deptId: string
+      let deptName: string
+
+      if (task.assignedDepartment) {
+        // Task is assigned to a department directly
+        deptId = task.assignedDepartment.id
+        deptName = task.assignedDepartment.name
+      } else if (task.assignedUser) {
+        // Task is assigned to a user - look up their department
+        const assignedUser = users.find(u => u.id === task.assignedUser?.id)
+        const userDept = assignedUser?.departments?.[0] // Get first department
+
+        if (userDept) {
+          deptId = userDept.id
+          deptName = userDept.name
+        } else {
+          // User has no department - group as "Unassigned"
+          deptId = 'unassigned'
+          deptName = 'Unassigned'
+        }
+      } else {
+        deptId = 'unassigned'
+        deptName = 'Unassigned'
+      }
 
       if (!groups[deptId]) {
         groups[deptId] = { name: deptName, tasks: [] }
@@ -254,7 +276,7 @@ export default function TasksPage() {
     })
 
     return groups
-  }, [filteredTasks])
+  }, [filteredTasks, users])
 
   // Get ordered department IDs (sorted alphabetically by name)
   const orderedDepartmentIds = useMemo(() => {

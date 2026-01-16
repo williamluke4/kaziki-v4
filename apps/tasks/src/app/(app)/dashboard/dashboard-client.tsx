@@ -169,6 +169,21 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
     })
   }
 
+  // Format recurrence for display
+  const formatRecurrence = (recurrence: { type: string } | null) => {
+    if (!recurrence) return undefined
+    const type = recurrence.type
+    switch (type) {
+      case 'daily': return 'Daily'
+      case 'weekdays': return 'Weekdays'
+      case 'weekly': return 'Weekly'
+      case 'monthly': return 'Monthly'
+      case 'custom': return 'Custom'
+      case 'once': return undefined // Don't show "Once" - it's implied
+      default: return undefined
+    }
+  }
+
   const isAdmin = user.role === 'admin'
 
   return (
@@ -224,8 +239,8 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
         </div>
       )}
 
-      {/* Empty state */}
-      {!isLoading && actualOverdue.length === 0 && todayInstances.length === 0 && (
+      {/* Empty state - only show when there are truly no tasks (including onboarding) */}
+      {!isLoading && actualOverdue.length === 0 && pendingToday.length === 0 && completedToday.length === 0 && (
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-slate-500 mb-4">
@@ -256,6 +271,8 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
                 name={instance.task.name}
                 assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
                 description={instance.task.description || undefined}
+                recurrence={formatRecurrence(instance.task.recurrence)}
+                label={instance.task.label?.name}
                 dueTime={isTimedTask(instance.dueDate) ? formatDueTime(instance.dueDate) : undefined}
                 isOverdue
                 isCompleting={completingId === instance.id}
@@ -279,6 +296,8 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
                 name={instance.task.name}
                 assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
                 description={instance.task.description || undefined}
+                recurrence={formatRecurrence(instance.task.recurrence)}
+                label={instance.task.label?.name}
                 dueTime={isTimedTask(instance.dueDate) ? formatDueTime(instance.dueDate) : undefined}
                 isCompleting={completingId === instance.id}
                 onComplete={() => handleComplete(instance.id)}
