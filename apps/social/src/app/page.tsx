@@ -28,7 +28,7 @@ export default function LandingPage() {
             <span>Kaziki<span className="text-blue-600">Social</span></span>
           </Link>
           <div className="flex items-center gap-4">
-            <Link href="/login">
+            <Link href="/login?app=social">
               <Button variant="ghost">Log in</Button>
             </Link>
             <Link href="/signup">
@@ -294,7 +294,7 @@ export default function LandingPage() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/login" className="hover:text-white">
+                  <Link href="/login?app=social" className="hover:text-white">
                     Log In
                   </Link>
                 </li>

@@ -56,6 +56,10 @@ export async function GET() {
       where: { email }
     })
 
+    const isNewUser = !socialUser
+    const tasksUserId = kazikiSession.userId
+    const tasksOrgId = kazikiSession.organisationId
+
     if (!socialUser) {
       // Create a Social user linked to the Tasks account
       // No password needed since they authenticate via kaziki-token
@@ -66,9 +70,58 @@ export async function GET() {
           status: 'ACTIVE',
           onboardingComplete: false,
           creditBalance: 0,
-          // No passwordHash - they login via Tasks token
+          linkedTasksUserId: tasksUserId,
+          linkedTasksOrgId: tasksOrgId,
+          linkedAt: new Date(),
         }
       })
+
+      // Update the Tasks user with the Social user ID (bidirectional link)
+      try {
+        const TASKS_API_URL = process.env.TASKS_API_URL || 'https://tasks.kaziki.app'
+        await fetch(`${TASKS_API_URL}/api/internal/link-social-user`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${process.env.INTERNAL_API_KEY}`,
+          },
+          body: JSON.stringify({
+            tasksUserId,
+            socialUserId: socialUser.id,
+          }),
+        })
+      } catch (linkError) {
+        console.error('Failed to update Tasks user with Social link:', linkError)
+        // Continue anyway - the Social account is created
+      }
+    } else if (!socialUser.linkedTasksUserId) {
+      // Existing Social user but not linked to Tasks - update the link
+      socialUser = await prisma.user.update({
+        where: { id: socialUser.id },
+        data: {
+          linkedTasksUserId: tasksUserId,
+          linkedTasksOrgId: tasksOrgId,
+          linkedAt: new Date(),
+        }
+      })
+
+      // Update the Tasks user with the Social user ID (bidirectional link)
+      try {
+        const TASKS_API_URL = process.env.TASKS_API_URL || 'https://tasks.kaziki.app'
+        await fetch(`${TASKS_API_URL}/api/internal/link-social-user`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${process.env.INTERNAL_API_KEY}`,
+          },
+          body: JSON.stringify({
+            tasksUserId,
+            socialUserId: socialUser.id,
+          }),
+        })
+      } catch (linkError) {
+        console.error('Failed to update Tasks user with Social link:', linkError)
+      }
     }
 
     // Return user data for session creation

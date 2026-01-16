@@ -122,20 +122,16 @@ export function DashboardNav({ user }: DashboardNavProps) {
                 <p className="text-sm font-medium">{user.name || "User"}</p>
                 <p className="text-xs text-gray-500 truncate">{user.email}</p>
               </div>
-              {hasTasksAccount && (
-                <>
-                  <DropdownMenuSeparator />
-                  <div className="px-2 py-1.5">
-                    <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Switch App</p>
-                  </div>
-                  <DropdownMenuItem asChild>
-                    <a href="https://tasks.kaziki.app/dashboard" className="cursor-pointer">
-                      <ClipboardCheck className="w-4 h-4 mr-2 text-blue-600" />
-                      Kaziki Tasks
-                    </a>
-                  </DropdownMenuItem>
-                </>
-              )}
+              <DropdownMenuSeparator />
+              <div className="px-2 py-1.5">
+                <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Switch App</p>
+              </div>
+              <DropdownMenuItem asChild>
+                <a href="/api/auth/switch-to-tasks" className="cursor-pointer">
+                  <ClipboardCheck className="w-4 h-4 mr-2 text-blue-600" />
+                  {hasTasksAccount ? 'Kaziki Tasks' : 'Try Kaziki Tasks'}
+                </a>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="cursor-pointer text-red-600"

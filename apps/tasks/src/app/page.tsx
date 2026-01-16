@@ -14,7 +14,7 @@ function KazikiMainLanding() {
             Kaziki
           </Link>
           <nav className="flex items-center gap-4">
-            <Link href="https://tasks.kaziki.app/login" className="text-slate-600 hover:text-slate-900">
+            <Link href="/unified-login" className="text-slate-600 hover:text-slate-900">
               Log in
             </Link>
           </nav>
@@ -121,7 +121,7 @@ function KazikiTasksLanding() {
             <span><span className="text-gray-900">Kaziki</span><span className="text-blue-600">Tasks</span></span>
           </Link>
           <nav className="flex items-center gap-4">
-            <Link href="/login" className="text-slate-600 hover:text-slate-900">
+            <Link href="/login?app=tasks" className="text-slate-600 hover:text-slate-900">
               Log in
             </Link>
             <Button asChild>
@@ -295,7 +295,7 @@ function KazikiTasksLanding() {
             <span>— Task management for teams</span>
           </div>
           <div className="flex gap-6 text-slate-500">
-            <Link href="/login" className="hover:text-slate-900">Log in</Link>
+            <Link href="/login?app=tasks" className="hover:text-slate-900">Log in</Link>
             <Link href="/signup" className="hover:text-slate-900">Sign up</Link>
             <Link href="https://kaziki.app" className="hover:text-slate-900">Kaziki</Link>
           </div>

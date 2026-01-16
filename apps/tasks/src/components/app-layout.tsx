@@ -170,16 +170,16 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                   {user.name} · {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                 </p>
               </div>
-              {isAdmin && hasSocialAccount && (
+              {isAdmin && (
                 <>
                   <DropdownMenuSeparator />
                   <div className="px-2 py-1.5">
                     <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Switch App</p>
                   </div>
                   <DropdownMenuItem asChild>
-                    <a href="https://social.kaziki.app/dashboard" className="cursor-pointer">
+                    <a href="/api/auth/switch-to-social" className="cursor-pointer">
                       <Sparkles className="w-4 h-4 mr-2 text-purple-600" />
-                      Kaziki Social
+                      {hasSocialAccount ? 'Kaziki Social' : 'Try Kaziki Social'}
                     </a>
                   </DropdownMenuItem>
                 </>

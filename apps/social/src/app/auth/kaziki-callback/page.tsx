@@ -37,12 +37,16 @@ function KazikiCallbackContent() {
           // If credentials sign-in fails, try auto-creating session via callback
           // For now, just redirect to the dashboard and let the token handle it
           setStatus('success')
-          router.push(redirect)
+          // Check onboarding status and redirect appropriately
+          const finalRedirect = data.data.user.onboardingComplete ? redirect : '/onboarding'
+          router.push(finalRedirect)
           return
         }
 
         setStatus('success')
-        router.push(redirect)
+        // Check onboarding status and redirect appropriately
+        const finalRedirect = data.data.user.onboardingComplete ? redirect : '/onboarding'
+        router.push(finalRedirect)
       } catch (err) {
         console.error('Kaziki login error:', err)
         setError('Something went wrong')
