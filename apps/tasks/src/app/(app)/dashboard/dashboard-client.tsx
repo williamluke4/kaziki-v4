@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { SwipeableTask } from '@/components/swipeable-task'
+import { TaskCard } from '@/components/task-card'
 import { toast } from 'sonner'
 import { X, Eye } from 'lucide-react'
 
@@ -25,6 +25,7 @@ interface TaskInstance {
     name: string
     description: string | null
     link: string | null
+    recurrence: { type: string; sortOrder?: number } | null
     routine: { id: string; name: string }
     assignedDepartment: { id: string; name: string } | null
     assignedUser: { id: string; name: string } | null
@@ -132,7 +133,19 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
     }
   }
 
-  const pendingToday = todayInstances.filter(i => i.status === 'pending')
+  // Onboarding tasks should never show as overdue - move them to today
+  const isOnboardingTask = (instance: TaskInstance) => instance.task.routine?.name === 'Onboarding'
+
+  // Filter overdue: exclude onboarding tasks
+  const actualOverdue = overdueInstances.filter(i => !isOnboardingTask(i))
+
+  // Move onboarding tasks from overdue to today's pending
+  const overdueOnboarding = overdueInstances.filter(isOnboardingTask)
+
+  const pendingToday = [
+    ...overdueOnboarding, // Put overdue onboarding tasks first
+    ...todayInstances.filter(i => i.status === 'pending')
+  ]
   const completedToday = todayInstances.filter(i => i.status === 'completed')
 
   const formatTime = (dateStr: string) => {
@@ -212,7 +225,7 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
       )}
 
       {/* Empty state */}
-      {!isLoading && overdueInstances.length === 0 && todayInstances.length === 0 && (
+      {!isLoading && actualOverdue.length === 0 && todayInstances.length === 0 && (
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-slate-500 mb-4">
@@ -231,19 +244,19 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
       )}
 
       {/* Overdue */}
-      {overdueInstances.length > 0 && (
+      {actualOverdue.length > 0 && (
         <div>
           <h2 className="text-sm font-medium text-red-600 mb-3">
-            OVERDUE ({overdueInstances.length})
+            OVERDUE ({actualOverdue.length})
           </h2>
-          <div className="space-y-2">
-            {overdueInstances.map((instance) => (
-              <SwipeableTask
+          <div className="space-y-3">
+            {actualOverdue.map((instance) => (
+              <TaskCard
                 key={instance.id}
                 name={instance.task.name}
-                assignee={`${instance.task.assignedDepartment?.name || instance.task.assignedUser?.name} · Due ${new Date(instance.dueDate).toLocaleDateString()}${isTimedTask(instance.dueDate) ? ` at ${formatDueTime(instance.dueDate)}` : ''}`}
+                assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
                 description={instance.task.description || undefined}
-                link={instance.task.link || undefined}
+                dueTime={isTimedTask(instance.dueDate) ? formatDueTime(instance.dueDate) : undefined}
                 isOverdue
                 isCompleting={completingId === instance.id}
                 onComplete={() => handleComplete(instance.id)}
@@ -259,14 +272,13 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
           <h2 className="text-sm font-medium text-slate-600 mb-3">
             TODAY ({pendingToday.length})
           </h2>
-          <div className="space-y-2">
+          <div className="space-y-3">
             {pendingToday.map((instance) => (
-              <SwipeableTask
+              <TaskCard
                 key={instance.id}
                 name={instance.task.name}
-                assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name || ''}
+                assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
                 description={instance.task.description || undefined}
-                link={instance.task.link || undefined}
                 dueTime={isTimedTask(instance.dueDate) ? formatDueTime(instance.dueDate) : undefined}
                 isCompleting={completingId === instance.id}
                 onComplete={() => handleComplete(instance.id)}
@@ -282,25 +294,16 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
           <h2 className="text-sm font-medium text-slate-400 mb-3">
             COMPLETED TODAY ({completedToday.length})
           </h2>
-          <div className="space-y-2">
+          <div className="space-y-3">
             {completedToday.map((instance) => (
-              <Card key={instance.id} className="opacity-60">
-                <CardContent className="py-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center">
-                      <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="font-medium text-slate-500 line-through">{instance.task.name}</p>
-                      <p className="text-sm text-slate-400">
-                        Completed by {instance.completedByUser?.name} · {formatTime(instance.completedAt!)}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <TaskCard
+                key={instance.id}
+                name={instance.task.name}
+                isCompleted
+                completedBy={instance.completedByUser?.name}
+                completedAt={formatTime(instance.completedAt!)}
+                onComplete={() => handleUndo(instance.id)}
+              />
             ))}
           </div>
         </div>

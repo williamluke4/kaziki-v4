@@ -45,78 +45,27 @@ async function main() {
 
   console.log('Found Onboarding routine:', routine.id)
 
-  // Updated onboarding task definitions
-  const onboardingTaskUpdates = [
-    {
-      oldName: 'Create your first department',
-      name: 'Create your first department',
-      description: 'Head to the Departments page and add your first department (e.g., Kitchen, Housekeeping, Maintenance).',
-      sortOrder: 1,
-    },
-    {
-      oldName: 'Create a routine',
-      name: 'Create a routine',
-      description: 'Go to Routines and create a routine to group related tasks together (e.g., Morning Prep, Weekly Clean).',
-      sortOrder: 2,
-    },
-    {
-      oldName: 'Invite a team member',
-      name: 'Invite a team member',
-      description: 'Visit the Team page and add a colleague so they can see their assigned tasks.',
-      sortOrder: 3,
-    },
-    {
-      oldName: 'Create your first task',
-      name: 'Create a task',
-      description: 'Head to Team Tasks and create your first task to assign to your team.',
-      sortOrder: 4,
-    },
-  ]
-
   // Find onboarding tasks
   const tasks = await prisma.task.findMany({
     where: {
       routineId: routine.id
-    }
+    },
+    orderBy: { createdAt: 'asc' }
   })
 
   console.log('Found', tasks.length, 'onboarding tasks')
 
-  // Delete existing instances and create new pending ones
+  // Delete existing instances and create new pending ones with today's date
   const today = startOfDay(new Date())
 
   for (const task of tasks) {
-    // Find the matching update by checking key words
-    const taskNameLower = task.name.toLowerCase()
-    const update = onboardingTaskUpdates.find(u => {
-      if (taskNameLower.includes('department')) return u.oldName.includes('department')
-      if (taskNameLower.includes('routine')) return u.oldName.includes('routine')
-      if (taskNameLower.includes('team') || taskNameLower.includes('invite')) return u.oldName.includes('team')
-      if (taskNameLower.includes('task')) return u.oldName.includes('task')
-      return false
-    })
-
-    if (update) {
-      // Update task with new description and sortOrder
-      await prisma.task.update({
-        where: { id: task.id },
-        data: {
-          name: update.name,
-          description: update.description,
-          link: null, // Remove link field
-          recurrence: { type: 'once', sortOrder: update.sortOrder }
-        }
-      })
-      console.log(`- Updated: ${update.name}`)
-    }
-
     // Delete existing instances
     const deleted = await prisma.taskInstance.deleteMany({
       where: { taskId: task.id }
     })
-    console.log(`  Deleted ${deleted.count} old instances`)
+    console.log(`- ${task.name}: deleted ${deleted.count} instances`)
 
-    // Create new pending instance
+    // Create new pending instance with today's date
     await prisma.taskInstance.create({
       data: {
         taskId: task.id,
@@ -124,7 +73,7 @@ async function main() {
         status: 'pending'
       }
     })
-    console.log(`  Created new pending instance`)
+    console.log(`  Created new pending instance for today`)
   }
 
   console.log('\nOnboarding reset complete!')

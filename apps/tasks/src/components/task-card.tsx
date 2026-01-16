@@ -1,0 +1,120 @@
+'use client'
+
+import { useState } from 'react'
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Check, Loader2 } from 'lucide-react'
+
+interface TaskCardProps {
+  name: string
+  assignee?: string
+  description?: string
+  dueTime?: string
+  recurrence?: string
+  isCompleted?: boolean
+  isOverdue?: boolean
+  completedBy?: string
+  completedAt?: string
+  isCompleting?: boolean
+  onComplete: () => void
+}
+
+export function TaskCard({
+  name,
+  assignee,
+  description,
+  dueTime,
+  recurrence,
+  isCompleted = false,
+  isOverdue = false,
+  completedBy,
+  completedAt,
+  isCompleting = false,
+  onComplete
+}: TaskCardProps) {
+  const [isAnimating, setIsAnimating] = useState(false)
+
+  const handleClick = () => {
+    if (isCompleting || isAnimating) return
+    setIsAnimating(true)
+    onComplete()
+    // Reset animation state after a delay
+    setTimeout(() => setIsAnimating(false), 500)
+  }
+
+  // Build secondary line: Housekeeping · Daily · 8:00 AM
+  const secondaryParts: string[] = []
+  if (assignee && !description) {
+    secondaryParts.push(assignee)
+  }
+  if (recurrence) {
+    secondaryParts.push(recurrence)
+  }
+  if (dueTime && !isCompleted) {
+    secondaryParts.push(dueTime)
+  }
+  const secondaryText = secondaryParts.join(' · ')
+
+  // Completed task card
+  if (isCompleted) {
+    return (
+      <Card className="opacity-60">
+        <CardContent className="py-3 px-4 flex items-center justify-between">
+          <div className="flex-1 min-w-0">
+            <p className="font-medium text-slate-500 line-through">{name}</p>
+            {completedBy && completedAt && (
+              <p className="text-sm text-slate-400">Completed by {completedBy} · {completedAt}</p>
+            )}
+          </div>
+          {/* Green filled circle on right */}
+          <button
+            onClick={handleClick}
+            className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-green-500 text-white ml-3"
+          >
+            <Check className="w-5 h-5" />
+          </button>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  // Pending/Overdue task card
+  const showLoading = isCompleting || isAnimating
+
+  return (
+    <Card className={isOverdue ? 'border-red-200 bg-red-50' : ''}>
+      <CardContent className="py-3 px-4 flex items-center justify-between">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <p className="font-medium text-slate-900">{name}</p>
+            {isOverdue && (
+              <Badge variant="destructive" className="text-xs px-1.5 py-0">Overdue</Badge>
+            )}
+          </div>
+          {description && (
+            <p className="text-sm text-slate-500 truncate">{description}</p>
+          )}
+          {secondaryText && (
+            <p className="text-sm text-slate-500">{secondaryText}</p>
+          )}
+        </div>
+        {/* Complete button on right - green outline circle */}
+        <button
+          onClick={handleClick}
+          disabled={showLoading}
+          className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors ml-3 ${
+            showLoading
+              ? 'border-2 border-green-500 text-green-500'
+              : 'border-2 border-green-500 hover:bg-green-500 hover:text-white text-green-500'
+          }`}
+        >
+          {showLoading ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <Check className="w-5 h-5" />
+          )}
+        </button>
+      </CardContent>
+    </Card>
+  )
+}

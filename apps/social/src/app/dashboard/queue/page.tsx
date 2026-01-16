@@ -280,13 +280,14 @@ export default function QueuePage() {
 
             return (
               <Card key={post.id} className="overflow-hidden">
-                <div className="aspect-square relative bg-gray-100">
+                <div className="aspect-square relative bg-gray-100 -mt-px -mx-px">
                   {post.mediaType === "image" ? (
                     <Image
-                      src={post.thumbnailUrl || post.mediaUrl}
+                      src={post.mediaUrl}
                       alt="Post"
                       fill
                       className="object-cover"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />
                   ) : (
                     <video

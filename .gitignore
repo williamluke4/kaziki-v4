@@ -43,3 +43,4 @@ context_portal/
 conport_export/
 *.env.production
 *.env.vercel
+.vercel

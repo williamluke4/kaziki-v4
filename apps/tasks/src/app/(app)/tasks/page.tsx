@@ -239,11 +239,33 @@ export default function TasksPage() {
     })
   }, [tasks, routines, routineFilter, departmentFilter, labelFilter, userFilter, viewingAsUserId, viewingAsUser, showActiveRoutinesOnly])
 
-  // Group tasks by label (only when single department selected)
-  const groupedTasks = useMemo(() => {
-    if (!departmentFilter) {
-      return { ungrouped: filteredTasks }
-    }
+  // Group tasks by department, then by label within each department
+  const groupedByDepartment = useMemo(() => {
+    const groups: Record<string, { name: string; tasks: Task[] }> = {}
+
+    filteredTasks.forEach(task => {
+      const deptId = task.assignedDepartment?.id || task.assignedUser?.id || 'unassigned'
+      const deptName = task.assignedDepartment?.name || task.assignedUser?.name || 'Unassigned'
+
+      if (!groups[deptId]) {
+        groups[deptId] = { name: deptName, tasks: [] }
+      }
+      groups[deptId].tasks.push(task)
+    })
+
+    return groups
+  }, [filteredTasks])
+
+  // Get ordered department IDs (sorted alphabetically by name)
+  const orderedDepartmentIds = useMemo(() => {
+    return Object.entries(groupedByDepartment)
+      .sort((a, b) => a[1].name.localeCompare(b[1].name))
+      .map(([id]) => id)
+  }, [groupedByDepartment])
+
+  // Group tasks by label within a department (for when department filter is active)
+  const groupedByLabel = useMemo(() => {
+    if (!departmentFilter) return null
 
     const groups: Record<string, Task[]> = {}
     const noLabel: Task[] = []
@@ -606,8 +628,8 @@ export default function TasksPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">Team Tasks</h1>
-          <p className="text-slate-500">Manage recurring tasks</p>
+          <h1 className="text-xl font-semibold text-gray-900">Manage Tasks</h1>
+          <p className="text-slate-500">Create and manage recurring tasks</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {/* Impersonation dropdown - only for admins */}
@@ -1101,17 +1123,17 @@ export default function TasksPage() {
         </Card>
       )}
 
-      {/* Task list - grouped or flat */}
+      {/* Task list - grouped by department, then by label if department selected */}
       {filteredTasks.length > 0 && (
-        <div className="space-y-4">
-          {departmentFilter ? (
-            // Grouped by label
-            Object.entries(groupedTasks).map(([labelName, labelTasks]) => {
+        <div className="space-y-6">
+          {departmentFilter && groupedByLabel ? (
+            // Single department selected - group by label
+            Object.entries(groupedByLabel).map(([labelName, labelTasks]) => {
               if (labelTasks.length === 0) return null
               return (
                 <div key={labelName}>
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-sm font-medium text-slate-500">{labelName}</span>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-xs font-medium text-slate-500 uppercase">{labelName}</span>
                     <div className="flex-1 h-px bg-slate-200" />
                   </div>
                   <div className="space-y-3">
@@ -1121,10 +1143,23 @@ export default function TasksPage() {
               )
             })
           ) : (
-            // Flat list
-            <div className="space-y-3">
-              {filteredTasks.map(renderTaskCard)}
-            </div>
+            // No department filter - group by department
+            orderedDepartmentIds.map(deptId => {
+              const group = groupedByDepartment[deptId]
+              if (!group || group.tasks.length === 0) return null
+              return (
+                <div key={deptId}>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-xs font-medium text-slate-500 uppercase">{group.name}</span>
+                    <div className="flex-1 h-px bg-slate-200" />
+                    <span className="text-xs text-slate-400">{group.tasks.length}</span>
+                  </div>
+                  <div className="space-y-3">
+                    {group.tasks.map(renderTaskCard)}
+                  </div>
+                </div>
+              )
+            })
           )}
         </div>
       )}
