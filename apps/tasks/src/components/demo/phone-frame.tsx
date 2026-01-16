@@ -10,7 +10,7 @@ export function PhoneFrame({ children }: PhoneFrameProps) {
         {/* Inner screen area */}
         <div className="bg-white rounded-[1.5rem] overflow-hidden">
           {/* Screen content */}
-          <div className="h-[600px] w-[300px] overflow-hidden flex flex-col">
+          <div className="h-[680px] w-[320px] overflow-hidden flex flex-col">
             {children}
           </div>
         </div>
