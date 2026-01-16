@@ -25,7 +25,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-2xl font-bold text-gray-900">
             <img src="/logo-social.svg" alt="" className="w-8 h-8 hidden sm:block" />
-            Kaziki<span className="text-blue-600">Social</span>
+            <span>Kaziki<span className="text-blue-600">Social</span></span>
           </Link>
           <div className="flex items-center gap-4">
             <Link href="/login">

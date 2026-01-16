@@ -118,8 +118,7 @@ function KazikiTasksLanding() {
         <div className="container mx-auto px-4 h-16 flex justify-between items-center">
           <Link href="/" className="flex items-center gap-2 text-2xl font-bold">
             <img src="/logo-tasks.svg" alt="" className="w-8 h-8 hidden sm:block" />
-            <span className="text-gray-900">Kaziki</span>
-            <span className="text-blue-600">Tasks</span>
+            <span><span className="text-gray-900">Kaziki</span><span className="text-blue-600">Tasks</span></span>
           </Link>
           <nav className="flex items-center gap-4">
             <Link href="/login" className="text-slate-600 hover:text-slate-900">
@@ -292,9 +291,8 @@ function KazikiTasksLanding() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2 text-slate-600">
             <img src="/logo-tasks.svg" alt="" className="w-5 h-5" />
-            <span className="font-semibold text-gray-900">Kaziki</span>
-            <span className="font-semibold text-blue-600">Tasks</span>
-            <span className="ml-2">— Task management for teams</span>
+            <span><span className="font-semibold text-gray-900">Kaziki</span><span className="font-semibold text-blue-600">Tasks</span></span>
+            <span>— Task management for teams</span>
           </div>
           <div className="flex gap-6 text-slate-500">
             <Link href="/login" className="hover:text-slate-900">Log in</Link>

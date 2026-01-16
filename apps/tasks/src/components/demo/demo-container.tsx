@@ -15,10 +15,12 @@ export function DemoContainer() {
     <PhoneFrame>
       {/* Demo App Header */}
       <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between flex-shrink-0">
-        <span className="text-lg font-bold">
-          <span className="text-gray-900">Kaziki</span>
-          <span className="text-blue-600">Tasks</span>
-        </span>
+        <div className="flex items-center gap-1.5">
+          <img src="/logo-tasks.svg" alt="" className="w-5 h-5" />
+          <span className="text-lg font-bold">
+            <span className="text-gray-900">Kaziki</span><span className="text-blue-600">Tasks</span>
+          </span>
+        </div>
         {/* Avatar placeholder */}
         <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
           <span className="text-sm font-medium text-blue-600">M</span>
