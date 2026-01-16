@@ -243,7 +243,7 @@ export default function LoginPage() {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
         <div className="w-full max-w-md text-center">
-          <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+          <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
           <p className="text-slate-500 mb-8">To get started, you need to:</p>
 
           <div className="bg-white rounded-lg border border-slate-200 p-8 text-left space-y-4">
@@ -292,7 +292,7 @@ export default function LoginPage() {
       <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
             <p className="text-slate-500">Sign in with your Kaziki Social account</p>
           </div>
 
@@ -350,7 +350,7 @@ export default function LoginPage() {
       <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
             <p className="text-slate-500">Administrator login</p>
           </div>
 
@@ -401,7 +401,7 @@ export default function LoginPage() {
       <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
             <p className="text-slate-500">Select organisation</p>
           </div>
 
@@ -445,7 +445,7 @@ export default function LoginPage() {
       <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
           </div>
 
           <div className="bg-white rounded-lg border border-slate-200 p-8">
@@ -480,7 +480,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="text-2xl font-bold text-slate-900 mb-1">Kaziki</div>
+          <div className="text-2xl font-bold mb-1"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
           <p className="text-lg text-slate-700">{deviceData?.organisationName}</p>
         </div>
 

@@ -160,7 +160,7 @@ export default function SignupPage() {
       <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
             <p className="text-slate-500">Get started with Kaziki</p>
           </div>
 
@@ -213,7 +213,7 @@ export default function SignupPage() {
       <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
             <p className="text-slate-500">Sign in with your Kaziki Social account</p>
           </div>
 
@@ -272,7 +272,7 @@ export default function SignupPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+          <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
           <p className="text-slate-500">Start your 14-day free trial</p>
         </div>
 

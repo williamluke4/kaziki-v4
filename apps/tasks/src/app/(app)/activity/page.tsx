@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -42,7 +42,7 @@ interface CalendarEvent {
   createdAt: string
 }
 
-const ACTION_ICONS: Record<string, JSX.Element> = {
+const ACTION_ICONS: Record<string, React.ReactNode> = {
   task_completed: <CheckCircle className="w-4 h-4 text-green-500" />,
   task_created: <Plus className="w-4 h-4 text-blue-500" />,
   task_deleted: <Trash2 className="w-4 h-4 text-red-500" />,
