@@ -118,7 +118,7 @@ function KazikiTasksLanding() {
       <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm">
         <div className="container mx-auto px-4 h-16 flex justify-between items-center">
           <Link href="/" className="flex items-center gap-2 text-2xl font-bold">
-            <img src="/logo-tasks.svg" alt="" className="w-8 h-8" />
+            <img src="/logo-tasks.svg" alt="" className="w-8 h-8 hidden sm:block" />
             <span className="text-gray-900">Kaziki</span>
             <span className="text-blue-600">Tasks</span>
           </Link>

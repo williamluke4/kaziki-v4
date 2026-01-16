@@ -24,7 +24,7 @@ export default function LandingPage() {
       <nav className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-2xl font-bold text-gray-900">
-            <img src="/logo-social.svg" alt="" className="w-8 h-8" />
+            <img src="/logo-social.svg" alt="" className="w-8 h-8 hidden sm:block" />
             Kaziki<span className="text-blue-600">Social</span>
           </Link>
           <div className="flex items-center gap-4">
@@ -203,10 +203,10 @@ export default function LandingPage() {
               </div>
               <CardHeader className="text-center pt-8">
                 <CardTitle className="text-2xl">Pay As You Go</CardTitle>
-                <CardDescription>From R9.90 per post, all 5 platforms</CardDescription>
+                <CardDescription>From $0.50 per post, all 8 platforms</CardDescription>
                 <div className="mt-6">
-                  <span className="text-5xl font-bold">R9.90</span>
-                  <p className="text-gray-500 mt-2">per post (10 credits for R99)</p>
+                  <span className="text-5xl font-bold">$0.50</span>
+                  <p className="text-gray-500 mt-2">per post (10 credits for $5)</p>
                   <p className="text-blue-600 font-semibold mt-3">Buy more, save more</p>
                 </div>
               </CardHeader>
@@ -278,7 +278,7 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <h3 className="text-white font-bold text-lg mb-4 flex items-center gap-2">
-                <img src="/logo-social.svg" alt="" className="w-6 h-6 invert" />
+                <img src="/logo-social.svg" alt="" className="w-6 h-6" />
                 Kaziki<span className="text-blue-400">Social</span>
               </h3>
               <p className="text-sm">
