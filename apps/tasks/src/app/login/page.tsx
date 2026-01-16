@@ -18,7 +18,7 @@ interface DeviceData {
   recentUsers: User[]
 }
 
-type Step = 'device-check' | 'user-select' | 'pin' | 'admin-login' | 'org-select'
+type Step = 'device-check' | 'user-select' | 'pin' | 'admin-login' | 'org-select' | 'social-login'
 
 interface Organisation {
   id: string
@@ -39,6 +39,10 @@ export default function LoginPage() {
   const [adminEmail, setAdminEmail] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
   const [availableOrgs, setAvailableOrgs] = useState<Organisation[]>([])
+
+  // Social login state
+  const [socialEmail, setSocialEmail] = useState('')
+  const [socialPassword, setSocialPassword] = useState('')
 
   useEffect(() => {
     // Check if device has org data
@@ -193,6 +197,43 @@ export default function LoginPage() {
     }
   }
 
+  const handleSocialLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsLoading(true)
+    setError('')
+
+    try {
+      const response = await fetch('/api/auth/login-with-social', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: socialEmail,
+          password: socialPassword
+        })
+      })
+
+      const data = await response.json()
+
+      if (!data.success) {
+        setError(data.error || 'Login failed')
+        setIsLoading(false)
+        return
+      }
+
+      // Store org info in localStorage for device
+      localStorage.setItem('kaziki-device', JSON.stringify({
+        organisationId: data.data.organisation.id,
+        organisationName: data.data.organisation.name,
+        recentUsers: [{ id: data.data.user.id, name: data.data.user.name }]
+      }))
+
+      router.push('/dashboard')
+    } catch {
+      setError('Something went wrong. Please try again.')
+      setIsLoading(false)
+    }
+  }
+
   const filteredUsers = searchQuery
     ? users.filter(u => u.name.toLowerCase().includes(searchQuery.toLowerCase()))
     : users
@@ -216,13 +257,21 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6 space-y-3">
             <Button
               variant="outline"
               onClick={() => setStep('admin-login')}
               className="w-full"
             >
               I&apos;m an administrator
+            </Button>
+
+            <Button
+              variant="outline"
+              onClick={() => setStep('social-login')}
+              className="w-full"
+            >
+              Sign in with Kaziki Social
             </Button>
           </div>
 
@@ -231,6 +280,64 @@ export default function LoginPage() {
             <Link href="/signup" className="text-slate-900 font-medium hover:underline">
               Start free trial
             </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Social login step
+  if (step === 'social-login') {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+            <p className="text-slate-500">Sign in with your Kaziki Social account</p>
+          </div>
+
+          <div className="bg-white rounded-lg border border-slate-200 p-8">
+            <form onSubmit={handleSocialLogin} className="space-y-4">
+              <div>
+                <label className="text-sm font-medium text-slate-700">Email</label>
+                <Input
+                  type="email"
+                  value={socialEmail}
+                  onChange={(e) => setSocialEmail(e.target.value)}
+                  placeholder="Your Kaziki Social email"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium text-slate-700">Password</label>
+                <Input
+                  type="password"
+                  value={socialPassword}
+                  onChange={(e) => setSocialPassword(e.target.value)}
+                  placeholder="Your Kaziki Social password"
+                  className="mt-1"
+                />
+              </div>
+
+              {error && <p className="text-red-500 text-sm">{error}</p>}
+
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? 'Signing in...' : 'Sign in'}
+              </Button>
+            </form>
+
+            <Button
+              variant="ghost"
+              className="w-full mt-4"
+              onClick={() => {
+                setStep('device-check')
+                setSocialEmail('')
+                setSocialPassword('')
+                setError('')
+              }}
+            >
+              Back
+            </Button>
           </div>
         </div>
       </div>

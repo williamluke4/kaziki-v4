@@ -9,62 +9,67 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { CheckCircle2, ChevronDown, ChevronUp, Link2 } from "lucide-react";
 
-interface LinkedTasksUser {
-  id: string;
-  email: string;
-  name: string;
-  organisationId: string;
-  organisationName: string;
-}
+type SignupMode = "choose" | "email" | "tasks";
 
 export default function SignupPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [signupMode, setSignupMode] = useState<SignupMode>("choose");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  // Account linking state
-  const [linkMode, setLinkMode] = useState(false);
+  // Tasks login state
   const [tasksEmail, setTasksEmail] = useState("");
   const [tasksPassword, setTasksPassword] = useState("");
-  const [linkedTasksUser, setLinkedTasksUser] = useState<LinkedTasksUser | null>(null);
-  const [verifying, setVerifying] = useState(false);
 
-  const handleVerifyTasksAccount = async () => {
+  const handleTasksLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!tasksEmail || !tasksPassword) {
       toast.error("Please enter your Tasks email and password");
       return;
     }
 
-    setVerifying(true);
+    setIsLoading(true);
     try {
-      const response = await fetch("/api/auth/verify-tasks-account", {
+      // First, verify credentials and create/link user
+      const response = await fetch("/api/auth/login-with-tasks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: tasksEmail, password: tasksPassword }),
+        body: JSON.stringify({
+          email: tasksEmail,
+          password: tasksPassword,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Invalid credentials");
+        toast.error(data.error || "Login failed");
+        setIsLoading(false);
+        return;
       }
 
-      setLinkedTasksUser(data.user);
-      // Pre-fill the email if not already set
-      if (!email) {
-        setEmail(data.user.email);
+      // Now sign in with NextAuth using the cross-app token
+      const result = await signIn("credentials", {
+        email: data.email,
+        password: "__CROSSAPP_TOKEN_AUTH__",
+        redirect: false,
+      });
+
+      if (result?.error) {
+        toast.error(result.error);
+      } else {
+        toast.success("Account created!");
+        router.push(data.redirect || "/dashboard");
+        router.refresh();
       }
-      toast.success(`Verified! Your account will be linked to ${data.user.organisationName}`);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to verify account");
-      setLinkedTasksUser(null);
+    } catch {
+      toast.error("Something went wrong. Please try again.");
     } finally {
-      setVerifying(false);
+      setIsLoading(false);
     }
   };
 
@@ -84,7 +89,7 @@ export default function SignupPage() {
     setIsLoading(true);
 
     try {
-      // Create the user (with optional linking data)
+      // Create the user
       const response = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -92,11 +97,6 @@ export default function SignupPage() {
           name,
           email,
           password,
-          // Include linked Tasks user info if verified
-          ...(linkedTasksUser && {
-            linkedTasksUserId: linkedTasksUser.id,
-            linkedTasksOrgId: linkedTasksUser.organisationId,
-          }),
         }),
       });
 
@@ -127,6 +127,123 @@ export default function SignupPage() {
     }
   };
 
+  // Choose mode - two options
+  if (signupMode === "choose") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <Link href="/" className="text-2xl font-bold text-gray-900 mb-2 block">
+              Kaziki<span className="text-blue-600">Social</span>
+            </Link>
+            <CardTitle>Get started</CardTitle>
+            <CardDescription>Create social media posts in seconds</CardDescription>
+            <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
+              <p className="text-green-800 font-medium">$5 free credits to start</p>
+              <p className="text-green-600 text-sm">~25 cents per post • No credit card required</p>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button
+              onClick={() => setSignupMode("tasks")}
+              className="w-full"
+              size="lg"
+            >
+              Sign in with Kaziki Tasks
+            </Button>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-2 text-gray-500">Or</span>
+              </div>
+            </div>
+
+            <Button
+              variant="outline"
+              onClick={() => setSignupMode("email")}
+              className="w-full"
+              size="lg"
+            >
+              Create a new account
+            </Button>
+
+            <div className="text-center text-sm">
+              <span className="text-gray-600">Already have an account? </span>
+              <Link href="/login" className="text-blue-600 hover:underline font-medium">
+                Sign in
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Tasks login mode
+  if (signupMode === "tasks") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <Link href="/" className="text-2xl font-bold text-gray-900 mb-2 block">
+              Kaziki<span className="text-blue-600">Social</span>
+            </Link>
+            <CardTitle>Sign in with Kaziki Tasks</CardTitle>
+            <CardDescription>Use your existing Kaziki Tasks account</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleTasksLogin} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="tasksEmail">Kaziki Tasks Email</Label>
+                <Input
+                  id="tasksEmail"
+                  type="email"
+                  placeholder="Your Tasks account email"
+                  value={tasksEmail}
+                  onChange={(e) => setTasksEmail(e.target.value)}
+                  required
+                  disabled={isLoading}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="tasksPassword">Kaziki Tasks Password</Label>
+                <Input
+                  id="tasksPassword"
+                  type="password"
+                  placeholder="Your Tasks account password"
+                  value={tasksPassword}
+                  onChange={(e) => setTasksPassword(e.target.value)}
+                  required
+                  disabled={isLoading}
+                />
+              </div>
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? "Signing in..." : "Sign in"}
+              </Button>
+            </form>
+
+            <Button
+              variant="ghost"
+              className="w-full mt-4"
+              onClick={() => {
+                setSignupMode("choose");
+                setTasksEmail("");
+                setTasksPassword("");
+              }}
+              disabled={isLoading}
+            >
+              Back
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Email signup mode
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <Card className="w-full max-w-md">
@@ -136,10 +253,6 @@ export default function SignupPage() {
           </Link>
           <CardTitle>Create your account</CardTitle>
           <CardDescription>Start creating social media posts in seconds</CardDescription>
-          <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
-            <p className="text-green-800 font-medium">$5 free credits to start</p>
-            <p className="text-green-600 text-sm">~25 cents per post • No credit card required</p>
-          </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -193,88 +306,19 @@ export default function SignupPage() {
               />
             </div>
 
-            {/* Link Tasks Account Section */}
-            <div className="border rounded-lg">
-              <button
-                type="button"
-                onClick={() => setLinkMode(!linkMode)}
-                className="w-full px-4 py-3 flex items-center justify-between text-sm text-gray-600 hover:bg-gray-50 rounded-lg"
-              >
-                <span className="flex items-center gap-2">
-                  <Link2 className="w-4 h-4" />
-                  Already have a Kaziki Tasks account?
-                </span>
-                {linkMode ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-              </button>
-
-              {linkMode && (
-                <div className="px-4 pb-4 space-y-3 border-t">
-                  {linkedTasksUser ? (
-                    <div className="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
-                      <div>
-                        <p className="text-green-800 font-medium text-sm">
-                          Linked to {linkedTasksUser.organisationName}
-                        </p>
-                        <p className="text-green-600 text-xs">{linkedTasksUser.email}</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <p className="text-xs text-gray-500 mt-3">
-                        Link your accounts to share credits and manage both from one place.
-                      </p>
-                      <div className="space-y-2">
-                        <Label htmlFor="tasksEmail" className="text-xs">Tasks Email</Label>
-                        <Input
-                          id="tasksEmail"
-                          type="email"
-                          placeholder="Your Tasks account email"
-                          value={tasksEmail}
-                          onChange={(e) => setTasksEmail(e.target.value)}
-                          disabled={verifying}
-                          className="h-9"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="tasksPassword" className="text-xs">Tasks Password</Label>
-                        <Input
-                          id="tasksPassword"
-                          type="password"
-                          placeholder="Your Tasks account password"
-                          value={tasksPassword}
-                          onChange={(e) => setTasksPassword(e.target.value)}
-                          disabled={verifying}
-                          className="h-9"
-                        />
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleVerifyTasksAccount}
-                        disabled={verifying}
-                        className="w-full"
-                      >
-                        {verifying ? "Verifying..." : "Verify & Link"}
-                      </Button>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? "Creating account..." : "Create account"}
             </Button>
           </form>
 
-          <div className="mt-6 text-center text-sm">
-            <span className="text-gray-600">Already have an account? </span>
-            <Link href="/login" className="text-blue-600 hover:underline font-medium">
-              Sign in
-            </Link>
-          </div>
+          <Button
+            variant="ghost"
+            className="w-full mt-4"
+            onClick={() => setSignupMode("choose")}
+            disabled={isLoading}
+          >
+            Back
+          </Button>
 
           <p className="mt-4 text-xs text-center text-gray-500">
             By signing up, you agree to our{" "}

@@ -1,8 +1,12 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { compare, hash } from "bcryptjs";
+import { jwtVerify } from "jose";
+import { cookies } from "next/headers";
 import prisma from "./db";
 import { getKazikiSession } from "./kaziki-auth";
+
+const JWT_SECRET = new TextEncoder().encode(process.env.NEXTAUTH_SECRET || "secret");
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -42,6 +46,45 @@ export const authOptions: NextAuthOptions = {
             role: user.role,
             onboardingComplete: user.onboardingComplete,
           };
+        }
+
+        // Special handling for cross-app login (Tasks -> Social)
+        if (credentials.password === '__CROSSAPP_TOKEN_AUTH__') {
+          try {
+            // Get the cross-app login token from cookies
+            const cookieStore = await cookies();
+            const tokenCookie = cookieStore.get("kaziki-crossapp-token");
+
+            if (!tokenCookie?.value) {
+              throw new Error("Invalid cross-app login");
+            }
+
+            // Verify the token
+            const { payload } = await jwtVerify(tokenCookie.value, JWT_SECRET);
+
+            if (payload.type !== "crossapp_login" || payload.email !== credentials.email) {
+              throw new Error("Invalid cross-app login");
+            }
+
+            // Find the user
+            const user = await prisma.user.findUnique({
+              where: { email: credentials.email },
+            });
+
+            if (!user) {
+              throw new Error("User not found");
+            }
+
+            return {
+              id: user.id,
+              email: user.email!,
+              name: user.name,
+              role: user.role,
+              onboardingComplete: user.onboardingComplete,
+            };
+          } catch {
+            throw new Error("Invalid cross-app login");
+          }
         }
 
         // Standard password-based auth
