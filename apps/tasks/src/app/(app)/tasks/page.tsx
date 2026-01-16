@@ -103,10 +103,10 @@ export default function TasksPage() {
   const [error, setError] = useState('')
 
   // Filter state - read from URL params
-  const [routineFilter, setRoutineFilter] = useState(searchParams.get('routine') || '')
-  const [departmentFilter, setDepartmentFilter] = useState(searchParams.get('department') || '')
-  const [labelFilter, setLabelFilter] = useState(searchParams.get('label') || '')
-  const [userFilter, setUserFilter] = useState(searchParams.get('user') || '')
+  const [routineFilter, setRoutineFilter] = useState(searchParams?.get('routine') || '')
+  const [departmentFilter, setDepartmentFilter] = useState(searchParams?.get('department') || '')
+  const [labelFilter, setLabelFilter] = useState(searchParams?.get('label') || '')
+  const [userFilter, setUserFilter] = useState(searchParams?.get('user') || '')
 
   // Inline create dialogs
   const [createRoutineOpen, setCreateRoutineOpen] = useState(false)
