@@ -193,6 +193,7 @@ model Post {
   id                   String    @id @default(uuid())
   userId               String
   mediaUrl             String
+  thumbnailKey         String?   // Storage key for thumbnail (200x200 JPEG)
   mediaType            String    // image, video
   mediaDurationSeconds Int?      // for videos
   status               String    @default("pending") // pending, approved, scheduled, publishing, published, failed

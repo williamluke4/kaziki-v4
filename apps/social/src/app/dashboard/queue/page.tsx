@@ -36,6 +36,7 @@ import {
 interface Post {
   id: string;
   mediaUrl: string;
+  thumbnailUrl?: string | null;
   mediaType: string;
   status: string;
   instagramIncluded: boolean;
@@ -206,7 +207,7 @@ export default function QueuePage() {
                 <div className="aspect-square relative bg-gray-100">
                   {post.mediaType === "image" ? (
                     <Image
-                      src={post.mediaUrl}
+                      src={post.thumbnailUrl || post.mediaUrl}
                       alt="Post"
                       fill
                       className="object-cover"

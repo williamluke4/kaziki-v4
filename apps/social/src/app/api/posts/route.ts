@@ -17,15 +17,28 @@ export async function GET() {
       take: 50,
     });
 
-    // Generate signed URLs for all posts
+    // Generate signed URLs for all posts (including thumbnails)
     const postsWithUrls = await Promise.all(
       posts.map(async (post) => {
         let mediaUrl = post.mediaUrl;
+        let thumbnailUrl = null;
+
         if (post.mediaUrl && !post.mediaUrl.startsWith("http")) {
           // mediaUrl is a storage key, generate signed URL
           mediaUrl = await getSignedMediaUrl(post.mediaUrl, 3600);
         }
-        return { ...post, mediaUrl };
+
+        // Generate signed URL for thumbnail if available
+        if (post.thumbnailKey) {
+          try {
+            thumbnailUrl = await getSignedMediaUrl(post.thumbnailKey, 3600);
+          } catch {
+            // Fallback to original image if thumbnail URL fails
+            thumbnailUrl = null;
+          }
+        }
+
+        return { ...post, mediaUrl, thumbnailUrl };
       })
     );
 

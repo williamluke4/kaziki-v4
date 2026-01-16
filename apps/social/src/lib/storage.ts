@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import sharp from "sharp";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -8,13 +9,34 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 const BUCKET = "media";
 
+// Thumbnail settings
+const THUMBNAIL_SIZE = 200; // 200x200 pixels
+const THUMBNAIL_QUALITY = 80; // JPEG quality
+
 export interface UploadResult {
   key: string;
   signedUrl: string;
+  thumbnailKey?: string;
+  thumbnailUrl?: string;
+}
+
+/**
+ * Generate a thumbnail from an image buffer
+ * Returns a JPEG buffer resized to THUMBNAIL_SIZE
+ */
+export async function generateThumbnail(imageBuffer: Buffer): Promise<Buffer> {
+  return sharp(imageBuffer)
+    .resize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, {
+      fit: "cover",
+      position: "center",
+    })
+    .jpeg({ quality: THUMBNAIL_QUALITY })
+    .toBuffer();
 }
 
 /**
  * Upload media file to Supabase Storage (private bucket)
+ * For images, also generates and uploads a thumbnail
  * Returns the storage key - use getSignedMediaUrl() to get temporary access URLs
  */
 export async function uploadMedia(
@@ -39,10 +61,37 @@ export async function uploadMedia(
   // Generate a signed URL valid for 24 hours for immediate use
   const signedUrl = await getSignedMediaUrl(key, 86400);
 
-  return {
+  const result: UploadResult = {
     key,
     signedUrl,
   };
+
+  // Generate and upload thumbnail for images
+  if (isImage(contentType) && contentType !== "image/gif") {
+    try {
+      const thumbnailBuffer = await generateThumbnail(file);
+      const thumbnailKey = `thumbnails/${userId}/${timestamp}-${sanitizedFilename.replace(/\.[^.]+$/, "")}.jpg`;
+
+      const { error: thumbError } = await supabase.storage
+        .from(BUCKET)
+        .upload(thumbnailKey, thumbnailBuffer, {
+          contentType: "image/jpeg",
+          upsert: false,
+        });
+
+      if (!thumbError) {
+        result.thumbnailKey = thumbnailKey;
+        result.thumbnailUrl = await getSignedMediaUrl(thumbnailKey, 86400);
+      } else {
+        console.error("Failed to upload thumbnail:", thumbError.message);
+      }
+    } catch (thumbGenError) {
+      console.error("Failed to generate thumbnail:", thumbGenError);
+      // Continue without thumbnail - original image will be used as fallback
+    }
+  }
+
+  return result;
 }
 
 /**

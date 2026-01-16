@@ -29,6 +29,8 @@ export async function GET(
 
     // Generate fresh signed URL for media (valid for 1 hour)
     let mediaUrl = post.mediaUrl;
+    let thumbnailUrl = null;
+
     if (post.mediaUrl && !post.mediaUrl.startsWith("http")) {
       // mediaUrl is a storage key, generate signed URL
       try {
@@ -39,9 +41,20 @@ export async function GET(
       }
     }
 
+    // Generate signed URL for thumbnail if available
+    if (post.thumbnailKey) {
+      try {
+        thumbnailUrl = await getSignedMediaUrl(post.thumbnailKey, 3600);
+      } catch {
+        // Fallback to original image if thumbnail URL fails
+        thumbnailUrl = null;
+      }
+    }
+
     return NextResponse.json({
       ...post,
       mediaUrl,
+      thumbnailUrl,
       // Convert Decimal to number for JSON serialization
       estimatedCost: post.estimatedCost ? Number(post.estimatedCost) : null,
     });

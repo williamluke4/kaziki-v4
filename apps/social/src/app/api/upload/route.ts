@@ -67,6 +67,7 @@ export async function POST(request: NextRequest) {
       data: {
         userId: session.user.id,
         mediaUrl: uploadResult.key, // Store storage key, generate signed URLs on-demand
+        thumbnailKey: uploadResult.thumbnailKey || null, // Store thumbnail key if generated
         mediaType,
         status: "processing",
         estimatedCost: estimate.userPrice,

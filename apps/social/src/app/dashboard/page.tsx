@@ -67,6 +67,7 @@ const TikTokIcon = ({ className }: { className?: string }) => (
 interface Post {
   id: string;
   mediaUrl: string;
+  thumbnailUrl?: string | null;
   status: string;
   createdAt: string;
   instagramIncluded: boolean;
@@ -522,14 +523,20 @@ export default function DashboardPage() {
                     className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0 overflow-hidden cursor-pointer"
                     onClick={() => router.push(`/post/${post.id}`)}
                   >
-                    {post.mediaUrl && (
+                    {(post.thumbnailUrl || post.mediaUrl) && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={post.mediaUrl}
+                        src={post.thumbnailUrl || post.mediaUrl}
                         alt=""
                         className="w-full h-full object-cover"
                         onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = "none";
+                          // If thumbnail fails, try full image; if that fails, hide
+                          const img = e.target as HTMLImageElement;
+                          if (img.src === post.thumbnailUrl && post.mediaUrl) {
+                            img.src = post.mediaUrl;
+                          } else {
+                            img.style.display = "none";
+                          }
                         }}
                       />
                     )}
