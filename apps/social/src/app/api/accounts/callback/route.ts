@@ -2,17 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/db";
-import { getConnectedAccounts } from "@/lib/late";
+import { getConnectedAccounts } from "@/lib/postforme";
 
 /**
- * OAuth callback handler for Late
+ * OAuth callback handler for Post for Me
  *
- * After a user connects their social account via Late's OAuth flow,
- * they are redirected here. We then sync their connected accounts from
- * Late's API to our database.
- *
- * Note: With the popup+polling approach, this callback may not be hit directly
- * as the popup handles the OAuth flow. This is kept for fallback/direct redirects.
+ * After a user connects their social account via Post for Me's OAuth flow,
+ * they are redirected here (via Project Redirect URL in Post for Me Dashboard).
+ * We then sync their connected accounts from Post for Me's API to our database.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -27,57 +24,55 @@ export async function GET(request: NextRequest) {
     const platform = searchParams.get("platform");
     const returnTo = searchParams.get("returnTo");
 
-    // Handle error from Late
+    // Handle error from Post for Me
     if (error) {
-      console.error("Late OAuth error:", error);
+      console.error("Post for Me OAuth error:", error);
       const errorRedirect = returnTo || "/settings/accounts";
       return NextResponse.redirect(
         new URL(`${errorRedirect}?error=${encodeURIComponent(error)}`, request.url)
       );
     }
 
-    // Get user's Late profile ID
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { lateProfileId: true },
-    });
-
-    // Sync connected accounts from Late
+    // Sync connected accounts from Post for Me
     let syncedCount = 0;
     let syncError: Error | null = null;
 
-    if (user?.lateProfileId) {
-      try {
-        const accounts = await getConnectedAccounts(user.lateProfileId);
+    try {
+      // Retry up to 3 times with 2 second delays to handle eventual consistency
+      const accounts = await getConnectedAccounts(session.user.id, {
+        retries: 3,
+        retryDelay: 2000,
+      });
 
-        console.log(`Late returned ${accounts.length} accounts for user ${session.user.id}`);
+      console.log(`Post for Me returned ${accounts.length} accounts for user ${session.user.id}`);
 
-        // Update our database with connected accounts
-        for (const account of accounts) {
-          await prisma.connectedAccount.upsert({
-            where: {
-              userId_platform: {
-                userId: session.user.id,
-                platform: account.platform,
-              },
-            },
-            update: {
-              platformUserId: account._id,
-              platformUsername: account.username || account.displayName || account.platform,
-            },
-            create: {
+      // Update our database with connected accounts
+      for (const account of accounts) {
+        await prisma.connectedAccount.upsert({
+          where: {
+            userId_platform: {
               userId: session.user.id,
               platform: account.platform,
-              platformUserId: account._id,
-              platformUsername: account.username || account.displayName || account.platform,
             },
-          });
-          syncedCount++;
-        }
-      } catch (err) {
-        syncError = err instanceof Error ? err : new Error(String(err));
-        console.error("Failed to sync accounts:", syncError);
+          },
+          update: {
+            platformUserId: account.id,
+            platformUsername: account.username,
+            connectedAt: new Date(account.created_at),
+          },
+          create: {
+            userId: session.user.id,
+            platform: account.platform,
+            platformUserId: account.id,
+            platformUsername: account.username,
+            connectedAt: new Date(account.created_at),
+          },
+        });
+        syncedCount++;
       }
+    } catch (err) {
+      syncError = err instanceof Error ? err : new Error(String(err));
+      console.error("Failed to sync accounts:", syncError);
     }
 
     // Redirect back to the appropriate page with status

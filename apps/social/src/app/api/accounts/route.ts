@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/db";
-import { getConnectedAccounts } from "@/lib/late";
+import { getConnectedAccounts } from "@/lib/postforme";
 
 export async function GET() {
   try {
@@ -11,19 +11,13 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Get user's Late profile ID
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { lateProfileId: true },
-    });
-
-    // Sync accounts from Late (if user has a profile)
-    if (user?.lateProfileId && process.env.LATE_API_KEY) {
+    // Sync accounts from Post for Me (if API key is configured)
+    if (process.env.POSTFORME_API_KEY) {
       try {
-        const lateAccounts = await getConnectedAccounts(user.lateProfileId);
+        const postformeAccounts = await getConnectedAccounts(session.user.id);
 
         // Update our database with connected accounts
-        for (const account of lateAccounts) {
+        for (const account of postformeAccounts) {
           await prisma.connectedAccount.upsert({
             where: {
               userId_platform: {
@@ -32,35 +26,30 @@ export async function GET() {
               },
             },
             update: {
-              platformUserId: account._id,
-              platformUsername: account.username || account.displayName || account.platform,
+              platformUserId: account.id,
+              platformUsername: account.username,
+              connectedAt: new Date(account.created_at),
             },
             create: {
               userId: session.user.id,
               platform: account.platform,
-              platformUserId: account._id,
-              platformUsername: account.username || account.displayName || account.platform,
+              platformUserId: account.id,
+              platformUsername: account.username,
+              connectedAt: new Date(account.created_at),
             },
           });
         }
 
-        // Remove accounts that are no longer in Late
-        const latePlatforms = lateAccounts.map((a) => a.platform);
-        if (latePlatforms.length > 0) {
-          await prisma.connectedAccount.deleteMany({
-            where: {
-              userId: session.user.id,
-              platform: { notIn: latePlatforms },
-            },
-          });
-        } else {
-          // If no accounts in Late, remove all from DB
-          await prisma.connectedAccount.deleteMany({
-            where: { userId: session.user.id },
-          });
-        }
+        // Remove accounts that are no longer in Post for Me
+        const postformePlatforms = postformeAccounts.map((a) => a.platform);
+        await prisma.connectedAccount.deleteMany({
+          where: {
+            userId: session.user.id,
+            platform: { notIn: postformePlatforms },
+          },
+        });
       } catch (syncError) {
-        console.error("Failed to sync from Late:", syncError);
+        console.error("Failed to sync from Post for Me:", syncError);
         // Continue with local data if sync fails
       }
     }

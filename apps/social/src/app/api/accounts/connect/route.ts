@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { generateAuthUrl, createProfile } from "@/lib/late";
-import prisma from "@/lib/db";
+import { generateAuthUrl } from "@/lib/postforme";
 
 const SUPPORTED_PLATFORMS = [
   "instagram",
@@ -30,29 +29,10 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Invalid platform" }, { status: 400 });
     }
 
-    // Get or create Late profile for this user
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { lateProfileId: true, name: true, email: true },
-    });
-
-    let lateProfileId = user?.lateProfileId;
-
-    if (!lateProfileId) {
-      // Create a new Late profile for this user
-      const profileName = user?.name || user?.email || `User ${session.user.id.slice(0, 8)}`;
-      const profile = await createProfile(profileName);
-      lateProfileId = profile._id;
-
-      // Save the profile ID to the user
-      await prisma.user.update({
-        where: { id: session.user.id },
-        data: { lateProfileId },
-      });
-    }
-
-    // Generate OAuth URL via Late
-    const result = await generateAuthUrl(platform, lateProfileId);
+    // Generate OAuth URL via Post for Me
+    // Note: redirect_url_override doesn't work for Quickstart projects
+    // The redirect URL must be set in Post for Me Dashboard → Project Settings
+    const result = await generateAuthUrl(platform, session.user.id);
 
     return NextResponse.json({ url: result.url });
   } catch (error) {
