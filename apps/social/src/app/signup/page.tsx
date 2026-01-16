@@ -136,20 +136,18 @@ export default function SignupPage() {
             <Link href="/" className="text-2xl font-bold text-gray-900 mb-2 block">
               Kaziki<span className="text-blue-600">Social</span>
             </Link>
-            <CardTitle>Get started</CardTitle>
-            <CardDescription>Create social media posts in seconds</CardDescription>
-            <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
+            <div className="mt-2 p-3 bg-green-50 rounded-lg border border-green-200">
               <p className="text-green-800 font-medium">$5 free credits to start</p>
               <p className="text-green-600 text-sm">~25 cents per post • No credit card required</p>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <Button
-              onClick={() => setSignupMode("tasks")}
+              onClick={() => setSignupMode("email")}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white"
               size="lg"
             >
-              Sign in with Kaziki Tasks
+              Create a new account
             </Button>
 
             <div className="relative">
@@ -163,11 +161,11 @@ export default function SignupPage() {
 
             <Button
               variant="outline"
-              onClick={() => setSignupMode("email")}
+              onClick={() => setSignupMode("tasks")}
               className="w-full"
               size="lg"
             >
-              Create a new account
+              Sign in with Kaziki Tasks
             </Button>
 
             <div className="text-center text-sm">
