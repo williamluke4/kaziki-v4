@@ -43,3 +43,12 @@ export async function isKazikiAdmin(): Promise<boolean> {
   const session = await getKazikiSession()
   return session?.role === 'admin'
 }
+
+/**
+ * Check if kaziki-token cookie exists (without verification)
+ * Useful for debugging auth issues
+ */
+export async function hasKazikiToken(): Promise<boolean> {
+  const cookieStore = await cookies()
+  return cookieStore.has('kaziki-token')
+}

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getKazikiSession } from '@/lib/kaziki-auth'
+import { getKazikiSession, hasKazikiToken } from '@/lib/kaziki-auth'
 import prisma from '@/lib/db'
 
 /**
@@ -9,12 +9,20 @@ import prisma from '@/lib/db'
  */
 export async function GET() {
   try {
+    // Check if token exists at all (for better error messages)
+    const tokenExists = await hasKazikiToken()
+
     // Get and verify the kaziki-token
     const kazikiSession = await getKazikiSession()
 
     if (!kazikiSession) {
+      // Provide more specific error message
+      const error = tokenExists
+        ? 'Token verification failed - JWT_SECRET may not match between apps'
+        : 'No kaziki-token cookie found - ensure cookies are enabled'
+      console.error('Kaziki login failed:', error)
       return NextResponse.json(
-        { success: false, error: 'No valid Kaziki session found' },
+        { success: false, error },
         { status: 401 }
       )
     }
