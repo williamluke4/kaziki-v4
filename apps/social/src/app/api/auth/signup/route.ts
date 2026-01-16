@@ -24,6 +24,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if email already exists
+    console.log("Signup: Checking for existing user with email:", email);
     const existingUser = await prisma.user.findUnique({
       where: { email },
     });
@@ -34,11 +35,15 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
+    console.log("Signup: No existing user found");
 
     // Hash password
+    console.log("Signup: Hashing password");
     const passwordHash = await hashPassword(password);
+    console.log("Signup: Password hashed successfully");
 
     // Create user with optional linking data
+    console.log("Signup: Creating user in database");
     const user = await prisma.user.create({
       data: {
         email,
@@ -59,6 +64,7 @@ export async function POST(request: NextRequest) {
         linkedTasksUserId: true,
       },
     });
+    console.log("Signup: User created successfully with id:", user.id);
 
     // If linked to Tasks, update the Tasks user with the Social user ID
     if (linkedTasksUserId && user.linkedTasksUserId) {
@@ -91,10 +97,30 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Signup error:", error);
 
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error("Signup error details:", errorMessage);
+    // Extract detailed error info
+    let errorMessage = "Unknown error";
+    let errorCode = "";
+
+    if (error instanceof Error) {
+      errorMessage = error.message;
+      // Check for Prisma-specific errors
+      if ("code" in error) {
+        errorCode = (error as { code: string }).code;
+      }
+    }
+
+    console.error("Signup error details:", {
+      message: errorMessage,
+      code: errorCode,
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+
     return NextResponse.json(
-      { error: "Failed to create account", details: errorMessage },
+      {
+        error: "Failed to create account",
+        details: errorMessage,
+        code: errorCode || undefined,
+      },
       { status: 500 }
     );
   }
