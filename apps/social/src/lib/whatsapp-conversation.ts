@@ -338,17 +338,27 @@ async function handleBusinessInput(
 ): Promise<void> {
   const phoneNumber = user.whatsappNumber!;
 
-  // Create or update brand profile
-  await prisma.brandProfile.upsert({
+  // Create or update brand profile (find existing or create new default)
+  const existingProfile = await prisma.brandProfile.findFirst({
     where: { userId: user.id },
-    create: {
-      userId: user.id,
-      businessName,
-    },
-    update: {
-      businessName,
-    },
+    orderBy: { createdAt: "asc" },
   });
+
+  if (existingProfile) {
+    await prisma.brandProfile.update({
+      where: { id: existingProfile.id },
+      data: { businessName },
+    });
+  } else {
+    await prisma.brandProfile.create({
+      data: {
+        userId: user.id,
+        name: businessName || "My Business",
+        businessName,
+        isDefault: true,
+      },
+    });
+  }
 
   // Move to next step
   await prisma.user.update({
@@ -365,11 +375,18 @@ async function handleDescriptionInput(
 ): Promise<void> {
   const phoneNumber = user.whatsappNumber!;
 
-  // Update brand profile
-  await prisma.brandProfile.update({
+  // Update the user's brand profile
+  const profile = await prisma.brandProfile.findFirst({
     where: { userId: user.id },
-    data: { description },
+    orderBy: { createdAt: "asc" },
   });
+
+  if (profile) {
+    await prisma.brandProfile.update({
+      where: { id: profile.id },
+      data: { description },
+    });
+  }
 
   // Move to next step
   await prisma.user.update({
@@ -402,11 +419,17 @@ async function handleToneInput(user: UserWithBrand, input: string): Promise<void
     return;
   }
 
-  // Update brand profile
-  await prisma.brandProfile.update({
+  // Update brand profile (find first then update by id)
+  const profileToUpdate = await prisma.brandProfile.findFirst({
     where: { userId: user.id },
-    data: { primaryTone: tone },
+    orderBy: { createdAt: "asc" },
   });
+  if (profileToUpdate) {
+    await prisma.brandProfile.update({
+      where: { id: profileToUpdate.id },
+      data: { primaryTone: tone },
+    });
+  }
 
   // Move to next step
   await prisma.user.update({
@@ -434,12 +457,18 @@ async function handlePlatformsInput(
 
   // Store platforms in brand profile as tone modifiers (temporary storage)
   // In production, you might want a separate field for this
-  await prisma.brandProfile.update({
+  const platformProfile = await prisma.brandProfile.findFirst({
     where: { userId: user.id },
-    data: {
-      toneModifiers: platforms, // Reusing this field for now
-    },
+    orderBy: { createdAt: "asc" },
   });
+  if (platformProfile) {
+    await prisma.brandProfile.update({
+      where: { id: platformProfile.id },
+      data: {
+        toneModifiers: platforms, // Reusing this field for now
+      },
+    });
+  }
 
   // Move to next step
   await prisma.user.update({
@@ -473,11 +502,17 @@ async function handleConstraintsInput(
           .map((c) => c.trim())
           .filter(Boolean);
 
-  // Update brand profile
-  await prisma.brandProfile.update({
+  // Update brand profile (find first then update by id)
+  const constraintsProfile = await prisma.brandProfile.findFirst({
     where: { userId: user.id },
-    data: { noGoTopics: constraints },
+    orderBy: { createdAt: "asc" },
   });
+  if (constraintsProfile) {
+    await prisma.brandProfile.update({
+      where: { id: constraintsProfile.id },
+      data: { noGoTopics: constraints },
+    });
+  }
 
   // Generate setup token
   const setupToken = generateSetupToken();
@@ -495,9 +530,10 @@ async function handleConstraintsInput(
     },
   });
 
-  // Get brand profile for summary
-  const brandProfile = await prisma.brandProfile.findUnique({
+  // Get brand profile for summary (use findFirst since userId is not unique)
+  const brandProfile = await prisma.brandProfile.findFirst({
     where: { userId: user.id },
+    orderBy: { createdAt: "asc" },
   });
 
   if (!brandProfile) return;

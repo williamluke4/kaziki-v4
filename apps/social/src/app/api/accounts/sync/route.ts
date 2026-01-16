@@ -17,31 +17,62 @@ export async function POST() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    // Get user's default brand profile for new account associations
+    let defaultProfile = await prisma.brandProfile.findFirst({
+      where: { userId: session.user.id, isDefault: true },
+    });
+
+    // If no default, get first profile
+    if (!defaultProfile) {
+      defaultProfile = await prisma.brandProfile.findFirst({
+        where: { userId: session.user.id },
+        orderBy: { createdAt: "asc" },
+      });
+    }
+
+    if (!defaultProfile) {
+      return NextResponse.json(
+        { error: "Please set up a brand profile first" },
+        { status: 400 }
+      );
+    }
+
     // Fetch connected accounts from Post for Me
     const accounts = await getConnectedAccounts(session.user.id);
 
     // Sync each account to our database
     for (const account of accounts) {
-      await prisma.connectedAccount.upsert({
+      // Check if account already exists for this user (any profile)
+      const existingAccount = await prisma.connectedAccount.findFirst({
         where: {
-          userId_platform: {
-            userId: session.user.id,
-            platform: account.platform,
-          },
-        },
-        update: {
-          platformUserId: account.id,
-          platformUsername: account.username || `@${account.platform}_user`,
-          connectedAt: new Date(account.created_at),
-        },
-        create: {
           userId: session.user.id,
           platform: account.platform,
-          platformUserId: account.id,
-          platformUsername: account.username || `@${account.platform}_user`,
-          connectedAt: new Date(account.created_at),
         },
       });
+
+      if (existingAccount) {
+        // Update existing account
+        await prisma.connectedAccount.update({
+          where: { id: existingAccount.id },
+          data: {
+            platformUserId: account.id,
+            platformUsername: account.username || `@${account.platform}_user`,
+            connectedAt: new Date(account.created_at),
+          },
+        });
+      } else {
+        // Create new account for default profile
+        await prisma.connectedAccount.create({
+          data: {
+            userId: session.user.id,
+            brandProfileId: defaultProfile.id,
+            platform: account.platform,
+            platformUserId: account.id,
+            platformUsername: account.username || `@${account.platform}_user`,
+            connectedAt: new Date(account.created_at),
+          },
+        });
+      }
     }
 
     // Also remove any accounts that are no longer connected

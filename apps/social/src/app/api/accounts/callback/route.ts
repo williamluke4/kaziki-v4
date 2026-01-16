@@ -24,13 +24,19 @@ export async function GET(request: NextRequest) {
     const platform = searchParams.get("platform");
     const returnTo = searchParams.get("returnTo");
 
+    // Get the brandProfileId from the cookie set during connect
+    const brandProfileId = request.cookies.get("pending_brand_profile")?.value;
+
     // Handle error from Post for Me
     if (error) {
       console.error("Post for Me OAuth error:", error);
       const errorRedirect = returnTo || "/settings/accounts";
-      return NextResponse.redirect(
+      const response = NextResponse.redirect(
         new URL(`${errorRedirect}?error=${encodeURIComponent(error)}`, request.url)
       );
+      // Clear the cookie
+      response.cookies.delete("pending_brand_profile");
+      return response;
     }
 
     // Sync connected accounts from Post for Me
@@ -46,29 +52,62 @@ export async function GET(request: NextRequest) {
 
       console.log(`Post for Me returned ${accounts.length} accounts for user ${session.user.id}`);
 
+      // Get the brand profile to associate new accounts with
+      let targetProfileId = brandProfileId;
+
+      // If no cookie, try to find the default profile
+      if (!targetProfileId) {
+        const defaultProfile = await prisma.brandProfile.findFirst({
+          where: { userId: session.user.id, isDefault: true },
+        });
+        targetProfileId = defaultProfile?.id;
+      }
+
+      // Verify profile exists and belongs to user
+      if (targetProfileId) {
+        const profile = await prisma.brandProfile.findFirst({
+          where: { id: targetProfileId, userId: session.user.id },
+        });
+        if (!profile) {
+          targetProfileId = undefined;
+        }
+      }
+
       // Update our database with connected accounts
       for (const account of accounts) {
-        await prisma.connectedAccount.upsert({
+        // Check if account already exists for this user (any profile)
+        const existingAccount = await prisma.connectedAccount.findFirst({
           where: {
-            userId_platform: {
-              userId: session.user.id,
-              platform: account.platform,
-            },
-          },
-          update: {
-            platformUserId: account.id,
-            platformUsername: account.username,
-            connectedAt: new Date(account.created_at),
-          },
-          create: {
             userId: session.user.id,
             platform: account.platform,
-            platformUserId: account.id,
-            platformUsername: account.username,
-            connectedAt: new Date(account.created_at),
           },
         });
-        syncedCount++;
+
+        if (existingAccount) {
+          // Update existing account
+          await prisma.connectedAccount.update({
+            where: { id: existingAccount.id },
+            data: {
+              platformUserId: account.id,
+              platformUsername: account.username,
+              connectedAt: new Date(account.created_at),
+            },
+          });
+          syncedCount++;
+        } else if (targetProfileId) {
+          // Create new account for the target profile
+          await prisma.connectedAccount.create({
+            data: {
+              userId: session.user.id,
+              brandProfileId: targetProfileId,
+              platform: account.platform,
+              platformUserId: account.id,
+              platformUsername: account.username,
+              connectedAt: new Date(account.created_at),
+            },
+          });
+          syncedCount++;
+        }
       }
     } catch (err) {
       syncError = err instanceof Error ? err : new Error(String(err));
@@ -90,11 +129,16 @@ export async function GET(request: NextRequest) {
       redirectUrl.searchParams.set("pending", "true");
     }
 
-    return NextResponse.redirect(redirectUrl);
+    const response = NextResponse.redirect(redirectUrl);
+    // Clear the cookie
+    response.cookies.delete("pending_brand_profile");
+    return response;
   } catch (error) {
     console.error("Callback error:", error);
-    return NextResponse.redirect(
+    const response = NextResponse.redirect(
       new URL("/settings/accounts?error=callback_failed", request.url)
     );
+    response.cookies.delete("pending_brand_profile");
+    return response;
   }
 }

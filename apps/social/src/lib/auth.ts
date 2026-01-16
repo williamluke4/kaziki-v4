@@ -196,7 +196,7 @@ export async function getUserById(id: string) {
   return prisma.user.findUnique({
     where: { id },
     include: {
-      brandProfile: true,
+      brandProfiles: true,
       connectedAccounts: true,
     },
   });

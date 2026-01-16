@@ -73,7 +73,7 @@ async function handleAccountCreated(data: PostForMeWebhookPayload["data"]) {
     return;
   }
 
-  // Verify user exists
+  // Verify user exists and get default brand profile
   const user = await prisma.user.findUnique({
     where: { id: external_id },
     select: { id: true },
@@ -84,27 +84,55 @@ async function handleAccountCreated(data: PostForMeWebhookPayload["data"]) {
     return;
   }
 
-  // Create or update the connected account
-  await prisma.connectedAccount.upsert({
+  // Get the user's default brand profile
+  let defaultProfile = await prisma.brandProfile.findFirst({
+    where: { userId: external_id, isDefault: true },
+  });
+
+  // If no default, get first profile
+  if (!defaultProfile) {
+    defaultProfile = await prisma.brandProfile.findFirst({
+      where: { userId: external_id },
+      orderBy: { createdAt: "asc" },
+    });
+  }
+
+  if (!defaultProfile) {
+    console.error(`Post for Me webhook: No brand profile for user: ${external_id}`);
+    return;
+  }
+
+  // Check if account already exists for this user
+  const existingAccount = await prisma.connectedAccount.findFirst({
     where: {
-      userId_platform: {
-        userId: external_id,
-        platform: platform,
-      },
-    },
-    update: {
-      platformUserId: id,
-      platformUsername: username || `@${platform}_user`,
-      connectedAt: created_at ? new Date(created_at) : new Date(),
-    },
-    create: {
       userId: external_id,
       platform: platform,
-      platformUserId: id,
-      platformUsername: username || `@${platform}_user`,
-      connectedAt: created_at ? new Date(created_at) : new Date(),
     },
   });
+
+  if (existingAccount) {
+    // Update existing account
+    await prisma.connectedAccount.update({
+      where: { id: existingAccount.id },
+      data: {
+        platformUserId: id,
+        platformUsername: username || `@${platform}_user`,
+        connectedAt: created_at ? new Date(created_at) : new Date(),
+      },
+    });
+  } else {
+    // Create new account for default profile
+    await prisma.connectedAccount.create({
+      data: {
+        userId: external_id,
+        brandProfileId: defaultProfile.id,
+        platform: platform,
+        platformUserId: id,
+        platformUsername: username || `@${platform}_user`,
+        connectedAt: created_at ? new Date(created_at) : new Date(),
+      },
+    });
+  }
 
   console.log(`Post for Me webhook: Connected ${platform} account for user ${external_id}`);
 }

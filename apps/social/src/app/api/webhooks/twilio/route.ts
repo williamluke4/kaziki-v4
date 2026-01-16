@@ -31,10 +31,10 @@ export async function POST(request: NextRequest) {
     const phoneNumber = from.replace("whatsapp:", "");
 
     // Find user by WhatsApp number
-    const user = await prisma.user.findUnique({
+    const userWithProfiles = await prisma.user.findUnique({
       where: { whatsappNumber: phoneNumber },
       include: {
-        brandProfile: {
+        brandProfiles: {
           select: {
             id: true,
             businessName: true,
@@ -43,12 +43,20 @@ export async function POST(request: NextRequest) {
             toneModifiers: true,
             noGoTopics: true,
           },
+          orderBy: { createdAt: "asc" },
+          take: 1,
         },
         connectedAccounts: {
           select: { platform: true },
         },
       },
     });
+
+    // Transform to expected format with single brandProfile
+    const user = userWithProfiles ? {
+      ...userWithProfiles,
+      brandProfile: userWithProfiles.brandProfiles[0] || null,
+    } : null;
 
     // ============================================
     // NEW USER - Start onboarding

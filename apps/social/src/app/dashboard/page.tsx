@@ -53,6 +53,7 @@ import {
   MessageCircle,
   Trash2,
   Copy,
+  Building2,
 } from "lucide-react";
 import { calculatePostCost } from "@/lib/pricing";
 import { TONE_OPTIONS, DEFAULT_TONE, ToneId } from "@/lib/tones";
@@ -63,6 +64,14 @@ const TikTokIcon = ({ className }: { className?: string }) => (
     <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
   </svg>
 );
+
+interface BrandProfile {
+  id: string;
+  name: string;
+  businessName: string | null;
+  isDefault: boolean;
+  primaryTone: string | null;
+}
 
 interface Post {
   id: string;
@@ -75,6 +84,11 @@ interface Post {
   tiktokIncluded: boolean;
   linkedinIncluded: boolean;
   whatsappIncluded: boolean;
+  brandProfile?: {
+    id: string;
+    name: string;
+    businessName: string | null;
+  };
 }
 
 export default function DashboardPage() {
@@ -98,6 +112,10 @@ export default function DashboardPage() {
   const [selectedTone, setSelectedTone] = useState<ToneId>(DEFAULT_TONE);
   const [brandTone, setBrandTone] = useState<ToneId | null>(null);
 
+  // Brand profile selection
+  const [profiles, setProfiles] = useState<BrandProfile[]>([]);
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
+
   // Video duration for cost calculation
   const [videoDuration, setVideoDuration] = useState<number>(0);
 
@@ -111,7 +129,7 @@ export default function DashboardPage() {
   useEffect(() => {
     fetchRecentPosts();
     checkConnectedAccounts();
-    fetchBrandTone();
+    fetchProfiles();
   }, []);
 
   // Poll for status updates when any post is processing
@@ -146,20 +164,40 @@ export default function DashboardPage() {
     }
   }, [selectedFile, previewUrl]);
 
-  const fetchBrandTone = async () => {
+  const fetchProfiles = async () => {
     try {
       const response = await fetch("/api/brand");
       if (response.ok) {
         const data = await response.json();
-        if (data?.primaryTone && TONE_OPTIONS.some(t => t.id === data.primaryTone)) {
-          setBrandTone(data.primaryTone as ToneId);
-          setSelectedTone(data.primaryTone as ToneId);
+        const profilesList = data.profiles || [];
+        setProfiles(profilesList);
+
+        // Select default profile
+        if (profilesList.length > 0) {
+          const defaultProfile = profilesList.find((p: BrandProfile) => p.isDefault) || profilesList[0];
+          setSelectedProfileId(defaultProfile.id);
+
+          // Set tone from default profile
+          if (defaultProfile.primaryTone && TONE_OPTIONS.some(t => t.id === defaultProfile.primaryTone)) {
+            setBrandTone(defaultProfile.primaryTone as ToneId);
+            setSelectedTone(defaultProfile.primaryTone as ToneId);
+          }
         }
       }
     } catch {
       // Silently fail - use default tone
     }
   };
+
+  // Update tone when profile selection changes
+  useEffect(() => {
+    if (selectedProfileId) {
+      const profile = profiles.find(p => p.id === selectedProfileId);
+      if (profile?.primaryTone && TONE_OPTIONS.some(t => t.id === profile.primaryTone)) {
+        setSelectedTone(profile.primaryTone as ToneId);
+      }
+    }
+  }, [selectedProfileId, profiles]);
 
   const fetchRecentPosts = async () => {
     try {
@@ -320,6 +358,10 @@ export default function DashboardPage() {
       formData.append("whatsapp", includeWhatsapp.toString());
       // Send selected tone
       formData.append("tone", selectedTone);
+      // Send selected brand profile
+      if (selectedProfileId) {
+        formData.append("brandProfileId", selectedProfileId);
+      }
 
       // Use XMLHttpRequest for progress tracking
       const response = await new Promise<{ postId: string }>((resolve, reject) => {
@@ -545,8 +587,14 @@ export default function DashboardPage() {
                     className="flex-1 min-w-0 cursor-pointer"
                     onClick={() => router.push(`/post/${post.id}`)}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       {getStatusBadge(post.status)}
+                      {post.brandProfile && (
+                        <Badge variant="outline" className="text-slate-600 border-slate-300">
+                          <Building2 className="w-3 h-3 mr-1" />
+                          {post.brandProfile.name || post.brandProfile.businessName}
+                        </Badge>
+                      )}
                     </div>
                     <p className="text-sm text-gray-500 mt-1">
                       {getPlatformList(post)} • {new Date(post.createdAt).toLocaleDateString()}
@@ -641,6 +689,40 @@ export default function DashboardPage() {
                     className="w-full h-full object-cover"
                   />
                 )}
+              </div>
+            )}
+
+            {/* Brand Profile Selector */}
+            {profiles.length > 1 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-slate-700">Brand Profile</p>
+                <Select value={selectedProfileId || ""} onValueChange={setSelectedProfileId}>
+                  <SelectTrigger className="h-10">
+                    <SelectValue placeholder="Select profile">
+                      {selectedProfileId && (
+                        <span className="flex items-center gap-2">
+                          <Building2 className="w-4 h-4 text-slate-400" />
+                          {profiles.find(p => p.id === selectedProfileId)?.name ||
+                           profiles.find(p => p.id === selectedProfileId)?.businessName ||
+                           "Select profile"}
+                        </span>
+                      )}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {profiles.map((profile) => (
+                      <SelectItem key={profile.id} value={profile.id}>
+                        <span className="flex items-center gap-2">
+                          <Building2 className="w-4 h-4 text-slate-400" />
+                          {profile.name || profile.businessName || "Unnamed Profile"}
+                          {profile.isDefault && (
+                            <Badge variant="secondary" className="text-xs ml-2">Default</Badge>
+                          )}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             )}
 

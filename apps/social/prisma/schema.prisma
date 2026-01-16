@@ -76,8 +76,11 @@ model User {
   linkedTasksOrgId    String?                    // Tasks Organisation.id
   linkedAt            DateTime?                  // When accounts were linked
 
+  // Multi-brand profile limit (tier-based)
+  maxProfiles         Int               @default(3)
+
   // Relations
-  brandProfile        BrandProfile?
+  brandProfiles       BrandProfile[]
   connectedAccounts   ConnectedAccount[]
   posts               Post[]
   transactions        Transaction[]
@@ -127,7 +130,9 @@ model Session {
 
 model BrandProfile {
   id              String   @id @default(uuid())
-  userId          String   @unique
+  userId          String
+  name            String   // Profile name (e.g., "My Coffee Shop", "Personal Brand")
+  isDefault       Boolean  @default(false) // Default profile for this user
   businessName    String?
   description     String?
   location        String?
@@ -157,8 +162,11 @@ model BrandProfile {
   updatedAt       DateTime @updatedAt
 
   // Relations
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connectedAccounts ConnectedAccount[]
+  posts             Post[]
 
+  @@index([userId])
   @@map("brand_profiles")
 }
 
@@ -168,7 +176,8 @@ model BrandProfile {
 
 model ConnectedAccount {
   id               String    @id @default(uuid())
-  userId           String
+  userId           String    // Keep for user-level queries
+  brandProfileId   String    // Which brand profile this account is connected to
   platform         String    // instagram, facebook, tiktok, linkedin
   platformUserId   String?
   platformUsername String?
@@ -179,9 +188,11 @@ model ConnectedAccount {
   connectedAt      DateTime  @default(now())
 
   // Relations
-  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brandProfile     BrandProfile @relation(fields: [brandProfileId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, platform])
+  @@unique([brandProfileId, platform])
+  @@index([userId])
   @@map("connected_accounts")
 }
 
@@ -192,6 +203,7 @@ model ConnectedAccount {
 model Post {
   id                   String    @id @default(uuid())
   userId               String
+  brandProfileId       String    // Which brand profile this post was generated for
   mediaUrl             String
   thumbnailKey         String?   // Storage key for thumbnail (200x200 JPEG)
   mediaType            String    // image, video
@@ -249,10 +261,12 @@ model Post {
   updatedAt            DateTime  @updatedAt
 
   // Relations
-  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                 User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brandProfile         BrandProfile @relation(fields: [brandProfileId], references: [id])
   transactions         Transaction[]
 
   @@index([userId, status])
+  @@index([brandProfileId])
   @@index([scheduledFor])
   @@map("posts")
 }

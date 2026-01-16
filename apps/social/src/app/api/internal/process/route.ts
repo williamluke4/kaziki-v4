@@ -17,17 +17,17 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { post_id, user_id, media_key, tone, user_context, platforms, phone_number } = body;
+    const { post_id, user_id, brand_profile_id, media_key, tone, user_context, platforms, phone_number } = body;
 
     console.log(`[Process] Starting processing for post ${post_id}`);
 
-    // 1. Fetch the post and user data
-    const [post, user] = await Promise.all([
+    // 1. Fetch the post, user, and brand profile data
+    const [post, user, brandProfile] = await Promise.all([
       prisma.post.findUnique({ where: { id: post_id } }),
-      prisma.user.findUnique({
-        where: { id: user_id },
-        include: { brandProfile: true },
-      }),
+      prisma.user.findUnique({ where: { id: user_id } }),
+      brand_profile_id
+        ? prisma.brandProfile.findUnique({ where: { id: brand_profile_id } })
+        : null,
     ]);
 
     if (!post || !user) {
@@ -48,21 +48,21 @@ export async function POST(request: NextRequest) {
     const imageBase64 = Buffer.from(imageBuffer).toString("base64");
     console.log(`[Process] Fetched and encoded image (${Math.round(imageBuffer.byteLength / 1024)}KB)`);
 
-    // 4. Build brand context
-    const brandContext: BrandContext | null = user.brandProfile
+    // 4. Build brand context from the specific brand profile
+    const brandContext: BrandContext | null = brandProfile
       ? {
-          businessName: user.brandProfile.businessName || undefined,
-          description: user.brandProfile.description || undefined,
-          location: user.brandProfile.location || undefined,
-          industry: user.brandProfile.industry || undefined,
-          primaryTone: tone || user.brandProfile.primaryTone || "broadly_appealing",
-          toneModifiers: user.brandProfile.toneModifiers || [],
-          languages: user.brandProfile.languages || [],
-          languageStyle: user.brandProfile.languageStyle || undefined,
-          noGoTopics: user.brandProfile.noGoTopics || [],
-          learnedPhrases: user.brandProfile.learnedPhrases || [],
-          learnedHashtags: user.brandProfile.learnedHashtags || [],
-          emojiStyle: user.brandProfile.emojiStyle || undefined,
+          businessName: brandProfile.businessName || undefined,
+          description: brandProfile.description || undefined,
+          location: brandProfile.location || undefined,
+          industry: brandProfile.industry || undefined,
+          primaryTone: tone || brandProfile.primaryTone || "broadly_appealing",
+          toneModifiers: brandProfile.toneModifiers || [],
+          languages: brandProfile.languages || [],
+          languageStyle: brandProfile.languageStyle || undefined,
+          noGoTopics: brandProfile.noGoTopics || [],
+          learnedPhrases: brandProfile.learnedPhrases || [],
+          learnedHashtags: brandProfile.learnedHashtags || [],
+          emojiStyle: brandProfile.emojiStyle || undefined,
         }
       : tone && tone !== "broadly_appealing"
         ? { primaryTone: tone }

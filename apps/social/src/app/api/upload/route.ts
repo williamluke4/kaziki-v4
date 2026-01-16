@@ -16,6 +16,7 @@ export async function POST(request: NextRequest) {
     const file = formData.get("file") as File;
     const userContext = formData.get("context") as string | null;
     const tone = formData.get("tone") as string | null;
+    const brandProfileId = formData.get("brandProfileId") as string | null;
 
     // Platform selections (default to true if not specified)
     const includeInstagram = formData.get("instagram") !== "false";
@@ -26,6 +27,23 @@ export async function POST(request: NextRequest) {
 
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
+    }
+
+    // Brand profile is required
+    if (!brandProfileId) {
+      return NextResponse.json({ error: "Brand profile is required" }, { status: 400 });
+    }
+
+    // Verify brand profile belongs to user
+    const brandProfile = await prisma.brandProfile.findFirst({
+      where: {
+        id: brandProfileId,
+        userId: session.user.id,
+      },
+    });
+
+    if (!brandProfile) {
+      return NextResponse.json({ error: "Brand profile not found" }, { status: 404 });
     }
 
     // Must select at least one platform
@@ -66,6 +84,7 @@ export async function POST(request: NextRequest) {
     const post = await prisma.post.create({
       data: {
         userId: session.user.id,
+        brandProfileId: brandProfileId,
         mediaUrl: uploadResult.key, // Store storage key, generate signed URLs on-demand
         thumbnailKey: uploadResult.thumbnailKey || null, // Store thumbnail key if generated
         mediaType,
@@ -84,6 +103,7 @@ export async function POST(request: NextRequest) {
     const processPayload = {
       post_id: post.id,
       user_id: session.user.id,
+      brand_profile_id: brandProfileId,
       media_key: uploadResult.key,
       media_type: mediaType,
       user_context: userContext || null,

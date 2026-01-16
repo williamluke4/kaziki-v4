@@ -43,6 +43,7 @@ import {
   Calendar,
   Zap,
   XCircle,
+  Building2,
 } from "lucide-react";
 
 // Tone options for regeneration
@@ -82,6 +83,18 @@ interface Post {
   estimatedCost: number;
   imageAnalysis: string;
   scheduledFor?: string;
+  brandProfile?: {
+    id: string;
+    name: string;
+    businessName: string | null;
+  };
+}
+
+interface BrandProfile {
+  id: string;
+  name: string;
+  businessName: string | null;
+  isDefault: boolean;
 }
 
 export default function PostPage() {
@@ -98,6 +111,7 @@ export default function PostPage() {
   const [hasConnectedAccounts, setHasConnectedAccounts] = useState(false);
   const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
   const [creditBalance, setCreditBalance] = useState<number | null>(null);
+  const [profiles, setProfiles] = useState<BrandProfile[]>([]);
 
   // Regeneration dialog state
   const [showRegenerateDialog, setShowRegenerateDialog] = useState(false);
@@ -143,6 +157,7 @@ export default function PostPage() {
     fetchPost();
     fetchConnectedAccounts();
     fetchCreditBalance();
+    fetchProfiles();
   }, [postId]);
 
   const fetchCreditBalance = async () => {
@@ -151,6 +166,18 @@ export default function PostPage() {
       if (response.ok) {
         const data = await response.json();
         setCreditBalance(data.creditBalance);
+      }
+    } catch {
+      // Silently fail
+    }
+  };
+
+  const fetchProfiles = async () => {
+    try {
+      const response = await fetch("/api/brand");
+      if (response.ok) {
+        const data = await response.json();
+        setProfiles(data.profiles || []);
       }
     } catch {
       // Silently fail
@@ -590,17 +617,28 @@ export default function PostPage() {
                   />
                 )}
               </div>
-              {post.imageAnalysis && (
-                <div className="p-4">
-                  <div className="p-3 bg-blue-50 rounded-lg">
-                    <div className="flex items-center gap-2 text-blue-600 mb-1">
-                      <Sparkles className="w-4 h-4" />
-                      <span className="text-sm font-medium">AI Analysis</span>
+              {(post.brandProfile && profiles.length > 1) || post.imageAnalysis ? (
+                <div className="p-4 space-y-3">
+                  {/* Profile Badge - only show when user has multiple profiles */}
+                  {post.brandProfile && profiles.length > 1 && (
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="text-sm">
+                        <Building2 className="w-3.5 h-3.5 mr-1.5" />
+                        {post.brandProfile.name || post.brandProfile.businessName}
+                      </Badge>
                     </div>
-                    <p className="text-sm text-gray-700">{post.imageAnalysis}</p>
-                  </div>
+                  )}
+                  {post.imageAnalysis && (
+                    <div className="p-3 bg-blue-50 rounded-lg">
+                      <div className="flex items-center gap-2 text-blue-600 mb-1">
+                        <Sparkles className="w-4 h-4" />
+                        <span className="text-sm font-medium">AI Analysis</span>
+                      </div>
+                      <p className="text-sm text-gray-700">{post.imageAnalysis}</p>
+                    </div>
+                  )}
                 </div>
-              )}
+              ) : null}
             </div>
 
             {/* Cost & Credits */}
@@ -1256,8 +1294,8 @@ export default function PostPage() {
 
             <Separator />
 
-            {/* Publish Section */}
-            <Card className="border-2 border-blue-200 bg-blue-50/30">
+            {/* Manual Copy Section */}
+            <Card className="border-2 border-green-200 bg-green-50/30">
               <CardContent className="p-6">
                 {/* Processing Status */}
                 {post.status === "processing" && (
@@ -1275,165 +1313,59 @@ export default function PostPage() {
                   <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
                     <Check className="w-5 h-5 text-green-600" />
                     <div>
-                      <p className="font-medium text-green-800">Ready to publish</p>
-                      <p className="text-sm text-green-600">Your posts are ready for review</p>
+                      <p className="font-medium text-green-800">Ready to copy</p>
+                      <p className="text-sm text-green-600">Your posts are ready to copy and paste manually</p>
                     </div>
                   </div>
                 )}
 
-                {/* Scheduled Status */}
-                {post.status === "scheduled" && post.scheduledFor && (
-                  <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-5 h-5 text-green-600" />
-                        <span className="font-medium text-green-800">Scheduled</span>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                        onClick={cancelSchedule}
-                        disabled={isCancelling}
-                      >
-                        {isCancelling ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <XCircle className="w-4 h-4" />
-                        )}
-                        <span className="ml-1">Cancel</span>
-                      </Button>
-                    </div>
-                    <p className="text-sm text-green-700 mb-1">
-                      Posting on {new Date(post.scheduledFor).toLocaleDateString()} at {new Date(post.scheduledFor).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </p>
-                    {countdown && (
-                      <div className="flex items-center gap-2 mt-2">
-                        <span className="text-2xl font-bold text-green-700">{countdown}</span>
-                        <span className="text-sm text-green-600">until publish</span>
-                      </div>
-                    )}
-                  </div>
-                )}
+                <div className="flex items-center gap-2 mb-4">
+                  <Copy className="w-5 h-5 text-green-600" />
+                  <span className="text-lg font-semibold">Copy Your Posts</span>
+                </div>
 
-                {/* Publish Options - only show if not scheduled */}
-                {post.status !== "scheduled" && (
-                  <>
-                    <div className="flex items-center gap-2 mb-4">
-                      <Send className="w-5 h-5 text-blue-600" />
-                      <span className="text-lg font-semibold">Publish Your Post</span>
-                    </div>
+                <p className="text-gray-600 mb-4">
+                  Use the copy buttons on each platform above, or copy all posts at once:
+                </p>
 
-                    {/* Publish Options */}
-                    <div className="space-y-3 mb-6">
-                      <button
-                        onClick={() => setScheduleOption("now")}
-                        className={`w-full p-4 rounded-xl border-2 text-left transition-all ${
-                          scheduleOption === "now"
-                            ? "border-blue-500 bg-blue-50"
-                            : "border-gray-200 hover:border-gray-300"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                            scheduleOption === "now" ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-500"
-                          }`}>
-                            <Zap className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <p className="font-semibold">Post Now</p>
-                            <p className="text-sm text-gray-500">Publish immediately to all platforms</p>
-                          </div>
-                        </div>
-                      </button>
+                {/* Copy All Button */}
+                <Button
+                  size="lg"
+                  className="w-full h-14 text-lg font-semibold"
+                  variant="outline"
+                  onClick={copyAllPosts}
+                  disabled={includedPlatforms.length === 0 || post.status === "processing"}
+                >
+                  {copiedPlatform === "all" ? (
+                    <>
+                      <ClipboardCheck className="w-5 h-5 mr-2" />
+                      Copied!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-5 h-5 mr-2" />
+                      Copy All Posts
+                    </>
+                  )}
+                </Button>
 
-                      <button
-                        onClick={() => setScheduleOption("best")}
-                        className={`w-full p-4 rounded-xl border-2 text-left transition-all ${
-                          scheduleOption === "best"
-                            ? "border-blue-500 bg-blue-50"
-                            : "border-gray-200 hover:border-gray-300"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                            scheduleOption === "best" ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-500"
-                          }`}>
-                            <Sparkles className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <p className="font-semibold">Best Time</p>
-                            <p className="text-sm text-gray-500">Schedule for optimal engagement</p>
-                          </div>
-                        </div>
-                      </button>
+                <p className="text-sm text-center text-gray-500 mt-3">
+                  Copy all {includedPlatforms.length} platform{includedPlatforms.length !== 1 ? 's' : ''} to clipboard
+                </p>
+              </CardContent>
+            </Card>
 
-                      <button
-                        onClick={() => setScheduleOption("custom")}
-                        className={`w-full p-4 rounded-xl border-2 text-left transition-all ${
-                          scheduleOption === "custom"
-                            ? "border-blue-500 bg-blue-50"
-                            : "border-gray-200 hover:border-gray-300"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                            scheduleOption === "custom" ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-500"
-                          }`}>
-                            <Calendar className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <p className="font-semibold">Custom Time</p>
-                            <p className="text-sm text-gray-500">Choose your own date and time</p>
-                          </div>
-                        </div>
-                      </button>
-
-                      {scheduleOption === "custom" && (
-                        <div className="pl-4 mt-2">
-                          <input
-                            type="datetime-local"
-                            value={customDateTime}
-                            onChange={(e) => setCustomDateTime(e.target.value)}
-                            min={new Date().toISOString().slice(0, 16)}
-                            className="w-full p-3 border rounded-lg text-sm"
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Main CTA Button */}
-                    <Button
-                      size="lg"
-                      className="w-full h-14 text-lg font-semibold"
-                      onClick={handlePublish}
-                      disabled={
-                        isPublishing ||
-                        includedPlatforms.length === 0 ||
-                        post.status === "processing" ||
-                        (scheduleOption === "custom" && !customDateTime)
-                      }
-                    >
-                      {isPublishing ? (
-                        <>
-                          <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                          {scheduleOption === "now" ? "Publishing..." : "Scheduling..."}
-                        </>
-                      ) : (
-                        <>
-                          <Send className="w-5 h-5 mr-2" />
-                          {scheduleOption === "now" ? "Publish Now" : "Schedule Post"}
-                        </>
-                      )}
-                    </Button>
-
-                    {!hasConnectedAccounts && (
-                      <p className="text-sm text-center text-gray-500 mt-3">
-                        Connect social accounts in settings to publish directly
-                      </p>
-                    )}
-                  </>
-                )}
+            {/* Auto-Publish Coming Soon */}
+            <Card className="border border-gray-200 bg-gray-50/50 opacity-60">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-2 mb-2">
+                  <Send className="w-5 h-5 text-gray-400" />
+                  <span className="text-lg font-semibold text-gray-400">Auto-Publish</span>
+                  <span className="ml-auto text-xs bg-gray-200 text-gray-600 px-2 py-1 rounded">Coming Soon</span>
+                </div>
+                <p className="text-sm text-gray-400">
+                  Automatic publishing to connected social accounts will be available soon. For now, use the copy buttons above to manually post your content.
+                </p>
               </CardContent>
             </Card>
           </div>

@@ -20,7 +20,7 @@ export async function GET(
 
     const { id } = await params;
 
-    const user = await prisma.user.findUnique({
+    const userWithProfiles = await prisma.user.findUnique({
       where: { id },
       select: {
         id: true,
@@ -32,7 +32,7 @@ export async function GET(
         whatsappNumber: true,
         whatsappVerified: true,
         createdAt: true,
-        brandProfile: {
+        brandProfiles: {
           select: {
             businessName: true,
             description: true,
@@ -40,6 +40,8 @@ export async function GET(
             industry: true,
             primaryTone: true,
           },
+          orderBy: { createdAt: "asc" },
+          take: 1,
         },
         posts: {
           select: {
@@ -65,6 +67,12 @@ export async function GET(
         },
       },
     });
+
+    // Transform to expected format with single brandProfile
+    const user = userWithProfiles ? {
+      ...userWithProfiles,
+      brandProfile: userWithProfiles.brandProfiles[0] || null,
+    } : null;
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });

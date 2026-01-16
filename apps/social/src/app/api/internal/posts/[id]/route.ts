@@ -21,10 +21,11 @@ export async function GET(
     include: {
       user: {
         include: {
-          brandProfile: true,
+          brandProfiles: true,
           connectedAccounts: true,
         },
       },
+      brandProfile: true,
     },
   });
 

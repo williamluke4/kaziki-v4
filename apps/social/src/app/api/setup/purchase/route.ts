@@ -95,21 +95,27 @@ You're ready to start creating posts - just send me a photo!`
       }
 
       // Return updated user
-      const updatedUser = await prisma.user.findUnique({
+      const updatedUserWithProfiles = await prisma.user.findUnique({
         where: { id: user.id },
         select: {
           id: true,
           name: true,
           creditBalance: true,
           status: true,
-          brandProfile: {
+          brandProfiles: {
             select: { businessName: true },
+            orderBy: { createdAt: "asc" },
+            take: 1,
           },
           connectedAccounts: {
             select: { platform: true, platformUsername: true },
           },
         },
       });
+      const updatedUser = updatedUserWithProfiles ? {
+        ...updatedUserWithProfiles,
+        brandProfile: updatedUserWithProfiles.brandProfiles[0] || null,
+      } : null;
 
       return NextResponse.json({
         success: true,

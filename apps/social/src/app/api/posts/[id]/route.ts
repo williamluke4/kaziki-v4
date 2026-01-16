@@ -21,6 +21,15 @@ export async function GET(
         id,
         userId: session.user.id,
       },
+      include: {
+        brandProfile: {
+          select: {
+            id: true,
+            name: true,
+            businessName: true,
+          },
+        },
+      },
     });
 
     if (!post) {
@@ -89,10 +98,33 @@ export async function PATCH(
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
+    // If changing brand profile, verify it belongs to user and post isn't published
+    if (body.brandProfileId && body.brandProfileId !== existingPost.brandProfileId) {
+      if (existingPost.status === "published" || existingPost.status === "publishing") {
+        return NextResponse.json(
+          { error: "Cannot change brand profile for published posts" },
+          { status: 400 }
+        );
+      }
+
+      const newProfile = await prisma.brandProfile.findFirst({
+        where: {
+          id: body.brandProfileId,
+          userId: session.user.id,
+        },
+      });
+
+      if (!newProfile) {
+        return NextResponse.json({ error: "Brand profile not found" }, { status: 404 });
+      }
+    }
+
     // Update only allowed fields
     const updatedPost = await prisma.post.update({
       where: { id },
       data: {
+        // Brand profile (can be changed before publishing)
+        brandProfileId: body.brandProfileId,
         // Instagram
         instagramCaption: body.instagramCaption,
         instagramHashtags: body.instagramHashtags,
@@ -121,6 +153,15 @@ export async function PATCH(
         // Threads
         threadsCaption: body.threadsCaption,
         threadsIncluded: body.threadsIncluded,
+      },
+      include: {
+        brandProfile: {
+          select: {
+            id: true,
+            name: true,
+            businessName: true,
+          },
+        },
       },
     });
 

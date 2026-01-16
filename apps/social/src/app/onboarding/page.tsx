@@ -49,7 +49,10 @@ export default function OnboardingStep1() {
       const response = await fetch("/api/brand", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          name: formData.businessName, // Profile name defaults to business name during onboarding
+        }),
       });
 
       if (!response.ok) {

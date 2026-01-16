@@ -20,6 +20,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Clock,
   CheckCircle,
   AlertCircle,
@@ -31,7 +38,15 @@ import {
   Facebook,
   Linkedin,
   MessageCircle,
+  Building2,
 } from "lucide-react";
+
+interface BrandProfile {
+  id: string;
+  name: string;
+  businessName: string | null;
+  isDefault: boolean;
+}
 
 interface Post {
   id: string;
@@ -47,6 +62,11 @@ interface Post {
   scheduledFor?: string;
   createdAt: string;
   publishedAt?: string;
+  brandProfile?: {
+    id: string;
+    name: string;
+    businessName: string | null;
+  };
 }
 
 const statusConfig = {
@@ -88,11 +108,26 @@ export default function QueuePage() {
   const processingId = searchParams.get("processing");
   const [isLoading, setIsLoading] = useState(true);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [profiles, setProfiles] = useState<BrandProfile[]>([]);
   const [filter, setFilter] = useState("all");
+  const [profileFilter, setProfileFilter] = useState<string>("all");
 
   useEffect(() => {
     fetchPosts();
+    fetchProfiles();
   }, []);
+
+  const fetchProfiles = async () => {
+    try {
+      const response = await fetch("/api/brand");
+      if (response.ok) {
+        const data = await response.json();
+        setProfiles(data.profiles || []);
+      }
+    } catch {
+      // Silently fail
+    }
+  };
 
   // Poll for processing status updates
   useEffect(() => {
@@ -148,8 +183,11 @@ export default function QueuePage() {
   };
 
   const filteredPosts = posts.filter((post) => {
-    if (filter === "all") return true;
-    return post.status === filter;
+    // Status filter
+    if (filter !== "all" && post.status !== filter) return false;
+    // Profile filter
+    if (profileFilter !== "all" && post.brandProfile?.id !== profileFilter) return false;
+    return true;
   });
 
   const TikTokIcon = () => (
@@ -168,9 +206,47 @@ export default function QueuePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Post Queue</h1>
-        <p className="text-gray-500">Manage your pending and published posts</p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Post Queue</h1>
+          <p className="text-gray-500">Manage your pending and published posts</p>
+        </div>
+        {profiles.length > 1 && (
+          <Select value={profileFilter} onValueChange={setProfileFilter}>
+            <SelectTrigger className="w-full sm:w-[200px]">
+              <SelectValue placeholder="All Profiles">
+                {profileFilter === "all" ? (
+                  <span className="flex items-center gap-2">
+                    <Building2 className="w-4 h-4" />
+                    All Profiles
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-2">
+                    <Building2 className="w-4 h-4" />
+                    {profiles.find(p => p.id === profileFilter)?.name ||
+                     profiles.find(p => p.id === profileFilter)?.businessName}
+                  </span>
+                )}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">
+                <span className="flex items-center gap-2">
+                  <Building2 className="w-4 h-4" />
+                  All Profiles
+                </span>
+              </SelectItem>
+              {profiles.map((profile) => (
+                <SelectItem key={profile.id} value={profile.id}>
+                  <span className="flex items-center gap-2">
+                    <Building2 className="w-4 h-4" />
+                    {profile.name || profile.businessName || "Unnamed Profile"}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
 
       <Tabs value={filter} onValueChange={setFilter}>
@@ -226,6 +302,15 @@ export default function QueuePage() {
                   </div>
                 </div>
                 <CardContent className="p-4">
+                  {/* Profile Badge */}
+                  {post.brandProfile && profiles.length > 1 && (
+                    <div className="mb-2">
+                      <Badge variant="outline" className="text-xs">
+                        <Building2 className="w-3 h-3 mr-1" />
+                        {post.brandProfile.name || post.brandProfile.businessName}
+                      </Badge>
+                    </div>
+                  )}
                   <div className="flex items-center gap-2 mb-3">
                     {post.instagramIncluded && (
                       <Instagram className="w-4 h-4 text-pink-600" />

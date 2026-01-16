@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Find user by setup token
-    const user = await prisma.user.findUnique({
+    const userWithProfiles = await prisma.user.findUnique({
       where: { setupToken: token },
       select: {
         id: true,
@@ -22,10 +22,12 @@ export async function GET(request: NextRequest) {
         creditBalance: true,
         status: true,
         setupTokenExpiry: true,
-        brandProfile: {
+        brandProfiles: {
           select: {
             businessName: true,
           },
+          orderBy: { createdAt: "asc" },
+          take: 1,
         },
         connectedAccounts: {
           select: {
@@ -35,6 +37,12 @@ export async function GET(request: NextRequest) {
         },
       },
     });
+
+    // Transform to expected format with single brandProfile
+    const user = userWithProfiles ? {
+      ...userWithProfiles,
+      brandProfile: userWithProfiles.brandProfiles[0] || null,
+    } : null;
 
     if (!user) {
       return NextResponse.json(

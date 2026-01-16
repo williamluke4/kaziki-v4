@@ -21,16 +21,37 @@ export async function POST(request: NextRequest) {
 
     console.log(`[WhatsApp Process] Starting for user ${user_id}`);
 
-    // 1. Fetch user data
+    // 1. Fetch user data with default brand profile
     const user = await prisma.user.findUnique({
       where: { id: user_id },
-      include: { brandProfile: true },
+      include: {
+        brandProfiles: {
+          where: { isDefault: true },
+          take: 1,
+        },
+      },
     });
 
     if (!user) {
       console.error(`[WhatsApp Process] User not found: ${user_id}`);
       await sendWhatsAppMessage(phone_number, "Something went wrong. Please try again.");
       return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    // Get the default brand profile (or first one if no default)
+    let brandProfile = user.brandProfiles[0];
+    if (!brandProfile) {
+      // Try to get any profile
+      brandProfile = await prisma.brandProfile.findFirst({
+        where: { userId: user_id },
+        orderBy: { createdAt: "asc" },
+      }) as typeof brandProfile;
+    }
+
+    if (!brandProfile) {
+      console.error(`[WhatsApp Process] No brand profile found for user ${user_id}`);
+      await sendWhatsAppMessage(phone_number, "Please set up your brand profile first at social.kaziki.app");
+      return NextResponse.json({ error: "Brand profile required" }, { status: 400 });
     }
 
     // 2. Download media from Twilio
@@ -63,6 +84,7 @@ export async function POST(request: NextRequest) {
     const post = await prisma.post.create({
       data: {
         userId: user_id,
+        brandProfileId: brandProfile.id,
         mediaUrl: uploadResult.key,
         mediaType: isVideo ? "video" : "image",
         status: "processing",
@@ -80,23 +102,21 @@ export async function POST(request: NextRequest) {
     // 5. Convert to base64 for Claude
     const imageBase64 = mediaBuffer.toString("base64");
 
-    // 6. Build brand context
-    const brandContext: BrandContext | null = user.brandProfile
-      ? {
-          businessName: user.brandProfile.businessName || undefined,
-          description: user.brandProfile.description || undefined,
-          location: user.brandProfile.location || undefined,
-          industry: user.brandProfile.industry || undefined,
-          primaryTone: user.brandProfile.primaryTone || "broadly_appealing",
-          toneModifiers: user.brandProfile.toneModifiers || [],
-          languages: user.brandProfile.languages || [],
-          languageStyle: user.brandProfile.languageStyle || undefined,
-          noGoTopics: user.brandProfile.noGoTopics || [],
-          learnedPhrases: user.brandProfile.learnedPhrases || [],
-          learnedHashtags: user.brandProfile.learnedHashtags || [],
-          emojiStyle: user.brandProfile.emojiStyle || undefined,
-        }
-      : null;
+    // 6. Build brand context from the selected profile
+    const brandContext: BrandContext = {
+      businessName: brandProfile.businessName || undefined,
+      description: brandProfile.description || undefined,
+      location: brandProfile.location || undefined,
+      industry: brandProfile.industry || undefined,
+      primaryTone: brandProfile.primaryTone || "broadly_appealing",
+      toneModifiers: brandProfile.toneModifiers || [],
+      languages: brandProfile.languages || [],
+      languageStyle: brandProfile.languageStyle || undefined,
+      noGoTopics: brandProfile.noGoTopics || [],
+      learnedPhrases: brandProfile.learnedPhrases || [],
+      learnedHashtags: brandProfile.learnedHashtags || [],
+      emojiStyle: brandProfile.emojiStyle || undefined,
+    };
 
     console.log(`[WhatsApp Process] Brand context: ${brandContext?.primaryTone || "broadly appealing"}`);
 
