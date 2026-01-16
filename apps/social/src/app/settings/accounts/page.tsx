@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,12 +23,30 @@ interface BrandProfile {
 }
 
 export default function AccountsSettingsPage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
   const [profiles, setProfiles] = useState<BrandProfile[]>([]);
   const [selectedProfileId, setSelectedProfileId] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const [connectingPlatform, setConnectingPlatform] = useState<string | null>(null);
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
+
+  // Handle URL params from OAuth callback
+  useEffect(() => {
+    const connected = searchParams.get("connected");
+    const error = searchParams.get("error");
+    const message = searchParams.get("message");
+
+    if (connected) {
+      toast.success(`${connected.charAt(0).toUpperCase() + connected.slice(1)} connected successfully!`);
+      // Clear the URL params
+      router.replace("/settings/accounts");
+    } else if (error) {
+      toast.error(message || `Connection failed: ${error}`);
+      router.replace("/settings/accounts");
+    }
+  }, [searchParams, router]);
 
   const TikTokIcon = () => (
     <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
