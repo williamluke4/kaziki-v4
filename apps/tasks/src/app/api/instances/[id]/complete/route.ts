@@ -91,6 +91,34 @@ export async function POST(
       details: { name: updatedInstance.task.name }
     })
 
+    // Check if this was an onboarding task - if all onboarding tasks are complete, delete the routine
+    if (updatedInstance.task.routine?.name === 'Onboarding') {
+      // Check if there are any remaining pending onboarding task instances
+      const pendingOnboardingInstances = await prisma.taskInstance.count({
+        where: {
+          task: {
+            routine: {
+              name: 'Onboarding',
+              organisationId: user.organisationId
+            }
+          },
+          status: 'pending'
+        }
+      })
+
+      // If no pending onboarding tasks remain, delete the onboarding routine
+      if (pendingOnboardingInstances === 0) {
+        await prisma.routine.deleteMany({
+          where: {
+            name: 'Onboarding',
+            organisationId: user.organisationId,
+            isSystemLocked: true
+          }
+        })
+        console.log(`Onboarding routine deleted for org ${user.organisationId} - all tasks completed`)
+      }
+    }
+
     // Generate next instance if this is a recurring task
     const recurrence = updatedInstance.task.recurrence as unknown as RecurrenceConfig
     if (recurrence.type !== 'once') {

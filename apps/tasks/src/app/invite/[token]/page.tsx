@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect, use } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect } from 'react'
+import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,8 +17,9 @@ interface InviteData {
 
 type Step = 'loading' | 'invalid' | 'details' | 'pin'
 
-export default function InvitePage({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = use(params)
+export default function InvitePage() {
+  const params = useParams<{ token: string }>()
+  const token = params?.token ?? ''
   const router = useRouter()
   const [step, setStep] = useState<Step>('loading')
   const [inviteData, setInviteData] = useState<InviteData | null>(null)
@@ -27,32 +28,38 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
-    validateInvite()
-  }, [token])
+    if (!token) {
+      setError('Invalid invite link')
+      setStep('invalid')
+      return
+    }
 
-  const validateInvite = async () => {
-    try {
-      const response = await fetch(`/api/invites/validate/${token}`)
-      const data = await response.json()
+    const validateInvite = async () => {
+      try {
+        const response = await fetch(`/api/invites/validate/${token}`)
+        const data = await response.json()
 
-      if (data.success) {
-        setInviteData(data.data)
-        // If pending user, skip name step and go to PIN
-        if (data.data.type === 'pending_user' && data.data.userName) {
-          setName(data.data.userName)
-          setStep('pin')
+        if (data.success) {
+          setInviteData(data.data)
+          // If pending user, skip name step and go to PIN
+          if (data.data.type === 'pending_user' && data.data.userName) {
+            setName(data.data.userName)
+            setStep('pin')
+          } else {
+            setStep('details')
+          }
         } else {
-          setStep('details')
+          setError(data.error || 'Invalid invite')
+          setStep('invalid')
         }
-      } else {
-        setError(data.error || 'Invalid invite')
+      } catch {
+        setError('Failed to validate invite')
         setStep('invalid')
       }
-    } catch {
-      setError('Failed to validate invite')
-      setStep('invalid')
     }
-  }
+
+    validateInvite()
+  }, [token])
 
   const handleDetailsSubmit = (e: React.FormEvent) => {
     e.preventDefault()

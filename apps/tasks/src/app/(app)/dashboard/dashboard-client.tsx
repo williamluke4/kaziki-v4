@@ -26,6 +26,7 @@ interface TaskInstance {
     description: string | null
     link: string | null
     recurrence: { type: string; sortOrder?: number } | null
+    scheduledTimes: string[]
     routine: { id: string; name: string }
     assignedDepartment: { id: string; name: string } | null
     assignedUser: { id: string; name: string } | null
@@ -156,17 +157,20 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
     }).toLowerCase()
   }
 
-  const isTimedTask = (dateStr: string) => {
-    const date = new Date(dateStr)
-    return date.getHours() !== 0 || date.getMinutes() !== 0
+  // Format scheduled time for display
+  const formatScheduledTime = (time: string) => {
+    const [hours, minutes] = time.split(':')
+    const h = parseInt(hours)
+    const ampm = h >= 12 ? 'PM' : 'AM'
+    const h12 = h % 12 || 12
+    return `${h12}:${minutes} ${ampm}`
   }
 
-  const formatDueTime = (dateStr: string) => {
-    return new Date(dateStr).toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    })
+  // Get the display time from scheduledTimes array
+  const getDisplayTime = (scheduledTimes: string[]) => {
+    if (!scheduledTimes || scheduledTimes.length === 0) return undefined
+    if (scheduledTimes.length === 1) return formatScheduledTime(scheduledTimes[0])
+    return `${scheduledTimes.length} times`
   }
 
   // Format recurrence for display
@@ -179,7 +183,7 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
       case 'weekly': return 'Weekly'
       case 'monthly': return 'Monthly'
       case 'custom': return 'Custom'
-      case 'once': return undefined // Don't show "Once" - it's implied
+      case 'once': return 'One-time'
       default: return undefined
     }
   }
@@ -273,7 +277,7 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
                 description={instance.task.description || undefined}
                 recurrence={formatRecurrence(instance.task.recurrence)}
                 label={instance.task.label?.name}
-                dueTime={isTimedTask(instance.dueDate) ? formatDueTime(instance.dueDate) : undefined}
+                dueTime={getDisplayTime(instance.task.scheduledTimes)}
                 isOverdue
                 isCompleting={completingId === instance.id}
                 onComplete={() => handleComplete(instance.id)}
@@ -298,7 +302,7 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
                 description={instance.task.description || undefined}
                 recurrence={formatRecurrence(instance.task.recurrence)}
                 label={instance.task.label?.name}
-                dueTime={isTimedTask(instance.dueDate) ? formatDueTime(instance.dueDate) : undefined}
+                dueTime={getDisplayTime(instance.task.scheduledTimes)}
                 isCompleting={completingId === instance.id}
                 onComplete={() => handleComplete(instance.id)}
               />
@@ -322,7 +326,7 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
                 description={instance.task.description || undefined}
                 recurrence={formatRecurrence(instance.task.recurrence)}
                 label={instance.task.label?.name}
-                dueTime={isTimedTask(instance.dueDate) ? formatDueTime(instance.dueDate) : undefined}
+                dueTime={getDisplayTime(instance.task.scheduledTimes)}
                 isCompleted
                 completedBy={instance.completedByUser?.name}
                 completedAt={formatTime(instance.completedAt!)}

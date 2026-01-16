@@ -311,14 +311,15 @@ export default function QueuePage() {
                 onClick={() => router.push(`/post/${post.id}`)}
               >
                 {/* Image with overlay */}
-                <div className="aspect-[4/3] relative bg-gray-100">
+                <div className="aspect-square relative bg-gray-100 overflow-hidden">
                   {post.mediaType === "image" ? (
                     <Image
-                      src={post.thumbnailUrl || post.mediaUrl}
+                      src={post.mediaUrl}
                       alt="Post"
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      priority={false}
                     />
                   ) : (
                     <video
@@ -372,22 +373,27 @@ export default function QueuePage() {
                   </div>
                 </div>
 
-                <CardContent className="p-4">
-                  {/* Profile Badge if multiple profiles */}
-                  {post.brandProfile && profiles.length > 1 && (
-                    <div className="mb-2">
+                <CardContent className="p-3">
+                  {/* Badges row */}
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {/* Brand badge */}
+                    {post.brandProfile && (
                       <Badge variant="outline" className="text-xs font-normal">
                         <Building2 className="w-3 h-3 mr-1" />
                         {post.brandProfile.name || post.brandProfile.businessName}
                       </Badge>
-                    </div>
-                  )}
+                    )}
+                    {/* Post type badge */}
+                    <Badge variant="secondary" className="text-xs font-normal capitalize">
+                      {post.mediaType === "video" ? "📹 Video" : "📷 Image"}
+                    </Badge>
+                  </div>
 
-                  {/* Caption preview or date */}
+                  {/* Caption preview */}
                   {caption ? (
-                    <p className="text-sm text-gray-700 line-clamp-2 mb-3">{caption}</p>
+                    <p className="text-sm text-gray-700 line-clamp-2 mb-2">{caption}</p>
                   ) : (
-                    <p className="text-sm text-gray-500 mb-3">
+                    <p className="text-sm text-gray-500 mb-2">
                       {post.status === "processing" ? "Generating caption..." : "No caption"}
                     </p>
                   )}
@@ -395,10 +401,11 @@ export default function QueuePage() {
                   {/* Action buttons */}
                   <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
                     <Button
-                      variant="default"
+                      variant={post.status === "processing" ? "outline" : "default"}
                       size="sm"
-                      className="flex-1"
-                      onClick={() => router.push(`/post/${post.id}`)}
+                      className={`flex-1 ${post.status === "processing" ? "text-gray-400 cursor-not-allowed" : ""}`}
+                      onClick={() => post.status !== "processing" && router.push(`/post/${post.id}`)}
+                      disabled={post.status === "processing"}
                     >
                       <Eye className="w-4 h-4 mr-1" />
                       {post.status === "pending" ? "Review" : "View"}

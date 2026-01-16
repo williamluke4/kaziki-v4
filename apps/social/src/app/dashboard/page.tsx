@@ -107,6 +107,9 @@ export default function DashboardPage() {
   const [includeTiktok, setIncludeTiktok] = useState(true);
   const [includeLinkedin, setIncludeLinkedin] = useState(true);
   const [includeWhatsapp, setIncludeWhatsapp] = useState(true);
+  const [includeX, setIncludeX] = useState(true);
+  const [includeBluesky, setIncludeBluesky] = useState(true);
+  const [includeThreads, setIncludeThreads] = useState(true);
 
   // Tone selection
   const [selectedTone, setSelectedTone] = useState<ToneId>(DEFAULT_TONE);
@@ -296,6 +299,9 @@ export default function DashboardPage() {
       setIncludeTiktok(true);
       setIncludeLinkedin(true);
       setIncludeWhatsapp(true);
+      setIncludeX(true);
+      setIncludeBluesky(true);
+      setIncludeThreads(true);
       // Reset tone to brand default or broadly appealing
       setSelectedTone(brandTone || DEFAULT_TONE);
       setShowPreviewDialog(true);
@@ -307,7 +313,7 @@ export default function DashboardPage() {
     if (!selectedFile) return;
 
     // Must select at least one platform
-    if (!includeInstagram && !includeFacebook && !includeTiktok && !includeLinkedin && !includeWhatsapp) {
+    if (!includeInstagram && !includeFacebook && !includeTiktok && !includeLinkedin && !includeWhatsapp && !includeX && !includeBluesky && !includeThreads) {
       toast.error("Please select at least one platform");
       return;
     }
@@ -356,6 +362,9 @@ export default function DashboardPage() {
       formData.append("tiktok", includeTiktok.toString());
       formData.append("linkedin", includeLinkedin.toString());
       formData.append("whatsapp", includeWhatsapp.toString());
+      formData.append("x", includeX.toString());
+      formData.append("bluesky", includeBluesky.toString());
+      formData.append("threads", includeThreads.toString());
       // Send selected tone
       formData.append("tone", selectedTone);
       // Send selected brand profile
@@ -493,7 +502,7 @@ export default function DashboardPage() {
     return platforms.join(", ") || "No platforms";
   };
 
-  const selectedPlatformCount = [includeInstagram, includeFacebook, includeTiktok, includeLinkedin, includeWhatsapp].filter(Boolean).length;
+  const selectedPlatformCount = [includeInstagram, includeFacebook, includeTiktok, includeLinkedin, includeWhatsapp, includeX, includeBluesky, includeThreads].filter(Boolean).length;
 
   return (
     <div className="space-y-8">
@@ -555,16 +564,15 @@ export default function DashboardPage() {
               No posts yet. Upload a photo to get started!
             </p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {recentPosts.map((post) => (
                 <div
                   key={post.id}
-                  className="flex items-center gap-4 p-3 border rounded-lg hover:bg-gray-50 group"
+                  className="flex gap-3 p-3 border rounded-lg hover:bg-gray-50 group cursor-pointer"
+                  onClick={() => router.push(`/post/${post.id}`)}
                 >
-                  <div
-                    className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0 overflow-hidden cursor-pointer"
-                    onClick={() => router.push(`/post/${post.id}`)}
-                  >
+                  {/* Thumbnail */}
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gray-200 rounded-lg flex-shrink-0 overflow-hidden">
                     {(post.thumbnailUrl || post.mediaUrl) && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -572,7 +580,6 @@ export default function DashboardPage() {
                         alt=""
                         className="w-full h-full object-cover"
                         onError={(e) => {
-                          // If thumbnail fails, try full image; if that fails, hide
                           const img = e.target as HTMLImageElement;
                           if (img.src === post.thumbnailUrl && post.mediaUrl) {
                             img.src = post.mediaUrl;
@@ -583,28 +590,35 @@ export default function DashboardPage() {
                       />
                     )}
                   </div>
-                  <div
-                    className="flex-1 min-w-0 cursor-pointer"
-                    onClick={() => router.push(`/post/${post.id}`)}
-                  >
-                    <div className="flex items-center gap-2 flex-wrap">
+
+                  {/* Content */}
+                  <div className="flex-1 min-w-0 flex flex-col justify-center">
+                    {/* Status and brand badges */}
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       {getStatusBadge(post.status)}
                       {post.brandProfile && (
-                        <Badge variant="outline" className="text-slate-600 border-slate-300">
+                        <Badge variant="outline" className="text-slate-600 border-slate-300 text-xs">
                           <Building2 className="w-3 h-3 mr-1" />
-                          {post.brandProfile.name || post.brandProfile.businessName}
+                          <span className="truncate max-w-[80px]">
+                            {post.brandProfile.name || post.brandProfile.businessName}
+                          </span>
                         </Badge>
                       )}
                     </div>
-                    <p className="text-sm text-gray-500 mt-1">
+                    {/* Platforms and date */}
+                    <p className="text-xs sm:text-sm text-gray-500 mt-1 truncate">
                       {getPlatformList(post)} • {new Date(post.createdAt).toLocaleDateString()}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+
+                  {/* Actions */}
+                  <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                     <Button
-                      variant="outline"
+                      variant={post.status === "processing" ? "outline" : "default"}
                       size="sm"
-                      onClick={() => router.push(`/post/${post.id}`)}
+                      className={`text-xs sm:text-sm px-2 sm:px-3 ${post.status === "processing" ? "text-gray-400" : ""}`}
+                      onClick={() => post.status !== "processing" && router.push(`/post/${post.id}`)}
+                      disabled={post.status === "processing"}
                     >
                       View
                     </Button>
@@ -613,8 +627,7 @@ export default function DashboardPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={(e) => e.stopPropagation()}
+                          className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-1 sm:p-2"
                         >
                           <Trash2 className="w-4 h-4 text-red-500" />
                         </Button>
@@ -664,10 +677,10 @@ export default function DashboardPage() {
       {/* Upload Preview Dialog */}
       <Dialog open={showPreviewDialog} onOpenChange={(open) => !open && handleClosePreview()}>
         <DialogContent className="w-[calc(100%-2rem)] max-w-lg mx-auto max-h-[90vh] overflow-y-auto rounded-xl p-4 sm:p-6">
-          <DialogHeader className="space-y-1">
-            <DialogTitle className="text-lg">Generate Social Posts</DialogTitle>
-            <DialogDescription className="text-sm text-slate-500">
-              Choose platforms and AI will create optimized posts
+          <DialogHeader className="space-y-1 text-left">
+            <DialogTitle className="text-lg text-left">Generate Social Posts</DialogTitle>
+            <DialogDescription className="text-sm text-slate-500 text-left">
+              Choose which platforms you want posts for
             </DialogDescription>
           </DialogHeader>
 
@@ -728,99 +741,179 @@ export default function DashboardPage() {
 
             {/* Platform Selection */}
             <div className="space-y-2">
-              <p className="text-sm font-medium text-slate-700">Platforms</p>
-              <div className="grid grid-cols-5 gap-1.5">
+              <p className="text-sm font-medium text-slate-700 text-left">Platforms</p>
+              <div className="grid grid-cols-4 gap-2">
+                {/* Instagram */}
                 <button
                   type="button"
-                  className={`flex flex-col items-center gap-1 p-2 rounded-lg border-2 transition-all ${
-                    includeInstagram
-                      ? "border-pink-500 bg-pink-50"
-                      : "border-slate-200 hover:border-slate-300"
-                  }`}
+                  className="relative flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-slate-50 transition-colors"
                   onClick={() => setIncludeInstagram(!includeInstagram)}
                 >
-                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                    includeInstagram ? "bg-gradient-to-br from-purple-500 to-pink-500" : "bg-slate-200"
-                  }`}>
-                    <Instagram className={`w-3.5 h-3.5 ${includeInstagram ? "text-white" : "text-slate-500"}`} />
+                  <div className="relative">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 flex items-center justify-center">
+                      <Instagram className="w-5 h-5 text-white" />
+                    </div>
+                    {includeInstagram && (
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
+                        <CheckCircle className="w-3 h-3 text-white" />
+                      </div>
+                    )}
                   </div>
-                  <span className={`text-[10px] font-medium ${includeInstagram ? "text-pink-700" : "text-slate-500"}`}>
-                    Insta
+                  <span className={`text-xs font-medium ${includeInstagram ? "text-slate-900" : "text-slate-400"}`}>
+                    Instagram
                   </span>
                 </button>
 
+                {/* Facebook */}
                 <button
                   type="button"
-                  className={`flex flex-col items-center gap-1 p-2 rounded-lg border-2 transition-all ${
-                    includeFacebook
-                      ? "border-blue-500 bg-blue-50"
-                      : "border-slate-200 hover:border-slate-300"
-                  }`}
+                  className="relative flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-slate-50 transition-colors"
                   onClick={() => setIncludeFacebook(!includeFacebook)}
                 >
-                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                    includeFacebook ? "bg-blue-600" : "bg-slate-200"
-                  }`}>
-                    <Facebook className={`w-3.5 h-3.5 ${includeFacebook ? "text-white" : "text-slate-500"}`} />
+                  <div className="relative">
+                    <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                      <Facebook className="w-5 h-5 text-white" />
+                    </div>
+                    {includeFacebook && (
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
+                        <CheckCircle className="w-3 h-3 text-white" />
+                      </div>
+                    )}
                   </div>
-                  <span className={`text-[10px] font-medium ${includeFacebook ? "text-blue-700" : "text-slate-500"}`}>
+                  <span className={`text-xs font-medium ${includeFacebook ? "text-slate-900" : "text-slate-400"}`}>
                     Facebook
                   </span>
                 </button>
 
+                {/* TikTok */}
                 <button
                   type="button"
-                  className={`flex flex-col items-center gap-1 p-2 rounded-lg border-2 transition-all ${
-                    includeTiktok
-                      ? "border-slate-900 bg-slate-100"
-                      : "border-slate-200 hover:border-slate-300"
-                  }`}
+                  className="relative flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-slate-50 transition-colors"
                   onClick={() => setIncludeTiktok(!includeTiktok)}
                 >
-                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                    includeTiktok ? "bg-black" : "bg-slate-200"
-                  }`}>
-                    <TikTokIcon className={`w-3.5 h-3.5 ${includeTiktok ? "text-white" : "text-slate-500"}`} />
+                  <div className="relative">
+                    <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center">
+                      <TikTokIcon className="w-5 h-5 text-white" />
+                    </div>
+                    {includeTiktok && (
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
+                        <CheckCircle className="w-3 h-3 text-white" />
+                      </div>
+                    )}
                   </div>
-                  <span className={`text-[10px] font-medium ${includeTiktok ? "text-slate-900" : "text-slate-500"}`}>
+                  <span className={`text-xs font-medium ${includeTiktok ? "text-slate-900" : "text-slate-400"}`}>
                     TikTok
                   </span>
                 </button>
 
+                {/* LinkedIn */}
                 <button
                   type="button"
-                  className={`flex flex-col items-center gap-1 p-2 rounded-lg border-2 transition-all ${
-                    includeLinkedin
-                      ? "border-blue-700 bg-blue-50"
-                      : "border-slate-200 hover:border-slate-300"
-                  }`}
+                  className="relative flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-slate-50 transition-colors"
                   onClick={() => setIncludeLinkedin(!includeLinkedin)}
                 >
-                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                    includeLinkedin ? "bg-blue-700" : "bg-slate-200"
-                  }`}>
-                    <Linkedin className={`w-3.5 h-3.5 ${includeLinkedin ? "text-white" : "text-slate-500"}`} />
+                  <div className="relative">
+                    <div className="w-10 h-10 rounded-full bg-blue-700 flex items-center justify-center">
+                      <Linkedin className="w-5 h-5 text-white" />
+                    </div>
+                    {includeLinkedin && (
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
+                        <CheckCircle className="w-3 h-3 text-white" />
+                      </div>
+                    )}
                   </div>
-                  <span className={`text-[10px] font-medium ${includeLinkedin ? "text-blue-700" : "text-slate-500"}`}>
+                  <span className={`text-xs font-medium ${includeLinkedin ? "text-slate-900" : "text-slate-400"}`}>
                     LinkedIn
                   </span>
                 </button>
 
+                {/* X (Twitter) */}
                 <button
                   type="button"
-                  className={`flex flex-col items-center gap-1 p-2 rounded-lg border-2 transition-all ${
-                    includeWhatsapp
-                      ? "border-green-600 bg-green-50"
-                      : "border-slate-200 hover:border-slate-300"
-                  }`}
+                  className="relative flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-slate-50 transition-colors"
+                  onClick={() => setIncludeX(!includeX)}
+                >
+                  <div className="relative">
+                    <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center">
+                      <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                      </svg>
+                    </div>
+                    {includeX && (
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
+                        <CheckCircle className="w-3 h-3 text-white" />
+                      </div>
+                    )}
+                  </div>
+                  <span className={`text-xs font-medium ${includeX ? "text-slate-900" : "text-slate-400"}`}>
+                    X
+                  </span>
+                </button>
+
+                {/* Bluesky */}
+                <button
+                  type="button"
+                  className="relative flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-slate-50 transition-colors"
+                  onClick={() => setIncludeBluesky(!includeBluesky)}
+                >
+                  <div className="relative">
+                    <div className="w-10 h-10 rounded-full bg-sky-500 flex items-center justify-center">
+                      <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z" />
+                      </svg>
+                    </div>
+                    {includeBluesky && (
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
+                        <CheckCircle className="w-3 h-3 text-white" />
+                      </div>
+                    )}
+                  </div>
+                  <span className={`text-xs font-medium ${includeBluesky ? "text-slate-900" : "text-slate-400"}`}>
+                    Bluesky
+                  </span>
+                </button>
+
+                {/* Threads */}
+                <button
+                  type="button"
+                  className="relative flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-slate-50 transition-colors"
+                  onClick={() => setIncludeThreads(!includeThreads)}
+                >
+                  <div className="relative">
+                    <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center">
+                      <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.59 12c.025 3.086.718 5.496 2.057 7.164 1.432 1.781 3.632 2.695 6.54 2.717 1.986-.013 3.758-.463 5.268-1.339 1.434-.83 2.476-1.972 3.098-3.394.513-1.176.764-2.574.764-4.148h2.119c0 1.851-.313 3.533-.931 4.994-.812 1.92-2.143 3.465-3.957 4.592-1.811 1.127-4.005 1.702-6.52 1.714h-.038z" />
+                        <path d="M16.392 12.876c-.082-2.21-.96-3.894-2.543-4.87-1.357-.837-3.14-1.254-5.305-1.24l-.026 2.12c1.757-.012 3.142.294 4.117.91.85.536 1.41 1.467 1.672 2.773-.78-.376-1.678-.587-2.682-.632-1.486-.065-2.771.333-3.828 1.185-1.108.895-1.678 2.108-1.693 3.607.015 1.557.618 2.816 1.793 3.742 1.068.843 2.42 1.263 4.02 1.248 1.942-.018 3.493-.73 4.614-2.117 1.024-1.267 1.545-2.98 1.549-5.093v-.355l-.018-.073c-.011-.043-.017-.069-.02-.079l-.005-.018-.033-.152c-.091-.35-.177-.655-.312-.934zm-3.59 5.104c-1.118.011-1.996-.23-2.614-.717-.56-.44-.847-1.032-.856-1.76.01-.802.314-1.4.9-1.779.643-.415 1.459-.61 2.43-.58.952.036 1.77.26 2.435.665-.019 1.46-.324 2.553-.91 3.253-.64.768-1.5 1.16-2.558 1.177l.173-.26z" />
+                      </svg>
+                    </div>
+                    {includeThreads && (
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
+                        <CheckCircle className="w-3 h-3 text-white" />
+                      </div>
+                    )}
+                  </div>
+                  <span className={`text-xs font-medium ${includeThreads ? "text-slate-900" : "text-slate-400"}`}>
+                    Threads
+                  </span>
+                </button>
+
+                {/* WhatsApp */}
+                <button
+                  type="button"
+                  className="relative flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-slate-50 transition-colors"
                   onClick={() => setIncludeWhatsapp(!includeWhatsapp)}
                 >
-                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                    includeWhatsapp ? "bg-green-600" : "bg-slate-200"
-                  }`}>
-                    <MessageCircle className={`w-3.5 h-3.5 ${includeWhatsapp ? "text-white" : "text-slate-500"}`} />
+                  <div className="relative">
+                    <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
+                      <MessageCircle className="w-5 h-5 text-white" />
+                    </div>
+                    {includeWhatsapp && (
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
+                        <CheckCircle className="w-3 h-3 text-white" />
+                      </div>
+                    )}
                   </div>
-                  <span className={`text-[10px] font-medium ${includeWhatsapp ? "text-green-700" : "text-slate-500"}`}>
+                  <span className={`text-xs font-medium ${includeWhatsapp ? "text-slate-900" : "text-slate-400"}`}>
                     WhatsApp
                   </span>
                 </button>
@@ -881,38 +974,39 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <p className="text-sm text-slate-500 text-center sm:text-left">
-                Est. <span className="font-semibold text-slate-700">${estimatedCost.displayed.toFixed(2)}</span>
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={handleClosePreview}
-                  disabled={isUploading}
-                  className="flex-1 sm:flex-none"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={handleGenerate}
-                  disabled={isUploading || selectedPlatformCount === 0}
-                  className="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700"
-                >
-                  {isUploading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      {uploadStatus === "compressing" ? "Compressing..." :
-                       uploadStatus === "uploading" ? "Uploading..." : "Processing..."}
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4 mr-2" />
-                      Generate
-                    </>
-                  )}
-                </Button>
-              </div>
+            {/* Estimated cost - right aligned */}
+            <p className="text-sm text-slate-500 text-right">
+              Estimated cost: <span className="font-semibold text-slate-700">${estimatedCost.displayed.toFixed(2)}</span>
+            </p>
+
+            {/* Buttons */}
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={handleClosePreview}
+                disabled={isUploading}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleGenerate}
+                disabled={isUploading || selectedPlatformCount === 0}
+                className="flex-1 bg-blue-600 hover:bg-blue-700"
+              >
+                {isUploading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {uploadStatus === "compressing" ? "Compressing..." :
+                     uploadStatus === "uploading" ? "Uploading..." : "Processing..."}
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    Generate
+                  </>
+                )}
+              </Button>
             </div>
           </div>
         </DialogContent>

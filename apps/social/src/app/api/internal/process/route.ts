@@ -3,7 +3,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import prisma from "@/lib/db";
 import { getSignedMediaUrl } from "@/lib/storage";
 import { sendWhatsAppWithMedia, sendWhatsAppMessage, formatPostsForWhatsApp } from "@/lib/twilio";
-import { getPrompt } from "@/lib/prompts";
+
+// Extend timeout for this route - two Claude API calls need more time
+export const maxDuration = 120; // 2 minutes (Vercel Pro allows up to 300)
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -19,6 +21,20 @@ interface GeneratedPosts {
   x?: { caption: string; hashtags?: string[] };
   bluesky?: { caption: string };
   threads?: { caption: string; hashtags?: string[] };
+}
+
+interface VerifiedPosts {
+  imageAnalysis?: string;
+  mediaType?: string;
+  instagram?: { caption: string; hashtags: string[] };
+  facebook?: { caption: string; hashtags: string[] };
+  tiktok?: { caption: string; hashtags: string[] };
+  linkedin?: { caption: string; hashtags: string[] };
+  whatsapp?: { message: string };
+  x?: { caption: string; hashtags?: string[] };
+  bluesky?: { caption: string };
+  threads?: { caption: string; hashtags?: string[] };
+  changes?: string[];
 }
 
 /**
@@ -58,73 +74,112 @@ export async function POST(request: NextRequest) {
 
     console.log(`[Process] Got signed URL for ${media_type}`);
 
-    // 3. Build brand context for the prompt
-    let brandContext = "";
-    if (brandProfile) {
-      brandContext = `## BRAND CONTEXT\n`;
-      brandContext += `- Business: ${brandProfile.businessName}\n`;
-      if (brandProfile.location) brandContext += `- Location: ${brandProfile.location}\n`;
-      if (brandProfile.industry) brandContext += `- Industry: ${brandProfile.industry}\n`;
-      if (brandProfile.primaryTone) brandContext += `- Tone: ${brandProfile.primaryTone}\n`;
-      if (brandProfile.description) brandContext += `- About: ${brandProfile.description.substring(0, 500)}\n`;
-      if (brandProfile.emojiStyle) brandContext += `- Emoji style: ${brandProfile.emojiStyle}\n`;
-      if (brandProfile.website) brandContext += `- Website: ${brandProfile.website}\n`;
-    } else {
-      brandContext = "## BRAND CONTEXT\nNo brand profile - create broadly appealing content.";
-    }
-
+    // 3. Build user context if provided
     const userContextText = user_context ? `\n## USER INSTRUCTIONS\n${user_context}` : "";
 
-    // 4. Get the system prompt
-    const systemPrompt = await getPrompt("prompt_content_generator");
+    // 4. Build the GENERATION system prompt (Step 1)
+    const generationSystemPrompt = `You generate social media captions. Follow these rules EXACTLY.
 
-    // 5. Build the user prompt
-    const tiktokGuideline = isVideo
-      ? `**TikTok (VIDEO):** Hook in first 3 words, casual, trend-aware, 3-5 hashtags`
-      : `**TikTok:** SKIP - This is IMAGE content. TikTok is video-only.`;
+---
+
+## LENGTH TARGETS
+
+| Platform | Target chars | Hashtags |
+|----------|--------------|----------|
+| Instagram | Under 150 (hook under 125) | 3-5 at end |
+| Facebook | Under 80 | 0-1 |
+| TikTok | Under 100 | 3-5 at end |
+| LinkedIn | Under 300 | 3-5 at end |
+| WhatsApp | Under 200 | 0 |
+| X/Twitter | Under 180 | 1-2 inline |
+| Bluesky | Under 200 | 0 |
+| Threads | Under 250 | 0-2 |
+
+Write SHORT. Aim for 50-70% of the target.
+
+---
+
+## MANDATORY PSYCHOLOGY RULES
+
+1. **HIGH-AROUSAL ONLY**: Use awe, excitement, surprise, inspiration, amusement. NEVER use sadness, melancholy, passive contentment.
+
+2. **CURIOSITY GAP**: Hook must hint at value WITHOUT revealing it. Create incompleteness the reader wants to resolve.
+
+3. **SOCIAL CURRENCY**: Reader must look good/smart/connected by sharing this.
+
+4. **ONE CTA ONLY**: Exactly one action per caption. Question OR save-prompt OR share-prompt. Never multiple.
+
+5. **"YOU" LANGUAGE**: Address reader directly.
+
+---
+
+## HOOK FORMULAS (use one)
+
+- Contrarian: "Why [common belief] is wrong..."
+- Loss frame: "The mistake that's killing your [goal]..."
+- Open loop: "The one thing that changed everything..."
+- Identity: "If you're a [type], this is for you"
+- Transformation: "I [did X] and [unexpected result]"
+- Stat-based: "[X]% of people don't know this..."
+
+---
+
+## PLATFORM-SPECIFIC RULES
+
+**Instagram** - First 125 chars visible before truncation. Emojis: 3-5.
+**TikTok** - Minimal caption, video carries message. Mix trending + niche hashtags.
+**LinkedIn** - Professional insight, counterintuitive take, invite dialogue.
+**X/Twitter** - Distill to essence. Hashtags inline, not appended.
+**Facebook** - Community/belonging focus. Concise question or statement.
+**WhatsApp** - Direct marketing message with [LINK] placeholder.
+**Bluesky** - Authentic, conversational. No hashtags.
+**Threads** - Conversational, casual.`;
+
+    // 5. Build the user prompt for generation
+    const tiktokLine = isVideo
+      ? `"tiktok": {"caption": "...", "hashtags": []},`
+      : "";
 
     const promptText = `Create social media posts for this ${media_type} for ALL platforms listed below.
 
-${brandContext}${userContextText}
+## BRAND CONTEXT (USE THIS - DO NOT INFER FROM IMAGE)
+- Business: ${brandProfile?.businessName || "Not specified"}
+- LOCATION: ${brandProfile?.location || "Not specified"} ← ALWAYS use this, NEVER guess from image
+- Industry: ${brandProfile?.industry || "Not specified"}
+- Tone: ${brandProfile?.primaryTone || "friendly"}
+- About: ${brandProfile?.description?.substring(0, 500) || "Not specified"}
+- Emoji style: ${brandProfile?.emojiStyle || "moderate"}
+- Website: ${brandProfile?.website || "Not specified"}
+${userContextText}
 
-## IMPORTANT RULES
-1. Use the BRAND LOCATION above for any location references - do NOT guess location from the image
-2. Match the brand's tone and emoji style
-3. Generate content for ALL platforms listed (except TikTok if this is an image)
-
-## PLATFORMS TO GENERATE
-
-**Instagram** - Hook under 125 chars, 3-5 hashtags at end
-**Facebook** - 40-80 chars optimal, 0-1 hashtags
-${tiktokGuideline}
-**LinkedIn** - Professional insight, 3-5 industry hashtags
-**WhatsApp** - Marketing message with [LINK] placeholder, no hashtags
-**X (Twitter)** - Under 280 chars, 1-2 hashtags inline
-**Bluesky** - Under 300 chars, authentic tone
-**Threads** - Under 500 chars, conversational
+## RULES
+1. Location = brand location above, NOT guessed from image
+2. ${isVideo ? "Include TikTok" : "Skip TikTok (image content, TikTok is video-only)"}
+3. Match brand tone and emoji style
 
 ## OUTPUT FORMAT
 
-Respond with JSON only. ${isVideo ? "Include tiktok field." : "Do NOT include tiktok field (video-only platform)."}:
+Respond with JSON only:
 {
-  "imageAnalysis": "What makes this image/video compelling (1-2 sentences)",
-  "instagram": {"caption": "full caption", "hashtags": ["without hash symbol"]},
-  "facebook": {"caption": "caption", "hashtags": []},
-  ${isVideo ? '"tiktok": {"caption": "caption", "hashtags": ["trending"]},' : ""}
-  "linkedin": {"caption": "professional post", "hashtags": ["industry"]},
-  "whatsapp": {"message": "marketing message with [LINK] placeholder"},
-  "x": {"caption": "punchy under 280 chars", "hashtags": ["optional"]},
-  "bluesky": {"caption": "authentic under 300 chars"},
-  "threads": {"caption": "conversational under 500 chars", "hashtags": ["optional"]}
+  "imageAnalysis": "1 sentence: what's compelling about this image/video",
+  "mediaType": "${media_type}",
+  "instagram": {"caption": "...", "hashtags": ["without hash symbol"]},
+  "facebook": {"caption": "...", "hashtags": []},
+  ${tiktokLine}
+  "linkedin": {"caption": "...", "hashtags": []},
+  "whatsapp": {"message": "... [LINK]"},
+  "x": {"caption": "...", "hashtags": []},
+  "bluesky": {"caption": "..."},
+  "threads": {"caption": "...", "hashtags": []}
 }`;
 
-    console.log(`[Process] Calling Claude API...`);
+    console.log(`[Process] Step 1: Calling Claude API to generate posts...`);
 
-    // 6. Call Claude API with the image/video URL
-    const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-5-20250514",
+    // 6. Call Claude API with the image/video URL (STEP 1: GENERATION)
+    const generationResponse = await anthropic.messages.create({
+      model: "claude-sonnet-4-5-20250929",
       max_tokens: 2500,
-      system: systemPrompt,
+      system: generationSystemPrompt,
       messages: [
         {
           role: "user",
@@ -145,23 +200,23 @@ Respond with JSON only. ${isVideo ? "Include tiktok field." : "Do NOT include ti
       ],
     });
 
-    console.log(`[Process] Claude API response received`);
+    console.log(`[Process] Step 1 complete: Generation response received`);
 
-    // 7. Parse the response
-    const responseText = response.content[0].type === "text" ? response.content[0].text : "";
-    let posts: GeneratedPosts;
+    // 7. Parse the generation response
+    const generationText = generationResponse.content[0].type === "text" ? generationResponse.content[0].text : "";
+    let generatedPosts: GeneratedPosts;
 
     try {
-      let jsonStr = responseText;
-      if (responseText.includes("```json")) {
-        jsonStr = responseText.split("```json")[1].split("```")[0];
-      } else if (responseText.includes("```")) {
-        jsonStr = responseText.split("```")[1].split("```")[0];
+      let jsonStr = generationText;
+      if (generationText.includes("```json")) {
+        jsonStr = generationText.split("```json")[1].split("```")[0];
+      } else if (generationText.includes("```")) {
+        jsonStr = generationText.split("```")[1].split("```")[0];
       }
-      posts = JSON.parse(jsonStr.trim());
+      generatedPosts = JSON.parse(jsonStr.trim());
     } catch (parseError) {
-      console.error(`[Process] Failed to parse Claude response:`, parseError);
-      posts = {
+      console.error(`[Process] Failed to parse generation response:`, parseError);
+      generatedPosts = {
         imageAnalysis: "Parse error - please try again",
         instagram: { caption: "", hashtags: [] },
         facebook: { caption: "", hashtags: [] },
@@ -173,27 +228,208 @@ Respond with JSON only. ${isVideo ? "Include tiktok field." : "Do NOT include ti
       };
     }
 
+    // 8. STEP 2: VERIFICATION - Second Claude call to review and improve posts
+    console.log(`[Process] Step 2: Calling Claude API to verify posts...`);
+
+    const verificationSystemPrompt = `You are a quality checker for social media captions. You receive generated captions and must verify they meet requirements. Fix any that don't.
+
+---
+
+## CHARACTER LIMITS (HARD)
+
+| Platform | MAX chars (excluding hashtags) |
+|----------|-------------------------------|
+| Instagram | 150 |
+| Facebook | 80 |
+| TikTok | 100 |
+| LinkedIn | 300 |
+| WhatsApp | 200 |
+| X/Twitter | 180 |
+| Bluesky | 200 |
+| Threads | 250 |
+
+Count characters for each caption. If over limit, rewrite shorter while preserving the hook and CTA.
+
+---
+
+## PSYCHOLOGY CHECKS
+
+For each caption, verify:
+
+1. **HIGH-AROUSAL**: Does it use awe, excitement, surprise, inspiration, or amusement?
+   - FAIL if: sad, melancholy, passive, "grateful," "peaceful," "quiet moment"
+   - FIX: Rewrite with energy and activation
+
+2. **CURIOSITY GAP**: Does the hook hint without revealing?
+   - FAIL if: Gives away the full message upfront, no reason to keep reading
+   - FIX: Add incompleteness, tease the value
+
+3. **SOCIAL CURRENCY**: Would sharing this make someone look good?
+   - FAIL if: Generic, boring, no status value
+   - FIX: Add insider knowledge, identity signal, or impressive framing
+
+4. **SINGLE CTA**: Is there exactly one call to action?
+   - FAIL if: Multiple asks ("like, comment, share, visit")
+   - FIX: Keep strongest CTA, delete others
+
+5. **"YOU" LANGUAGE**: Does it address the reader directly?
+   - FAIL if: Third person, passive voice, no direct address
+   - FIX: Rewrite with "you" / "your"
+
+---
+
+## HASHTAG CHECKS
+
+| Platform | Required count | Placement |
+|----------|----------------|-----------|
+| Instagram | 3-5 | End |
+| Facebook | 0-1 | End |
+| TikTok | 3-5 | End |
+| LinkedIn | 3-5 | End |
+| WhatsApp | 0 | N/A |
+| X/Twitter | 1-2 | Inline |
+| Bluesky | 0 | N/A |
+| Threads | 0-2 | End |
+
+If wrong count, add or remove hashtags. Ensure they're relevant to industry/content, not generic (#love #instagood = bad).
+
+---
+
+## BRAND COMPLIANCE
+
+Check against provided brand context:
+- Location matches brand location (not guessed from image)
+- Tone matches brand tone
+- Emoji usage matches brand emoji style
+
+---
+
+## OUTPUT FORMAT
+
+Return corrected JSON in same format as input. Add a "changes" field listing what you fixed:
+
+{
+  "imageAnalysis": "...",
+  "mediaType": "...",
+  "instagram": {"caption": "...", "hashtags": [...]},
+  "facebook": {"caption": "...", "hashtags": [...]},
+  "tiktok": {"caption": "...", "hashtags": [...]},
+  "linkedin": {"caption": "...", "hashtags": [...]},
+  "whatsapp": {"message": "..."},
+  "x": {"caption": "...", "hashtags": [...]},
+  "bluesky": {"caption": "..."},
+  "threads": {"caption": "...", "hashtags": [...]},
+  "changes": [
+    "instagram: shortened from 180 to 145 chars",
+    "facebook: rewrote hook to add curiosity gap",
+    "x: removed extra CTA"
+  ]
+}
+
+If no changes needed for a platform, keep original. Only rewrite what fails checks.`;
+
+    const verificationPromptText = `Verify and fix these generated social media posts.
+
+## BRAND CONTEXT
+- Business: ${brandProfile?.businessName || "Not specified"}
+- Location: ${brandProfile?.location || "Not specified"}
+- Industry: ${brandProfile?.industry || "Not specified"}
+- Tone: ${brandProfile?.primaryTone || "friendly"}
+- Emoji style: ${brandProfile?.emojiStyle || "moderate"}
+${userContextText}
+
+## GENERATED POSTS TO VERIFY
+
+${JSON.stringify(generatedPosts, null, 2)}
+
+Check each post against all requirements. Fix any that fail. Return corrected JSON with "changes" array.`;
+
+    const verificationResponse = await anthropic.messages.create({
+      model: "claude-sonnet-4-5-20250929",
+      max_tokens: 2500,
+      system: verificationSystemPrompt,
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "image",
+              source: {
+                type: "url",
+                url: signedUrl,
+              },
+            },
+            {
+              type: "text",
+              text: verificationPromptText,
+            },
+          ],
+        },
+      ],
+    });
+
+    console.log(`[Process] Step 2 complete: Verification response received`);
+
+    // 9. Parse the verification response
+    const verificationText = verificationResponse.content[0].type === "text" ? verificationResponse.content[0].text : "";
+    let verifiedPosts: VerifiedPosts;
+
+    try {
+      let jsonStr = verificationText;
+      if (verificationText.includes("```json")) {
+        jsonStr = verificationText.split("```json")[1].split("```")[0];
+      } else if (verificationText.includes("```")) {
+        jsonStr = verificationText.split("```")[1].split("```")[0];
+      }
+      verifiedPosts = JSON.parse(jsonStr.trim());
+    } catch (parseError) {
+      console.error(`[Process] Failed to parse verification response, using original posts:`, parseError);
+      // If verification parsing fails, use the original generated posts
+      verifiedPosts = {
+        imageAnalysis: generatedPosts.imageAnalysis,
+        mediaType: media_type,
+        instagram: generatedPosts.instagram,
+        facebook: generatedPosts.facebook,
+        tiktok: generatedPosts.tiktok,
+        linkedin: generatedPosts.linkedin,
+        whatsapp: generatedPosts.whatsapp,
+        x: generatedPosts.x,
+        bluesky: generatedPosts.bluesky,
+        threads: generatedPosts.threads,
+        changes: [],
+      };
+    }
+
+    // 10. Log any changes made during verification
+    if (verifiedPosts.changes && verifiedPosts.changes.length > 0) {
+      console.log(`[Process] Verification made ${verifiedPosts.changes.length} changes:`, verifiedPosts.changes);
+    } else {
+      console.log(`[Process] Verification: All posts passed checks`);
+    }
+
     console.log(`[Process] Updating post in database...`);
 
-    // 8. Update the post in the database
+    // 11. Update the post in the database with verified posts
     const updatedPost = await prisma.post.update({
       where: { id: post_id },
       data: {
         status: "ready",
-        imageAnalysis: posts.imageAnalysis || "",
-        instagramCaption: posts.instagram?.caption || "",
-        instagramHashtags: posts.instagram?.hashtags || [],
-        facebookCaption: posts.facebook?.caption || "",
-        facebookHashtags: posts.facebook?.hashtags || [],
-        tiktokCaption: isVideo ? (posts.tiktok?.caption || "") : "",
-        tiktokHashtags: isVideo ? (posts.tiktok?.hashtags || []) : [],
+        imageAnalysis: verifiedPosts.imageAnalysis || generatedPosts.imageAnalysis || "",
+        instagramCaption: verifiedPosts.instagram?.caption || "",
+        instagramHashtags: verifiedPosts.instagram?.hashtags || [],
+        facebookCaption: verifiedPosts.facebook?.caption || "",
+        facebookHashtags: verifiedPosts.facebook?.hashtags || [],
+        tiktokCaption: isVideo ? (verifiedPosts.tiktok?.caption || "") : "",
+        tiktokHashtags: isVideo ? (verifiedPosts.tiktok?.hashtags || []) : [],
         tiktokIncluded: isVideo,
-        linkedinCaption: posts.linkedin?.caption || "",
-        linkedinHashtags: posts.linkedin?.hashtags || [],
-        whatsappMessage: posts.whatsapp?.message || "",
-        xCaption: posts.x?.caption || "",
-        blueskyCaption: posts.bluesky?.caption || "",
-        threadsCaption: posts.threads?.caption || "",
+        linkedinCaption: verifiedPosts.linkedin?.caption || "",
+        linkedinHashtags: verifiedPosts.linkedin?.hashtags || [],
+        whatsappMessage: verifiedPosts.whatsapp?.message || "",
+        xCaption: verifiedPosts.x?.caption || "",
+        blueskyCaption: verifiedPosts.bluesky?.caption || "",
+        threadsCaption: verifiedPosts.threads?.caption || "",
+        // Store verification changes as review notes
+        reviewNotes: verifiedPosts.changes?.length ? verifiedPosts.changes.join("\n") : null,
       },
     });
 
