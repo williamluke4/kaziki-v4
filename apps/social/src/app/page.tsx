@@ -23,7 +23,8 @@ export default function LandingPage() {
       {/* Navigation */}
       <nav className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="text-2xl font-bold text-gray-900">
+          <Link href="/" className="flex items-center gap-2 text-2xl font-bold text-gray-900">
+            <img src="/logo-social.svg" alt="" className="w-8 h-8" />
             Kaziki<span className="text-blue-600">Social</span>
           </Link>
           <div className="flex items-center gap-4">
@@ -276,7 +277,8 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
-              <h3 className="text-white font-bold text-lg mb-4">
+              <h3 className="text-white font-bold text-lg mb-4 flex items-center gap-2">
+                <img src="/logo-social.svg" alt="" className="w-6 h-6 invert" />
                 Kaziki<span className="text-blue-400">Social</span>
               </h3>
               <p className="text-sm">

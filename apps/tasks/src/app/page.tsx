@@ -38,9 +38,7 @@ function KazikiMainLanding() {
               href="https://tasks.kaziki.app"
               className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-lg transition-all group"
             >
-              <svg className="w-10 h-10 text-blue-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-              </svg>
+              <img src="/logo-tasks.svg" alt="Tasks" className="w-10 h-10 mb-4" />
               <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Tasks</h3>
               <p className="text-slate-600 mb-4">
                 Recurring task management with routines. Group tasks, toggle them on and off, and track completions.
@@ -55,9 +53,7 @@ function KazikiMainLanding() {
               href="https://social.kaziki.app"
               className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-lg transition-all group"
             >
-              <svg className="w-10 h-10 text-purple-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
-              </svg>
+              <img src="/logo-social.svg" alt="Social" className="w-10 h-10 mb-4" />
               <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Social</h3>
               <p className="text-slate-600 mb-4">
                 Send a photo, get ready-to-publish posts for Instagram, Facebook, and TikTok — powered by AI.
@@ -121,7 +117,8 @@ function KazikiTasksLanding() {
       {/* Header - glass effect */}
       <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm">
         <div className="container mx-auto px-4 h-16 flex justify-between items-center">
-          <Link href="/" className="text-2xl font-bold">
+          <Link href="/" className="flex items-center gap-2 text-2xl font-bold">
+            <img src="/logo-tasks.svg" alt="" className="w-8 h-8" />
             <span className="text-gray-900">Kaziki</span>
             <span className="text-blue-600">Tasks</span>
           </Link>
@@ -294,7 +291,8 @@ function KazikiTasksLanding() {
       {/* Footer */}
       <footer className="container mx-auto px-4 py-12 mt-24 border-t border-slate-200">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="text-slate-600">
+          <div className="flex items-center gap-2 text-slate-600">
+            <img src="/logo-tasks.svg" alt="" className="w-5 h-5" />
             <span className="font-semibold text-gray-900">Kaziki</span>
             <span className="font-semibold text-blue-600">Tasks</span>
             <span className="ml-2">— Task management for teams</span>
