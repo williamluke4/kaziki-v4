@@ -146,7 +146,7 @@ export default function SignupPage() {
           <CardContent className="space-y-4">
             <Button
               onClick={() => setSignupMode("tasks")}
-              className="w-full"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
               size="lg"
             >
               Sign in with Kaziki Tasks

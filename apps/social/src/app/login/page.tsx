@@ -170,8 +170,7 @@ export default function LoginPage() {
               </div>
 
               <Button
-                variant="outline"
-                className="w-full"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                 onClick={() => setLoginMode("tasks")}
                 disabled={isLoading}
               >
