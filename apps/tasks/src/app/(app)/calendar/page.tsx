@@ -103,20 +103,20 @@ export default function CalendarPage() {
   // Add event type dialog (within settings)
   const [addEventTypeOpen, setAddEventTypeOpen] = useState(false)
   const [newEventTypeName, setNewEventTypeName] = useState('')
-  const [newEventTypeColor, setNewEventTypeColor] = useState('#93c5fd')
+  const [newEventTypeColor, setNewEventTypeColor] = useState('#3b82f6')
   const [isCreatingEventType, setIsCreatingEventType] = useState(false)
 
-  // Preset pastel colors for event types
+  // Preset colors for event types (darker shades for white text legibility)
   const presetColors = [
-    { name: 'Blue', value: '#93c5fd' },
-    { name: 'Green', value: '#86efac' },
-    { name: 'Yellow', value: '#fde047' },
-    { name: 'Orange', value: '#fdba74' },
-    { name: 'Pink', value: '#f9a8d4' },
-    { name: 'Purple', value: '#c4b5fd' },
-    { name: 'Teal', value: '#5eead4' },
-    { name: 'Grey', value: '#cbd5e1' },
-    { name: 'Coral', value: '#fca5a5' }
+    { name: 'Blue', value: '#3b82f6' },
+    { name: 'Green', value: '#22c55e' },
+    { name: 'Yellow', value: '#ca8a04' },
+    { name: 'Orange', value: '#f97316' },
+    { name: 'Pink', value: '#ec4899' },
+    { name: 'Purple', value: '#a855f7' },
+    { name: 'Teal', value: '#14b8a6' },
+    { name: 'Grey', value: '#64748b' },
+    { name: 'Coral', value: '#ef4444' }
   ]
 
   // Add event dialog
@@ -352,7 +352,7 @@ export default function CalendarPage() {
         setEventTypes([...eventTypes, data.data])
         setAddEventTypeOpen(false)
         setNewEventTypeName('')
-        setNewEventTypeColor('#93c5fd')
+        setNewEventTypeColor('#3b82f6')
         toast.success('Event type created')
       }
     } catch {

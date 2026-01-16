@@ -119,23 +119,23 @@ export async function POST(request: NextRequest) {
       const onboardingTasks = [
         {
           name: 'Create your first department',
-          description: 'Departments help you organize your team. Click to create one.',
-          link: '/departments',
+          description: 'Head to the Departments page and add your first department (e.g., Kitchen, Housekeeping, Maintenance).',
+          sortOrder: 1,
         },
         {
           name: 'Create a routine',
-          description: 'Routines group related tasks together. Click to add one.',
-          link: '/routines',
+          description: 'Go to Routines and create a routine to group related tasks together (e.g., Morning Prep, Weekly Clean).',
+          sortOrder: 2,
         },
         {
           name: 'Invite a team member',
-          description: 'Add your colleagues so they can see their tasks. Click to invite.',
-          link: '/team',
+          description: 'Visit the Team page and add a colleague so they can see their assigned tasks.',
+          sortOrder: 3,
         },
         {
-          name: 'Create your first task',
-          description: 'Tasks are the work items your team needs to complete. Click to create one.',
-          link: '/tasks',
+          name: 'Create a task',
+          description: 'Head to Team Tasks and create your first task to assign to your team.',
+          sortOrder: 4,
         },
       ]
 
@@ -144,17 +144,16 @@ export async function POST(request: NextRequest) {
           data: {
             name: taskData.name,
             description: taskData.description,
-            link: taskData.link,
             organisationId: org.id,
             routineId: onboardingRoutine.id,
             assignedToType: 'user',
             assignedToUserId: adminUser.id,
-            recurrence: { type: 'once' },
+            recurrence: { type: 'once', sortOrder: taskData.sortOrder },
             scheduledTimes: [],
           }
         })
 
-        // Create the task instance for today
+        // Create the task instance (no specific due date for onboarding tasks)
         await tx.taskInstance.create({
           data: {
             taskId: task.id,

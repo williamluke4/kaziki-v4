@@ -74,6 +74,7 @@ export async function GET(request: NextRequest) {
             name: true,
             description: true,
             link: true,
+            recurrence: true,
             routine: { select: { id: true, name: true } },
             assignedDepartment: { select: { id: true, name: true } },
             assignedUser: { select: { id: true, name: true } },
@@ -101,6 +102,7 @@ export async function GET(request: NextRequest) {
             name: true,
             description: true,
             link: true,
+            recurrence: true,
             routine: { select: { id: true, name: true } },
             assignedDepartment: { select: { id: true, name: true } },
             assignedUser: { select: { id: true, name: true } },
@@ -112,11 +114,33 @@ export async function GET(request: NextRequest) {
       orderBy: { dueDate: 'asc' }
     })
 
+    // Sort onboarding tasks by their sortOrder (defined in recurrence.sortOrder)
+    const sortByOnboardingOrder = (instances: typeof todayInstances) => {
+      return instances.sort((a, b) => {
+        const aIsOnboarding = a.task.routine?.name === 'Onboarding'
+        const bIsOnboarding = b.task.routine?.name === 'Onboarding'
+
+        // If both are onboarding tasks, sort by sortOrder
+        if (aIsOnboarding && bIsOnboarding) {
+          const aOrder = (a.task.recurrence as { sortOrder?: number } | null)?.sortOrder ?? 999
+          const bOrder = (b.task.recurrence as { sortOrder?: number } | null)?.sortOrder ?? 999
+          return aOrder - bOrder
+        }
+
+        // Onboarding tasks come first
+        if (aIsOnboarding && !bIsOnboarding) return -1
+        if (!aIsOnboarding && bIsOnboarding) return 1
+
+        // Keep original order for non-onboarding tasks
+        return 0
+      })
+    }
+
     return NextResponse.json({
       success: true,
       data: {
-        overdue: overdueInstances,
-        today: todayInstances
+        overdue: sortByOnboardingOrder(overdueInstances),
+        today: sortByOnboardingOrder(todayInstances)
       }
     })
   } catch (error) {

@@ -24,7 +24,7 @@ interface EventWithType extends DemoEvent {
 export function DemoCalendar() {
   const [currentMonth, setCurrentMonth] = useState(new Date())
   const [selectedEvent, setSelectedEvent] = useState<EventWithType | null>(null)
-  const demoEvents = useMemo(() => generateDemoEvents(), [])
+  const demoEvents = useMemo(() => generateDemoEvents(currentMonth), [currentMonth])
 
   // Generate calendar days
   const calendarDays = useMemo(() => {

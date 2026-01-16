@@ -45,7 +45,7 @@ export interface DemoEvent {
 
 // Sample departments
 export const demoDepartments: DemoDepartment[] = [
-  { id: 'housekeeping', name: 'Housekeeping', color: '#93c5fd' }
+  { id: 'housekeeping', name: 'Housekeeping', color: '#3b82f6' }
 ]
 
 // Sample labels - Housekeeping labels only (what Mary would see)
@@ -176,17 +176,16 @@ export const initialDemoTasks: DemoTask[] = [
   }
 ]
 
-// Event types for calendar
+// Event types for calendar (darker colors for white text legibility)
 export const demoEventTypes: DemoEventType[] = [
-  { id: 'guest-stay', name: 'Guest Stay', color: '#93c5fd' },
-  { id: 'staff-leave', name: 'Staff Leave', color: '#fdba74' },
-  { id: 'maintenance', name: 'Maintenance', color: '#86efac' }
+  { id: 'guest-stay', name: 'Guest Stay', color: '#3b82f6' },
+  { id: 'staff-leave', name: 'Staff Leave', color: '#f97316' },
+  { id: 'maintenance', name: 'Maintenance', color: '#22c55e' }
 ]
 
-// Generate calendar events relative to current date
-export function generateDemoEvents(): DemoEvent[] {
-  const today = new Date()
-  const monthStart = startOfMonth(today)
+// Generate calendar events relative to the viewed month
+export function generateDemoEvents(referenceDate: Date = new Date()): DemoEvent[] {
+  const monthStart = startOfMonth(referenceDate)
 
   return [
     {
