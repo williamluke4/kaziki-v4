@@ -9,22 +9,6 @@ import { ClipboardCheck, Sparkles } from 'lucide-react'
 
 type Step = 'credentials' | 'app-picker' | 'no-account'
 
-interface AccountStatus {
-  hasTasksAccount: boolean
-  hasSocialAccount: boolean
-  email: string
-  tasksUser?: {
-    id: string
-    name: string
-    email: string
-    role: string
-    organisation: {
-      id: string
-      name: string
-    }
-  }
-}
-
 function UnifiedLoginContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -33,7 +17,6 @@ function UnifiedLoginContent() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [accountStatus, setAccountStatus] = useState<AccountStatus | null>(null)
 
   // Get app context from URL (e.g., ?app=tasks or ?app=social)
   const appContext = searchParams?.get('app') ?? null
@@ -58,11 +41,9 @@ function UnifiedLoginContent() {
         return
       }
 
-      setAccountStatus(data)
-
       // If app context is specified, route directly to that app
       if (appContext === 'tasks' && data.hasTasksAccount) {
-        await loginToTasks(data.tasksUser)
+        await loginToTasks()
         return
       }
 
@@ -73,7 +54,7 @@ function UnifiedLoginContent() {
 
       // Only Tasks account exists
       if (data.hasTasksAccount && !data.hasSocialAccount) {
-        await loginToTasks(data.tasksUser)
+        await loginToTasks()
         return
       }
 
@@ -99,7 +80,7 @@ function UnifiedLoginContent() {
     }
   }
 
-  const loginToTasks = async (_tasksUser?: AccountStatus['tasksUser']) => {
+  const loginToTasks = async () => {
     // Login to Tasks directly
     const response = await fetch('/api/auth/admin-login', {
       method: 'POST',
@@ -229,7 +210,7 @@ function UnifiedLoginContent() {
 
           <div className="space-y-3">
             <button
-              onClick={() => loginToTasks(accountStatus?.tasksUser)}
+              onClick={() => loginToTasks()}
               className="w-full flex items-center gap-4 p-4 border border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition-colors"
             >
               <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
@@ -256,10 +237,7 @@ function UnifiedLoginContent() {
           </div>
 
           <button
-            onClick={() => {
-              setStep('credentials')
-              setAccountStatus(null)
-            }}
+            onClick={() => setStep('credentials')}
             className="w-full mt-6 text-sm text-gray-500 hover:text-gray-700"
           >
             Sign in with a different account
@@ -291,7 +269,6 @@ function UnifiedLoginContent() {
           <button
             onClick={() => {
               setStep('credentials')
-              setAccountStatus(null)
               setError('')
             }}
             className="mt-4 text-sm text-gray-500 hover:text-gray-700"

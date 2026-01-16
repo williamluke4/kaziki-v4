@@ -23,6 +23,22 @@ export interface PostForMeSocialAccount {
  * entirely by Post for Me. After successful connection, Post for Me will
  * redirect the user back to the specified redirect URL.
  */
+// Platform-specific permission mappings
+// Different platforms may require different permissions or none at all
+const PLATFORM_PERMISSIONS: Record<string, string[] | undefined> = {
+  tiktok: ["posts", "feeds"],
+  youtube: ["posts"],
+  x: ["posts", "feeds"],
+  bluesky: ["posts", "feeds"],
+  // Meta platforms (Instagram, Facebook, Threads) - permissions handled by Meta OAuth
+  instagram: undefined,
+  facebook: undefined,
+  threads: undefined,
+  // Other platforms - let Post for Me handle defaults
+  linkedin: undefined,
+  pinterest: undefined,
+};
+
 export async function generateAuthUrl(
   platform: string,
   userId: string
@@ -34,8 +50,15 @@ export async function generateAuthUrl(
   const body: Record<string, unknown> = {
     platform,
     external_id: userId,
-    permissions: ["posts", "feeds"], // Required permissions for publishing and reading feeds
   };
+
+  // Only add permissions if specified for this platform
+  const permissions = PLATFORM_PERMISSIONS[platform];
+  if (permissions) {
+    body.permissions = permissions;
+  }
+
+  console.log(`Generating auth URL for ${platform}:`, JSON.stringify(body));
 
   const response = await fetch(`${POSTFORME_BASE_URL}/social-accounts/auth-url`, {
     method: "POST",

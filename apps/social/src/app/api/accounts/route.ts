@@ -99,7 +99,13 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(accounts);
+    // Map platformUsername to username for UI compatibility
+    const mappedAccounts = accounts.map((account) => ({
+      ...account,
+      username: account.platformUsername,
+    }));
+
+    return NextResponse.json(mappedAccounts);
   } catch (error) {
     console.error("Get accounts error:", error);
     return NextResponse.json({ error: "Failed to fetch accounts" }, { status: 500 });

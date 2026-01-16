@@ -83,8 +83,10 @@ export async function GET(request: NextRequest) {
     return response;
   } catch (error) {
     console.error("Connect account error:", error);
+    // Return the actual error message for debugging
+    const errorMessage = error instanceof Error ? error.message : "Failed to start connection";
     return NextResponse.json(
-      { error: "Failed to start connection" },
+      { error: errorMessage },
       { status: 500 }
     );
   }
