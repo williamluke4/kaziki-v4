@@ -153,6 +153,54 @@ export default function PostPage() {
   const [threadsCaption, setThreadsCaption] = useState("");
   const [threadsIncluded, setThreadsIncluded] = useState(true);
 
+  // Original values for change detection
+  const [originalValues, setOriginalValues] = useState<{
+    instagramCaption: string;
+    instagramHashtags: string[];
+    instagramIncluded: boolean;
+    facebookCaption: string;
+    facebookHashtags: string[];
+    facebookIncluded: boolean;
+    tiktokCaption: string;
+    tiktokHashtags: string[];
+    tiktokIncluded: boolean;
+    linkedinCaption: string;
+    linkedinHashtags: string[];
+    linkedinIncluded: boolean;
+    whatsappMessage: string;
+    whatsappIncluded: boolean;
+    xCaption: string;
+    xIncluded: boolean;
+    blueskyCaption: string;
+    blueskyIncluded: boolean;
+    threadsCaption: string;
+    threadsIncluded: boolean;
+  } | null>(null);
+
+  // Check if any values have changed from original
+  const hasChanges = originalValues !== null && (
+    instagramCaption !== originalValues.instagramCaption ||
+    JSON.stringify(instagramHashtags) !== JSON.stringify(originalValues.instagramHashtags) ||
+    instagramIncluded !== originalValues.instagramIncluded ||
+    facebookCaption !== originalValues.facebookCaption ||
+    JSON.stringify(facebookHashtags) !== JSON.stringify(originalValues.facebookHashtags) ||
+    facebookIncluded !== originalValues.facebookIncluded ||
+    tiktokCaption !== originalValues.tiktokCaption ||
+    JSON.stringify(tiktokHashtags) !== JSON.stringify(originalValues.tiktokHashtags) ||
+    tiktokIncluded !== originalValues.tiktokIncluded ||
+    linkedinCaption !== originalValues.linkedinCaption ||
+    JSON.stringify(linkedinHashtags) !== JSON.stringify(originalValues.linkedinHashtags) ||
+    linkedinIncluded !== originalValues.linkedinIncluded ||
+    whatsappMessage !== originalValues.whatsappMessage ||
+    whatsappIncluded !== originalValues.whatsappIncluded ||
+    xCaption !== originalValues.xCaption ||
+    xIncluded !== originalValues.xIncluded ||
+    blueskyCaption !== originalValues.blueskyCaption ||
+    blueskyIncluded !== originalValues.blueskyIncluded ||
+    threadsCaption !== originalValues.threadsCaption ||
+    threadsIncluded !== originalValues.threadsIncluded
+  );
+
   useEffect(() => {
     fetchPost();
     fetchConnectedAccounts();
@@ -268,6 +316,30 @@ export default function PostPage() {
 
       setThreadsCaption(data.threadsCaption || "");
       setThreadsIncluded(data.threadsIncluded ?? true);
+
+      // Store original values for change detection
+      setOriginalValues({
+        instagramCaption: data.instagramCaption || "",
+        instagramHashtags: data.instagramHashtags || [],
+        instagramIncluded: data.instagramIncluded ?? true,
+        facebookCaption: data.facebookCaption || "",
+        facebookHashtags: data.facebookHashtags || [],
+        facebookIncluded: data.facebookIncluded ?? true,
+        tiktokCaption: data.tiktokCaption || "",
+        tiktokHashtags: data.tiktokHashtags || [],
+        tiktokIncluded: data.tiktokIncluded ?? true,
+        linkedinCaption: data.linkedinCaption || "",
+        linkedinHashtags: data.linkedinHashtags || [],
+        linkedinIncluded: data.linkedinIncluded ?? true,
+        whatsappMessage: data.whatsappMessage || "",
+        whatsappIncluded: data.whatsappIncluded ?? true,
+        xCaption: data.xCaption || "",
+        xIncluded: data.xIncluded ?? true,
+        blueskyCaption: data.blueskyCaption || "",
+        blueskyIncluded: data.blueskyIncluded ?? true,
+        threadsCaption: data.threadsCaption || "",
+        threadsIncluded: data.threadsIncluded ?? true,
+      });
     } catch {
       toast.error("Failed to load post");
     } finally {
@@ -303,6 +375,29 @@ export default function PostPage() {
           threadsCaption,
           threadsIncluded,
         }),
+      });
+      // Update original values to match current values after successful save
+      setOriginalValues({
+        instagramCaption,
+        instagramHashtags,
+        instagramIncluded,
+        facebookCaption,
+        facebookHashtags,
+        facebookIncluded,
+        tiktokCaption,
+        tiktokHashtags,
+        tiktokIncluded,
+        linkedinCaption,
+        linkedinHashtags,
+        linkedinIncluded,
+        whatsappMessage,
+        whatsappIncluded,
+        xCaption,
+        xIncluded,
+        blueskyCaption,
+        blueskyIncluded,
+        threadsCaption,
+        threadsIncluded,
       });
       toast.success("Changes saved");
     } catch {
@@ -570,7 +665,7 @@ export default function PostPage() {
                 )}
                 <span className="hidden sm:inline ml-1">Regenerate</span>
               </Button>
-              <Button onClick={saveChanges} disabled={isSaving} variant="outline" size="sm">
+              <Button onClick={saveChanges} disabled={!hasChanges || isSaving} variant="outline" size="sm">
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>Save</span>}
               </Button>
               <Button

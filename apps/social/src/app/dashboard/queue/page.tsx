@@ -59,6 +59,10 @@ interface Post {
   tiktokIncluded: boolean;
   linkedinIncluded: boolean;
   whatsappIncluded: boolean;
+  instagramCaption?: string | null;
+  facebookCaption?: string | null;
+  tiktokCaption?: string | null;
+  linkedinCaption?: string | null;
   scheduledFor?: string;
   createdAt: string;
   publishedAt?: string;
@@ -68,6 +72,27 @@ interface Post {
     businessName: string | null;
   };
 }
+
+// Format relative time
+const formatRelativeTime = (dateStr: string) => {
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+};
+
+// Get the first available caption
+const getPostCaption = (post: Post): string | null => {
+  return post.instagramCaption || post.facebookCaption || post.tiktokCaption || post.linkedinCaption || null;
+};
 
 const statusConfig = {
   processing: {
@@ -277,70 +302,106 @@ export default function QueuePage() {
           {filteredPosts.map((post) => {
             const statusInfo = statusConfig[post.status as keyof typeof statusConfig];
             const Icon = statusInfo?.icon || Clock;
+            const caption = getPostCaption(post);
 
             return (
-              <Card key={post.id} className="overflow-hidden">
-                <div className="aspect-square relative bg-gray-100 -mt-px -mx-px">
+              <Card
+                key={post.id}
+                className="overflow-hidden group hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => router.push(`/post/${post.id}`)}
+              >
+                {/* Image with overlay */}
+                <div className="aspect-[4/3] relative bg-gray-100">
                   {post.mediaType === "image" ? (
                     <Image
-                      src={post.mediaUrl}
+                      src={post.thumbnailUrl || post.mediaUrl}
                       alt="Post"
                       fill
-                      className="object-cover"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
                       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />
                   ) : (
                     <video
                       src={post.mediaUrl}
                       className="w-full h-full object-cover"
+                      poster={post.thumbnailUrl || undefined}
                     />
                   )}
-                  <div className="absolute top-2 left-2">
-                    <Badge className={statusInfo?.color}>
+                  {/* Gradient overlay at bottom */}
+                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 to-transparent" />
+                  {/* Status badge */}
+                  <div className="absolute top-3 left-3">
+                    <Badge className={`${statusInfo?.color} shadow-sm`}>
                       <Icon className={`w-3 h-3 mr-1 ${post.status === "processing" ? "animate-spin" : ""}`} />
                       {statusInfo?.label}
                     </Badge>
                   </div>
+                  {/* Platform icons on image */}
+                  <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
+                    {post.instagramIncluded && (
+                      <div className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center">
+                        <Instagram className="w-3.5 h-3.5 text-pink-600" />
+                      </div>
+                    )}
+                    {post.facebookIncluded && (
+                      <div className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center">
+                        <Facebook className="w-3.5 h-3.5 text-blue-600" />
+                      </div>
+                    )}
+                    {post.tiktokIncluded && (
+                      <div className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center">
+                        <TikTokIcon />
+                      </div>
+                    )}
+                    {post.linkedinIncluded && (
+                      <div className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center">
+                        <Linkedin className="w-3.5 h-3.5 text-blue-700" />
+                      </div>
+                    )}
+                    {post.whatsappIncluded && (
+                      <div className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center">
+                        <MessageCircle className="w-3.5 h-3.5 text-green-500" />
+                      </div>
+                    )}
+                  </div>
+                  {/* Time on image */}
+                  <div className="absolute bottom-3 right-3">
+                    <span className="text-xs text-white/90 font-medium">
+                      {formatRelativeTime(post.publishedAt || post.createdAt)}
+                    </span>
+                  </div>
                 </div>
+
                 <CardContent className="p-4">
-                  {/* Profile Badge */}
+                  {/* Profile Badge if multiple profiles */}
                   {post.brandProfile && profiles.length > 1 && (
                     <div className="mb-2">
-                      <Badge variant="outline" className="text-xs">
+                      <Badge variant="outline" className="text-xs font-normal">
                         <Building2 className="w-3 h-3 mr-1" />
                         {post.brandProfile.name || post.brandProfile.businessName}
                       </Badge>
                     </div>
                   )}
-                  <div className="flex items-center gap-2 mb-3">
-                    {post.instagramIncluded && (
-                      <Instagram className="w-4 h-4 text-pink-600" />
-                    )}
-                    {post.facebookIncluded && (
-                      <Facebook className="w-4 h-4 text-blue-600" />
-                    )}
-                    {post.tiktokIncluded && <TikTokIcon />}
-                    {post.linkedinIncluded && (
-                      <Linkedin className="w-4 h-4 text-blue-700" />
-                    )}
-                    {post.whatsappIncluded && (
-                      <MessageCircle className="w-4 h-4 text-green-500" />
-                    )}
-                  </div>
-                  <p className="text-sm text-gray-500 mb-3">
-                    {post.publishedAt
-                      ? `Published ${new Date(post.publishedAt).toLocaleDateString()}`
-                      : `Created ${new Date(post.createdAt).toLocaleDateString()}`}
-                  </p>
-                  <div className="flex gap-2">
+
+                  {/* Caption preview or date */}
+                  {caption ? (
+                    <p className="text-sm text-gray-700 line-clamp-2 mb-3">{caption}</p>
+                  ) : (
+                    <p className="text-sm text-gray-500 mb-3">
+                      {post.status === "processing" ? "Generating caption..." : "No caption"}
+                    </p>
+                  )}
+
+                  {/* Action buttons */}
+                  <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
                     <Button
-                      variant="outline"
+                      variant="default"
                       size="sm"
                       className="flex-1"
                       onClick={() => router.push(`/post/${post.id}`)}
                     >
                       <Eye className="w-4 h-4 mr-1" />
-                      View
+                      {post.status === "pending" ? "Review" : "View"}
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>

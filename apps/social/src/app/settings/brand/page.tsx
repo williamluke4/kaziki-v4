@@ -373,13 +373,15 @@ export default function BrandSettingsPage() {
           </div>
 
           <Tabs defaultValue="identity" className="space-y-6">
-            <TabsList className="w-full flex overflow-x-auto md:grid md:grid-cols-5 gap-1 p-1">
-              <TabsTrigger value="identity" className="flex-shrink-0">Identity</TabsTrigger>
-              <TabsTrigger value="voice" className="flex-shrink-0">Voice & Tone</TabsTrigger>
-              <TabsTrigger value="assets" className="flex-shrink-0">Assets</TabsTrigger>
-              <TabsTrigger value="patterns" className="flex-shrink-0">Patterns</TabsTrigger>
-              <TabsTrigger value="constraints" className="flex-shrink-0">Constraints</TabsTrigger>
-            </TabsList>
+            <div className="-mx-4 px-4 overflow-x-auto">
+              <TabsList className="w-full inline-flex md:grid md:grid-cols-5 gap-1 p-1 min-w-max md:min-w-0">
+                <TabsTrigger value="identity" className="flex-shrink-0">Identity</TabsTrigger>
+                <TabsTrigger value="voice" className="flex-shrink-0">Voice & Tone</TabsTrigger>
+                <TabsTrigger value="assets" className="flex-shrink-0">Assets</TabsTrigger>
+                <TabsTrigger value="patterns" className="flex-shrink-0">Patterns</TabsTrigger>
+                <TabsTrigger value="constraints" className="flex-shrink-0">Constraints</TabsTrigger>
+              </TabsList>
+            </div>
 
             <TabsContent value="identity">
               <Card>
@@ -413,8 +415,17 @@ export default function BrandSettingsPage() {
                   <div className="space-y-2">
                     <Label htmlFor="industry">Industry</Label>
                     <Select
-                      value={selectedProfile.industry}
-                      onValueChange={(value) => updateProfile({ industry: value })}
+                      value={INDUSTRIES.includes(selectedProfile.industry) ? selectedProfile.industry : "Other"}
+                      onValueChange={(value) => {
+                        if (value === "Other") {
+                          // Keep existing custom value or clear it
+                          if (INDUSTRIES.includes(selectedProfile.industry)) {
+                            updateProfile({ industry: "" });
+                          }
+                        } else {
+                          updateProfile({ industry: value });
+                        }
+                      }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select industry" />
@@ -427,6 +438,15 @@ export default function BrandSettingsPage() {
                         ))}
                       </SelectContent>
                     </Select>
+                    {/* Show custom input when "Other" is selected or industry is not in predefined list */}
+                    {(!INDUSTRIES.includes(selectedProfile.industry) || selectedProfile.industry === "Other" || selectedProfile.industry === "") && (
+                      <Input
+                        placeholder="Enter your industry..."
+                        value={selectedProfile.industry === "Other" ? "" : selectedProfile.industry}
+                        onChange={(e) => updateProfile({ industry: e.target.value })}
+                        className="mt-2"
+                      />
+                    )}
                   </div>
 
                   <div className="space-y-2">
