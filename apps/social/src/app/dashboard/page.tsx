@@ -43,6 +43,7 @@ import {
   Image as ImageIcon,
   Video,
   Clock,
+  Check,
   CheckCircle,
   AlertCircle,
   Loader2,
@@ -753,11 +754,9 @@ export default function DashboardPage() {
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 flex items-center justify-center">
                       <Instagram className="w-5 h-5 text-white" />
                     </div>
-                    {includeInstagram && (
-                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                        <CheckCircle className="w-3 h-3 text-white" />
-                      </div>
-                    )}
+                    <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center ${includeInstagram ? 'bg-green-500' : 'bg-slate-300'}`}>
+                      {includeInstagram && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
                   </div>
                   <span className={`text-xs font-medium ${includeInstagram ? "text-slate-900" : "text-slate-400"}`}>
                     Instagram
@@ -774,11 +773,9 @@ export default function DashboardPage() {
                     <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
                       <Facebook className="w-5 h-5 text-white" />
                     </div>
-                    {includeFacebook && (
-                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                        <CheckCircle className="w-3 h-3 text-white" />
-                      </div>
-                    )}
+                    <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center ${includeFacebook ? 'bg-green-500' : 'bg-slate-300'}`}>
+                      {includeFacebook && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
                   </div>
                   <span className={`text-xs font-medium ${includeFacebook ? "text-slate-900" : "text-slate-400"}`}>
                     Facebook
@@ -795,11 +792,9 @@ export default function DashboardPage() {
                     <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center">
                       <TikTokIcon className="w-5 h-5 text-white" />
                     </div>
-                    {includeTiktok && (
-                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                        <CheckCircle className="w-3 h-3 text-white" />
-                      </div>
-                    )}
+                    <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center ${includeTiktok ? 'bg-green-500' : 'bg-slate-300'}`}>
+                      {includeTiktok && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
                   </div>
                   <span className={`text-xs font-medium ${includeTiktok ? "text-slate-900" : "text-slate-400"}`}>
                     TikTok
@@ -816,11 +811,9 @@ export default function DashboardPage() {
                     <div className="w-10 h-10 rounded-full bg-blue-700 flex items-center justify-center">
                       <Linkedin className="w-5 h-5 text-white" />
                     </div>
-                    {includeLinkedin && (
-                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                        <CheckCircle className="w-3 h-3 text-white" />
-                      </div>
-                    )}
+                    <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center ${includeLinkedin ? 'bg-green-500' : 'bg-slate-300'}`}>
+                      {includeLinkedin && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
                   </div>
                   <span className={`text-xs font-medium ${includeLinkedin ? "text-slate-900" : "text-slate-400"}`}>
                     LinkedIn
@@ -839,11 +832,9 @@ export default function DashboardPage() {
                         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                       </svg>
                     </div>
-                    {includeX && (
-                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                        <CheckCircle className="w-3 h-3 text-white" />
-                      </div>
-                    )}
+                    <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center ${includeX ? 'bg-green-500' : 'bg-slate-300'}`}>
+                      {includeX && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
                   </div>
                   <span className={`text-xs font-medium ${includeX ? "text-slate-900" : "text-slate-400"}`}>
                     X
@@ -862,11 +853,9 @@ export default function DashboardPage() {
                         <path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z" />
                       </svg>
                     </div>
-                    {includeBluesky && (
-                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                        <CheckCircle className="w-3 h-3 text-white" />
-                      </div>
-                    )}
+                    <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center ${includeBluesky ? 'bg-green-500' : 'bg-slate-300'}`}>
+                      {includeBluesky && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
                   </div>
                   <span className={`text-xs font-medium ${includeBluesky ? "text-slate-900" : "text-slate-400"}`}>
                     Bluesky
@@ -886,11 +875,9 @@ export default function DashboardPage() {
                         <path d="M16.392 12.876c-.082-2.21-.96-3.894-2.543-4.87-1.357-.837-3.14-1.254-5.305-1.24l-.026 2.12c1.757-.012 3.142.294 4.117.91.85.536 1.41 1.467 1.672 2.773-.78-.376-1.678-.587-2.682-.632-1.486-.065-2.771.333-3.828 1.185-1.108.895-1.678 2.108-1.693 3.607.015 1.557.618 2.816 1.793 3.742 1.068.843 2.42 1.263 4.02 1.248 1.942-.018 3.493-.73 4.614-2.117 1.024-1.267 1.545-2.98 1.549-5.093v-.355l-.018-.073c-.011-.043-.017-.069-.02-.079l-.005-.018-.033-.152c-.091-.35-.177-.655-.312-.934zm-3.59 5.104c-1.118.011-1.996-.23-2.614-.717-.56-.44-.847-1.032-.856-1.76.01-.802.314-1.4.9-1.779.643-.415 1.459-.61 2.43-.58.952.036 1.77.26 2.435.665-.019 1.46-.324 2.553-.91 3.253-.64.768-1.5 1.16-2.558 1.177l.173-.26z" />
                       </svg>
                     </div>
-                    {includeThreads && (
-                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                        <CheckCircle className="w-3 h-3 text-white" />
-                      </div>
-                    )}
+                    <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center ${includeThreads ? 'bg-green-500' : 'bg-slate-300'}`}>
+                      {includeThreads && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
                   </div>
                   <span className={`text-xs font-medium ${includeThreads ? "text-slate-900" : "text-slate-400"}`}>
                     Threads
@@ -907,11 +894,9 @@ export default function DashboardPage() {
                     <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
                       <MessageCircle className="w-5 h-5 text-white" />
                     </div>
-                    {includeWhatsapp && (
-                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                        <CheckCircle className="w-3 h-3 text-white" />
-                      </div>
-                    )}
+                    <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center ${includeWhatsapp ? 'bg-green-500' : 'bg-slate-300'}`}>
+                      {includeWhatsapp && <Check className="w-2.5 h-2.5 text-white" />}
+                    </div>
                   </div>
                   <span className={`text-xs font-medium ${includeWhatsapp ? "text-slate-900" : "text-slate-400"}`}>
                     WhatsApp
