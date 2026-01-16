@@ -44,6 +44,7 @@ import {
   Zap,
   XCircle,
   Building2,
+  ExternalLink,
 } from "lucide-react";
 
 // Tone options for regeneration
@@ -1450,19 +1451,181 @@ export default function PostPage() {
               </CardContent>
             </Card>
 
-            {/* Auto-Publish Coming Soon */}
-            <Card className="border border-gray-200 bg-gray-50/50 opacity-60">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <Send className="w-5 h-5 text-gray-400" />
-                  <span className="text-lg font-semibold text-gray-400">Auto-Publish</span>
-                  <span className="ml-auto text-xs bg-gray-200 text-gray-600 px-2 py-1 rounded">Coming Soon</span>
-                </div>
-                <p className="text-sm text-gray-400">
-                  Automatic publishing to connected social accounts will be available soon. For now, use the copy buttons above to manually post your content.
-                </p>
-              </CardContent>
-            </Card>
+            {/* Auto-Publish Section */}
+            {hasConnectedAccounts && (
+              <Card className="border-2 border-blue-200 bg-blue-50/30">
+                <CardContent className="p-6">
+                  {/* Scheduled Status */}
+                  {post.status === "scheduled" && post.scheduledFor && (
+                    <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <Clock className="w-5 h-5 text-blue-600" />
+                          <div>
+                            <p className="font-medium text-blue-800">Scheduled to publish</p>
+                            <p className="text-sm text-blue-600">
+                              {new Date(post.scheduledFor).toLocaleString()} ({countdown})
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={cancelSchedule}
+                          disabled={isCancelling}
+                          className="text-red-600 hover:text-red-700"
+                        >
+                          {isCancelling ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <>
+                              <XCircle className="w-4 h-4 mr-1" />
+                              Cancel
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Published Status */}
+                  {post.status === "published" && (
+                    <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
+                      <Check className="w-5 h-5 text-green-600" />
+                      <div>
+                        <p className="font-medium text-green-800">Published</p>
+                        <p className="text-sm text-green-600">This post has been published to your accounts</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Publish Controls */}
+                  {(post.status === "ready" || post.status === "pending") && (
+                    <>
+                      <div className="flex items-center gap-2 mb-4">
+                        <Send className="w-5 h-5 text-blue-600" />
+                        <span className="text-lg font-semibold">Publish to Your Accounts</span>
+                      </div>
+
+                      {/* Schedule Options */}
+                      <div className="space-y-3 mb-4">
+                        <button
+                          onClick={() => setScheduleOption("now")}
+                          className={`w-full p-3 rounded-lg border-2 text-left transition-all flex items-center gap-3 ${
+                            scheduleOption === "now"
+                              ? "border-blue-500 bg-blue-50"
+                              : "border-gray-200 hover:border-gray-300"
+                          }`}
+                        >
+                          <Zap className="w-5 h-5 text-blue-600" />
+                          <div>
+                            <p className="font-medium">Publish Now</p>
+                            <p className="text-xs text-gray-500">Post immediately to selected platforms</p>
+                          </div>
+                        </button>
+
+                        <button
+                          onClick={() => setScheduleOption("best")}
+                          className={`w-full p-3 rounded-lg border-2 text-left transition-all flex items-center gap-3 ${
+                            scheduleOption === "best"
+                              ? "border-blue-500 bg-blue-50"
+                              : "border-gray-200 hover:border-gray-300"
+                          }`}
+                        >
+                          <Sparkles className="w-5 h-5 text-purple-600" />
+                          <div>
+                            <p className="font-medium">Best Time</p>
+                            <p className="text-xs text-gray-500">Schedule for optimal engagement</p>
+                          </div>
+                        </button>
+
+                        <button
+                          onClick={() => setScheduleOption("custom")}
+                          className={`w-full p-3 rounded-lg border-2 text-left transition-all flex items-center gap-3 ${
+                            scheduleOption === "custom"
+                              ? "border-blue-500 bg-blue-50"
+                              : "border-gray-200 hover:border-gray-300"
+                          }`}
+                        >
+                          <Calendar className="w-5 h-5 text-green-600" />
+                          <div>
+                            <p className="font-medium">Schedule</p>
+                            <p className="text-xs text-gray-500">Choose a specific date and time</p>
+                          </div>
+                        </button>
+                      </div>
+
+                      {scheduleOption === "custom" && (
+                        <div className="mb-4">
+                          <input
+                            type="datetime-local"
+                            value={customDateTime}
+                            onChange={(e) => setCustomDateTime(e.target.value)}
+                            min={new Date().toISOString().slice(0, 16)}
+                            className="w-full p-3 border rounded-lg"
+                          />
+                        </div>
+                      )}
+
+                      {/* Publish Button */}
+                      <Button
+                        size="lg"
+                        className="w-full h-14 text-lg font-semibold"
+                        onClick={handlePublish}
+                        disabled={
+                          isPublishing ||
+                          includedPlatforms.length === 0 ||
+                          (scheduleOption === "custom" && !customDateTime)
+                        }
+                      >
+                        {isPublishing ? (
+                          <>
+                            <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                            {scheduleOption === "now" ? "Publishing..." : "Scheduling..."}
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-5 h-5 mr-2" />
+                            {scheduleOption === "now"
+                              ? "Publish Now"
+                              : scheduleOption === "best"
+                              ? "Schedule for Best Time"
+                              : "Schedule Post"}
+                          </>
+                        )}
+                      </Button>
+
+                      <p className="text-sm text-center text-gray-500 mt-3">
+                        Publishing to {includedPlatforms.length} platform{includedPlatforms.length !== 1 ? "s" : ""}
+                      </p>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
+            {/* No Connected Accounts Notice */}
+            {!hasConnectedAccounts && (
+              <Card className="border border-amber-200 bg-amber-50/50">
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Send className="w-5 h-5 text-amber-600" />
+                    <span className="text-lg font-semibold text-amber-800">Auto-Publish</span>
+                  </div>
+                  <p className="text-sm text-amber-700 mb-4">
+                    Connect your social accounts to enable automatic publishing. For now, use the copy buttons above to manually post your content.
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => router.push("/settings/accounts")}
+                  >
+                    <ExternalLink className="w-4 h-4 mr-1" />
+                    Connect Accounts
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </div>
       </div>
