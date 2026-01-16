@@ -1,0 +1,208 @@
+{
+  "name": "Process Upload v9 - Fresh",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "process-upload",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "id": "webhook-trigger"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://social.kaziki.app/api/internal/brand/{{ $json.body.user_id }}?profileId={{ $json.body.brand_profile_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "name": "Get Brand Context",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 200],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3ObHDcVHgAGBG1FX",
+          "name": "Internal API Key"
+        }
+      },
+      "id": "get-brand-context"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://social.kaziki.app/api/internal/media",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"mediaKey\": \"{{ $('Webhook').item.json.body.media_key }}\", \"expiresIn\": 3600}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Get Signed URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 400],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3ObHDcVHgAGBG1FX",
+          "name": "Internal API Key"
+        }
+      },
+      "id": "get-signed-url"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "chooseBranchMode": "waitForAll",
+        "output": "empty",
+        "options": {}
+      },
+      "name": "Wait For Both",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [680, 300],
+      "id": "merge-wait"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const webhookData = $('Webhook').first().json.body;\nconst brandData = $('Get Brand Context').first().json;\nconst signedUrlData = $('Get Signed URL').first().json;\n\nconst imageUrl = signedUrlData.signedUrl || '';\nconst hasMedia = !!imageUrl;\nconst mediaType = webhookData.media_type || 'image';\nconst isVideo = mediaType === 'video';\n\nconst systemPrompt = `You are a social media expert creating captions for user photos/videos. Create engaging, platform-optimized content.\n\nRules:\n- Instagram: Hook under 125 chars, 3-5 hashtags at end\n- Facebook: 40-80 chars optimal, 0-1 hashtags\n- TikTok: Only for videos, hook-first, 3-5 hashtags\n- LinkedIn: Professional tone, 3-5 industry hashtags\n- WhatsApp: Marketing message with [LINK] placeholder\n- X/Twitter: Under 280 chars, 1-2 hashtags inline\n- Bluesky: Under 300 chars, authentic tone\n- Threads: Under 500 chars, conversational`;\n\nlet brandContext = '';\nif (brandData && brandData.businessName) {\n  brandContext = `Brand: ${brandData.businessName}\\n`;\n  if (brandData.location) brandContext += `Location: ${brandData.location}\\n`;\n  if (brandData.industry) brandContext += `Industry: ${brandData.industry}\\n`;\n  if (brandData.primaryTone) brandContext += `Tone: ${brandData.primaryTone}\\n`;\n  if (brandData.description) brandContext += `About: ${brandData.description.substring(0, 300)}\\n`;\n} else {\n  brandContext = 'No brand profile - create broadly appealing content.';\n}\n\nconst userContext = webhookData.user_context ? `User instructions: ${webhookData.user_context}` : '';\n\nconst tiktokLine = isVideo \n  ? '\"tiktok\": {\"caption\": \"hook caption\", \"hashtags\": [\"trending\"]},'\n  : '';\n\nconst promptText = `Create social media posts for this ${mediaType}.\\n\\n${brandContext}${userContext}\\n\\nRespond with JSON only:\\n{\\n  \"imageAnalysis\": \"Brief description\",\\n  \"instagram\": {\"caption\": \"caption with hashtags\", \"hashtags\": [\"tag1\"]},\\n  \"facebook\": {\"caption\": \"caption\", \"hashtags\": []},\\n  ${isVideo ? '\"tiktok\": {\"caption\": \"caption\", \"hashtags\": [\"tag1\"]},' : ''}\\n  \"linkedin\": {\"caption\": \"professional caption\", \"hashtags\": [\"industry\"]},\\n  \"whatsapp\": {\"message\": \"message with [LINK]\"},\\n  \"x\": {\"caption\": \"short caption\", \"hashtags\": []},\\n  \"bluesky\": {\"caption\": \"authentic caption\"},\\n  \"threads\": {\"caption\": \"conversational caption\", \"hashtags\": []}\\n}`;\n\nlet claudeMessages;\nif (hasMedia) {\n  claudeMessages = [{\n    role: 'user',\n    content: [\n      { type: 'image', source: { type: 'url', url: imageUrl } },\n      { type: 'text', text: promptText }\n    ]\n  }];\n} else {\n  claudeMessages = [{\n    role: 'user',\n    content: promptText\n  }];\n}\n\nconst claudeBody = {\n  model: 'claude-sonnet-4-5-20250514',\n  max_tokens: 2500,\n  system: systemPrompt,\n  messages: claudeMessages\n};\n\nreturn {\n  json: {\n    postId: webhookData.post_id,\n    userId: webhookData.user_id,\n    mediaType,\n    isVideo,\n    hasMedia,\n    imageUrl,\n    claudeBody: JSON.stringify(claudeBody)\n  }\n};"
+      },
+      "name": "Prepare Claude Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300],
+      "id": "prepare-claude"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.claudeBody }}",
+        "options": {}
+      },
+      "name": "Call Claude API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Wqd9o2LRWgi5t4pp",
+          "name": "Anthropic API Key"
+        }
+      },
+      "id": "call-claude"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const response = $('Call Claude API').first().json;\nconst prepData = $('Prepare Claude Request').first().json;\n\nlet content = response?.content?.[0]?.text || '';\nlet posts;\ntry {\n  let jsonStr = content;\n  if (content.includes('```json')) jsonStr = content.split('```json')[1].split('```')[0];\n  else if (content.includes('```')) jsonStr = content.split('```')[1].split('```')[0];\n  posts = JSON.parse(jsonStr.trim());\n} catch (e) {\n  posts = {\n    imageAnalysis: 'Parse error: ' + e.message,\n    instagram: {caption: '', hashtags: []},\n    facebook: {caption: '', hashtags: []},\n    linkedin: {caption: '', hashtags: []},\n    whatsapp: {message: ''},\n    x: {caption: '', hashtags: []},\n    bluesky: {caption: ''},\n    threads: {caption: '', hashtags: []}\n  };\n}\n\nconst updatePayload = {\n  status: 'ready',\n  imageAnalysis: posts.imageAnalysis || '',\n  instagramCaption: posts.instagram?.caption || '',\n  instagramHashtags: posts.instagram?.hashtags || [],\n  facebookCaption: posts.facebook?.caption || '',\n  facebookHashtags: posts.facebook?.hashtags || [],\n  tiktokCaption: prepData.isVideo ? (posts.tiktok?.caption || '') : '',\n  tiktokHashtags: prepData.isVideo ? (posts.tiktok?.hashtags || []) : [],\n  tiktokIncluded: prepData.isVideo,\n  linkedinCaption: posts.linkedin?.caption || '',\n  linkedinHashtags: posts.linkedin?.hashtags || [],\n  whatsappMessage: posts.whatsapp?.message || '',\n  xCaption: posts.x?.caption || '',\n  blueskyCaption: posts.bluesky?.caption || '',\n  threadsCaption: posts.threads?.caption || ''\n};\n\nreturn {\n  json: {\n    postId: prepData.postId,\n    isVideo: prepData.isVideo,\n    updatePayload\n  }\n};"
+      },
+      "name": "Parse Claude Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 300],
+      "id": "parse-response"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://social.kaziki.app/api/internal/posts/{{ $json.postId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.updatePayload) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Update Post in DB",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "3ObHDcVHgAGBG1FX",
+          "name": "Internal API Key"
+        }
+      },
+      "id": "update-post"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"success\": true, \"postId\": \"{{ $('Webhook').first().json.body.post_id }}\"}"
+      },
+      "name": "Send Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1780, 300],
+      "id": "send-response"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {"node": "Get Brand Context", "type": "main", "index": 0},
+          {"node": "Get Signed URL", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Get Brand Context": {
+      "main": [[{"node": "Wait For Both", "type": "main", "index": 0}]]
+    },
+    "Get Signed URL": {
+      "main": [[{"node": "Wait For Both", "type": "main", "index": 1}]]
+    },
+    "Wait For Both": {
+      "main": [[{"node": "Prepare Claude Request", "type": "main", "index": 0}]]
+    },
+    "Prepare Claude Request": {
+      "main": [[{"node": "Call Claude API", "type": "main", "index": 0}]]
+    },
+    "Call Claude API": {
+      "main": [[{"node": "Parse Claude Response", "type": "main", "index": 0}]]
+    },
+    "Parse Claude Response": {
+      "main": [[{"node": "Update Post in DB", "type": "main", "index": 0}]]
+    },
+    "Update Post in DB": {
+      "main": [[{"node": "Send Response", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -212,7 +212,7 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
         <div>
           <h1 className="text-2xl font-bold">
             <span className="text-gray-900">Hi </span>
-            <span className="text-blue-600">{viewingAsUser ? viewingAsUser.name : user.name}</span>
+            <span className="text-blue-600">{(viewingAsUser ? viewingAsUser.name : user.name).split(' ')[0]}</span>
           </h1>
           <p className="text-slate-500">Here&apos;s what needs doing today</p>
         </div>

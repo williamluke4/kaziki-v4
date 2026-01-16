@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
         }
       })
 
-      // Create onboarding tasks for the admin
+      // Create onboarding tasks assigned to the Admin department
       const today = startOfDay(new Date())
       const onboardingTasks = [
         {
@@ -146,8 +146,8 @@ export async function POST(request: NextRequest) {
             description: taskData.description,
             organisationId: org.id,
             routineId: onboardingRoutine.id,
-            assignedToType: 'user',
-            assignedToUserId: adminUser.id,
+            assignedToType: 'department',
+            assignedToDepartmentId: adminDepartment.id,
             recurrence: { type: 'once', sortOrder: taskData.sortOrder },
             scheduledTimes: [],
           }
