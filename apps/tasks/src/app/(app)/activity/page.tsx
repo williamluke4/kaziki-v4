@@ -42,7 +42,7 @@ interface CalendarEvent {
   createdAt: string
 }
 
-const ACTION_ICONS: Record<string, React.ReactNode> = {
+const ACTION_ICONS: Record<string, JSX.Element> = {
   task_completed: <CheckCircle className="w-4 h-4 text-green-500" />,
   task_created: <Plus className="w-4 h-4 text-blue-500" />,
   task_deleted: <Trash2 className="w-4 h-4 text-red-500" />,

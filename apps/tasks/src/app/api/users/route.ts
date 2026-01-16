@@ -42,17 +42,21 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      data: users.map((user: { id: string; name: string; email: string | null; role: string; permissions: unknown; pinHash: string | null; passwordHash: string | null; inviteToken: string | null; departments: { department: { id: string; name: string } }[]; createdAt: Date }) => ({
-        ...user,
-        pinHash: undefined, // Don't expose hash
-        passwordHash: undefined, // Don't expose hash
-        inviteToken: undefined, // Don't expose token in list
-        isPending: !user.pinHash && !user.passwordHash, // User hasn't set credentials yet
-        departments: user.departments.map((d: { department: { id: string; name: string } }) => ({
-          id: d.department.id,
-          name: d.department.name
-        }))
-      }))
+      data: users.map((user: { id: string; name: string; email: string | null; role: string; permissions: unknown; pinHash: string | null; passwordHash: string | null; inviteToken: string | null; departments: { department: { id: string; name: string } }[]; createdAt: Date }) => {
+        const isPending = !user.pinHash && !user.passwordHash
+        return {
+          ...user,
+          pinHash: undefined, // Don't expose hash
+          passwordHash: undefined, // Don't expose hash
+          // Include inviteToken for pending users so admins can re-copy the link
+          inviteToken: isPending ? user.inviteToken : undefined,
+          isPending,
+          departments: user.departments.map((d: { department: { id: string; name: string } }) => ({
+            id: d.department.id,
+            name: d.department.name
+          }))
+        }
+      })
     })
   } catch (error) {
     console.error('Get users error:', error)
