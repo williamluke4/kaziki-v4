@@ -15,19 +15,39 @@ export async function GET(request: NextRequest) {
     const users = await prisma.user.findMany({
       where: {
         organisationId,
-        isActive: true
+        isActive: true,
+        // Only include users who have set up their credentials (not pending)
+        OR: [
+          { pinHash: { not: null } },
+          { passwordHash: { not: null } }
+        ]
       },
       select: {
         id: true,
-        name: true
+        name: true,
+        email: true,
+        role: true,
+        passwordHash: true
       },
       orderBy: { name: 'asc' },
       take: 20
     })
 
+    // Map users to include isAdmin flag and remove sensitive data
+    const mappedUsers = users.map(user => {
+      const isAdmin = user.role === 'admin' && user.passwordHash !== null
+      return {
+        id: user.id,
+        name: user.name,
+        isAdmin,
+        // Only include email for admin users (needed for password login)
+        email: isAdmin ? user.email : undefined
+      }
+    })
+
     return NextResponse.json({
       success: true,
-      data: users
+      data: mappedUsers
     })
   } catch (error) {
     console.error('Get recent users error:', error)

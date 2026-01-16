@@ -10,7 +10,12 @@ import { PinPad } from '@/components/pin-pad'
 interface User {
   id: string
   name: string
+  isAdmin?: boolean
+  email?: string
 }
+
+// Helper to get first name
+const getFirstName = (fullName: string) => fullName.split(' ')[0]
 
 interface DeviceData {
   organisationId: string
@@ -18,7 +23,7 @@ interface DeviceData {
   recentUsers: User[]
 }
 
-type Step = 'device-check' | 'user-select' | 'pin' | 'admin-login' | 'org-select' | 'social-login'
+type Step = 'device-check' | 'user-select' | 'pin' | 'user-password' | 'admin-login' | 'org-select' | 'social-login'
 
 interface Organisation {
   id: string
@@ -43,6 +48,9 @@ export default function LoginPage() {
   // Social login state
   const [socialEmail, setSocialEmail] = useState('')
   const [socialPassword, setSocialPassword] = useState('')
+
+  // User password state (for admin users selected from tile)
+  const [userPassword, setUserPassword] = useState('')
 
   useEffect(() => {
     // Check if device has org data
@@ -69,7 +77,12 @@ export default function LoginPage() {
 
   const handleUserSelect = (user: User) => {
     setSelectedUser(user)
-    setStep('pin')
+    // Admin users go to password entry, regular users go to PIN entry
+    if (user.isAdmin) {
+      setStep('user-password')
+    } else {
+      setStep('pin')
+    }
   }
 
   const handlePinComplete = async (pin: string) => {
@@ -226,6 +239,53 @@ export default function LoginPage() {
         organisationName: data.data.organisation.name,
         recentUsers: [{ id: data.data.user.id, name: data.data.user.name }]
       }))
+
+      router.push('/dashboard')
+    } catch {
+      setError('Something went wrong. Please try again.')
+      setIsLoading(false)
+    }
+  }
+
+  // Handler for admin user selected from tile (password login)
+  const handleUserPasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selectedUser || !selectedUser.email) return
+
+    setIsLoading(true)
+    setError('')
+
+    try {
+      const response = await fetch('/api/auth/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: selectedUser.email,
+          password: userPassword,
+          organisationId: deviceData?.organisationId
+        })
+      })
+
+      const data = await response.json()
+
+      if (!data.success) {
+        setError(data.error || 'Invalid password')
+        setIsLoading(false)
+        return
+      }
+
+      // Update recent users in localStorage
+      if (deviceData) {
+        const recentUsers = [
+          { id: selectedUser.id, name: selectedUser.name },
+          ...deviceData.recentUsers.filter(u => u.id !== selectedUser.id)
+        ].slice(0, 10)
+
+        localStorage.setItem('kaziki-device', JSON.stringify({
+          ...deviceData,
+          recentUsers
+        }))
+      }
 
       router.push('/dashboard')
     } catch {
@@ -439,6 +499,58 @@ export default function LoginPage() {
     )
   }
 
+  // Password entry for admin users selected from tile
+  if (step === 'user-password' && selectedUser) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
+          </div>
+
+          <div className="bg-white rounded-lg border border-slate-200 p-8">
+            <div className="text-center mb-6">
+              <p className="text-xl text-slate-600">Hi {getFirstName(selectedUser.name)}</p>
+            </div>
+
+            <form onSubmit={handleUserPasswordLogin} className="space-y-4">
+              <div>
+                <label className="text-sm font-medium text-slate-700">Password</label>
+                <Input
+                  type="password"
+                  value={userPassword}
+                  onChange={(e) => setUserPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="mt-1"
+                  autoFocus
+                />
+              </div>
+
+              {error && <p className="text-red-500 text-sm">{error}</p>}
+
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? 'Logging in...' : 'Log in'}
+              </Button>
+            </form>
+
+            <Button
+              variant="ghost"
+              className="w-full mt-4"
+              onClick={() => {
+                setSelectedUser(null)
+                setUserPassword('')
+                setStep('user-select')
+                setError('')
+              }}
+            >
+              Back
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   // PIN entry
   if (step === 'pin' && selectedUser) {
     return (
@@ -450,7 +562,7 @@ export default function LoginPage() {
 
           <div className="bg-white rounded-lg border border-slate-200 p-8">
             <div className="text-center mb-6">
-              <p className="text-xl text-slate-600">Hi {selectedUser.name}</p>
+              <p className="text-xl text-slate-600">Hi {getFirstName(selectedUser.name)}</p>
             </div>
 
             <PinPad
