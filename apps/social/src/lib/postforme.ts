@@ -39,6 +39,13 @@ const PLATFORM_PERMISSIONS: Record<string, string[] | undefined> = {
   pinterest: undefined,
 };
 
+// Platform-specific connection types (for Meta platforms)
+const PLATFORM_CONNECTION_TYPE: Record<string, string | undefined> = {
+  instagram: "instagram", // Use "instagram" for Login with Instagram, "facebook" for Login with Facebook
+  facebook: "facebook",
+  threads: "instagram", // Threads uses Instagram login
+};
+
 export async function generateAuthUrl(
   platform: string,
   userId: string
@@ -56,6 +63,12 @@ export async function generateAuthUrl(
   const permissions = PLATFORM_PERMISSIONS[platform];
   if (permissions) {
     body.permissions = permissions;
+  }
+
+  // Add connection_type for Meta platforms (Instagram, Facebook, Threads)
+  const connectionType = PLATFORM_CONNECTION_TYPE[platform];
+  if (connectionType) {
+    body.connection_type = connectionType;
   }
 
   console.log(`Generating auth URL for ${platform}:`, JSON.stringify(body));
