@@ -14,12 +14,12 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Kaziki Tasks",
+  title: "Kaziki",
   description: "Kaziki gives hospitality teams and facilities managers a simple way to assign recurring tasks, track who did what, and switch between operational modes.",
-  applicationName: "Kaziki Tasks",
+  applicationName: "Kaziki",
   appleWebApp: {
     capable: true,
-    title: "Kaziki Tasks",
+    title: "Kaziki",
     statusBarStyle: "default",
   },
 };

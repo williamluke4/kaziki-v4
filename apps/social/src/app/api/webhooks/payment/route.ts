@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { sendWhatsAppMessage } from "@/lib/twilio";
 
-// Credit packages configuration (must match purchase route)
+// Credit packages configuration (must match purchase route, prices in USD)
 const CREDIT_PACKAGES = {
-  starter: { credits: 10, priceZAR: 99 },
-  growth: { credits: 25, priceZAR: 199 },
-  scale: { credits: 50, priceZAR: 349 },
+  starter: { credits: 10, priceUSD: 5 },
+  growth: { credits: 25, priceUSD: 10 },
+  scale: { credits: 50, priceUSD: 20 },
 };
 
 /**

@@ -64,9 +64,8 @@ function KazikiMainLanding() {
             </Link>
 
             {/* Kaziki Gate */}
-            <Link
-              href="https://gate.kaziki.app"
-              className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-lg transition-all group"
+            <div
+              className="bg-white p-6 rounded-xl border shadow-sm opacity-75"
             >
               <svg className="w-10 h-10 text-amber-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
@@ -75,10 +74,10 @@ function KazikiMainLanding() {
               <p className="text-slate-600 mb-4">
                 Visitor management and package receiving for properties, estates, and organizations.
               </p>
-              <span className="text-amber-600 font-medium group-hover:underline">
-                Learn more →
+              <span className="text-amber-500 font-medium">
+                Coming soon
               </span>
-            </Link>
+            </div>
           </div>
         </section>
 
@@ -102,7 +101,7 @@ function KazikiMainLanding() {
           <div className="flex gap-6 text-slate-500">
             <Link href="https://tasks.kaziki.app" className="hover:text-slate-900">Tasks</Link>
             <Link href="https://social.kaziki.app" className="hover:text-slate-900">Social</Link>
-            <Link href="https://gate.kaziki.app" className="hover:text-slate-900">Gate</Link>
+            <span className="text-slate-400">Gate (Coming soon)</span>
           </div>
         </div>
       </footer>

@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { sendWhatsAppMessage } from "@/lib/twilio";
 
-// Credit packages configuration
+// Credit packages configuration (prices in USD)
 const CREDIT_PACKAGES = {
-  starter: { credits: 10, priceZAR: 99 },
-  growth: { credits: 25, priceZAR: 199 },
-  scale: { credits: 50, priceZAR: 349 },
+  starter: { credits: 10, priceUSD: 5 },
+  growth: { credits: 25, priceUSD: 10 },
+  scale: { credits: 50, priceUSD: 20 },
 };
 
 export async function POST(request: NextRequest) {
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
             userId: user.id,
             amount: pkg.credits,
             type: "top_up",
-            description: `${packageId} package - ${pkg.credits} credits (R${pkg.priceZAR})`,
+            description: `${packageId} package - ${pkg.credits} credits ($${pkg.priceUSD})`,
           },
         }),
       ]);
@@ -135,11 +135,11 @@ You're ready to start creating posts - just send me a photo!`
     //   mode: 'payment',
     //   line_items: [{
     //     price_data: {
-    //       currency: 'zar',
+    //       currency: 'usd',
     //       product_data: {
     //         name: `${pkg.credits} Kaziki Credits`,
     //       },
-    //       unit_amount: pkg.priceZAR * 100, // In cents
+    //       unit_amount: pkg.priceUSD * 100, // In cents
     //     },
     //     quantity: 1,
     //   }],
