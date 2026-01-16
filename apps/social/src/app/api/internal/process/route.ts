@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
-import { generatePosts, reviewPosts, BrandContext } from "@/lib/claude";
 import { getSignedMediaUrl } from "@/lib/storage";
 import { sendWhatsAppWithMedia, sendWhatsAppMessage, formatPostsForWhatsApp } from "@/lib/twilio";
 
 /**
  * Internal API to process uploads and generate AI content
- * Called after upload to generate captions for all platforms
+ * Calls n8n workflow for two-stage AI generation (Sonnet) + verification (Opus)
  */
 export async function POST(request: NextRequest) {
   // Verify internal API key
@@ -17,17 +16,14 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { post_id, user_id, brand_profile_id, media_key, tone, user_context, platforms, phone_number } = body;
+    const { post_id, user_id, brand_profile_id, media_key, media_type, tone, user_context, platforms, phone_number } = body;
 
     console.log(`[Process] Starting processing for post ${post_id}`);
 
-    // 1. Fetch the post, user, and brand profile data
-    const [post, user, brandProfile] = await Promise.all([
+    // 1. Fetch the post and user data
+    const [post, user] = await Promise.all([
       prisma.post.findUnique({ where: { id: post_id } }),
       prisma.user.findUnique({ where: { id: user_id } }),
-      brand_profile_id
-        ? prisma.brandProfile.findUnique({ where: { id: brand_profile_id } })
-        : null,
     ]);
 
     if (!post || !user) {
@@ -35,138 +31,82 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Post or user not found" }, { status: 404 });
     }
 
-    // 2. Get signed URL for the media
-    const signedUrl = await getSignedMediaUrl(media_key, 3600);
-    console.log(`[Process] Got signed URL for media`);
-
-    // 3. Fetch the image and convert to base64
-    const imageResponse = await fetch(signedUrl);
-    if (!imageResponse.ok) {
-      throw new Error(`Failed to fetch image: ${imageResponse.status}`);
-    }
-    const imageBuffer = await imageResponse.arrayBuffer();
-    const imageBase64 = Buffer.from(imageBuffer).toString("base64");
-    console.log(`[Process] Fetched and encoded image (${Math.round(imageBuffer.byteLength / 1024)}KB)`);
-
-    // 4. Build brand context from the specific brand profile
-    const brandContext: BrandContext | null = brandProfile
-      ? {
-          businessName: brandProfile.businessName || undefined,
-          description: brandProfile.description || undefined,
-          location: brandProfile.location || undefined,
-          industry: brandProfile.industry || undefined,
-          primaryTone: tone || brandProfile.primaryTone || "broadly_appealing",
-          toneModifiers: brandProfile.toneModifiers || [],
-          languages: brandProfile.languages || [],
-          languageStyle: brandProfile.languageStyle || undefined,
-          noGoTopics: brandProfile.noGoTopics || [],
-          learnedPhrases: brandProfile.learnedPhrases || [],
-          learnedHashtags: brandProfile.learnedHashtags || [],
-          emojiStyle: brandProfile.emojiStyle || undefined,
-        }
-      : tone && tone !== "broadly_appealing"
-        ? { primaryTone: tone }
-        : null;
-
-    // Add user context if provided
-    if (user_context && brandContext) {
-      (brandContext as any).userContext = user_context;
-    }
-
-    console.log(`[Process] Brand context: ${brandContext ? brandContext.primaryTone : "none (broadly appealing)"}`);
-
-    // 5. Generate posts using Claude
-    console.log(`[Process] Calling Claude for content generation...`);
-    const generatedPosts = await generatePosts(imageBase64, brandContext);
-    console.log(`[Process] Generated posts, image analysis: "${generatedPosts.imageAnalysis?.substring(0, 50)}..."`);
-
-    // 6. Review posts (optional quality check)
-    console.log(`[Process] Calling Claude for quality review...`);
-    const reviewedPosts = await reviewPosts(imageBase64, generatedPosts, brandContext);
-    console.log(`[Process] Review complete`);
-
-    // 7. Update the post with generated content
-    const updateData: any = {
-      status: "pending",
-      imageAnalysis: generatedPosts.imageAnalysis,
+    // 2. Call n8n webhook for AI processing (two-stage: generation + verification)
+    const n8nPayload = {
+      post_id,
+      user_id,
+      brand_profile_id,
+      media_key,
+      media_type: media_type || "image",
+      user_context: user_context || null,
+      tone: tone || "broadly_appealing",
     };
 
-    // Instagram
-    if (platforms?.instagram !== false) {
-      updateData.instagramCaption = reviewedPosts.instagram?.caption || generatedPosts.instagram.caption;
-      updateData.instagramHashtags = reviewedPosts.instagram?.hashtags || generatedPosts.instagram.hashtags;
-    }
+    console.log(`[Process] Calling n8n workflow...`);
 
-    // Facebook
-    if (platforms?.facebook !== false) {
-      updateData.facebookCaption = reviewedPosts.facebook?.caption || generatedPosts.facebook.caption;
-      updateData.facebookHashtags = reviewedPosts.facebook?.hashtags || generatedPosts.facebook.hashtags;
-    }
-
-    // TikTok (video only)
-    if (platforms?.tiktok !== false && generatedPosts.tiktok) {
-      updateData.tiktokCaption = reviewedPosts.tiktok?.caption || generatedPosts.tiktok?.caption;
-      updateData.tiktokHashtags = reviewedPosts.tiktok?.hashtags || generatedPosts.tiktok?.hashtags;
-    }
-
-    // LinkedIn
-    if (platforms?.linkedin !== false && generatedPosts.linkedin) {
-      updateData.linkedinCaption = (reviewedPosts as any).linkedin?.caption || generatedPosts.linkedin.caption;
-      updateData.linkedinHashtags = (reviewedPosts as any).linkedin?.hashtags || generatedPosts.linkedin.hashtags;
-    }
-
-    // WhatsApp
-    if (platforms?.whatsapp !== false && generatedPosts.whatsapp) {
-      updateData.whatsappMessage = (reviewedPosts as any).whatsapp?.message || generatedPosts.whatsapp.message;
-    }
-
-    await prisma.post.update({
-      where: { id: post_id },
-      data: updateData,
+    const n8nResponse = await fetch("https://n8n.kaziki.app/webhook/process-upload", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(n8nPayload),
     });
 
-    console.log(`[Process] Post updated with generated content`);
+    if (!n8nResponse.ok) {
+      const errorText = await n8nResponse.text();
+      console.error(`[Process] n8n webhook failed: ${n8nResponse.status} - ${errorText}`);
+      throw new Error(`n8n webhook failed: ${n8nResponse.status}`);
+    }
 
-    // 8. If this came from WhatsApp, send preview back
+    const n8nResult = await n8nResponse.json();
+    console.log(`[Process] n8n workflow completed:`, n8nResult);
+
+    // 3. If this came from WhatsApp, send preview back
     if (phone_number) {
       try {
-        const userBalance = Number(user.creditBalance) || 0;
-        const cost = Number(post.estimatedCost) || 0.25;
+        // Fetch the updated post to get the generated content
+        const updatedPost = await prisma.post.findUnique({ where: { id: post_id } });
 
-        // Send image preview
-        await sendWhatsAppWithMedia(phone_number, "Here's your photo:", signedUrl);
+        if (updatedPost) {
+          const signedUrl = await getSignedMediaUrl(media_key, 3600);
+          const userBalance = Number(user.creditBalance) || 0;
+          const cost = Number(post.estimatedCost) || 0.25;
 
-        // Format and send captions
-        const formattedPosts = formatPostsForWhatsApp(
-          {
-            instagram: {
-              caption: updateData.instagramCaption || "",
-              hashtags: updateData.instagramHashtags || [],
-            },
-            facebook: {
-              caption: updateData.facebookCaption || "",
-              hashtags: updateData.facebookHashtags || [],
-            },
-            tiktok: {
-              caption: updateData.tiktokCaption || "",
-              hashtags: updateData.tiktokHashtags || [],
-            },
-            linkedin: updateData.linkedinCaption
-              ? {
-                  caption: updateData.linkedinCaption,
-                  hashtags: updateData.linkedinHashtags || [],
-                }
-              : undefined,
-            whatsapp: updateData.whatsappMessage
-              ? { message: updateData.whatsappMessage }
-              : undefined,
-          },
-          cost,
-          userBalance
-        );
+          // Send image preview
+          await sendWhatsAppWithMedia(phone_number, "Here's your photo:", signedUrl);
 
-        await sendWhatsAppMessage(phone_number, formattedPosts);
-        console.log(`[Process] Sent WhatsApp preview to ${phone_number}`);
+          // Format and send captions
+          const formattedPosts = formatPostsForWhatsApp(
+            {
+              instagram: {
+                caption: updatedPost.instagramCaption || "",
+                hashtags: updatedPost.instagramHashtags as string[] || [],
+              },
+              facebook: {
+                caption: updatedPost.facebookCaption || "",
+                hashtags: updatedPost.facebookHashtags as string[] || [],
+              },
+              tiktok: {
+                caption: updatedPost.tiktokCaption || "",
+                hashtags: updatedPost.tiktokHashtags as string[] || [],
+              },
+              linkedin: updatedPost.linkedinCaption
+                ? {
+                    caption: updatedPost.linkedinCaption,
+                    hashtags: updatedPost.linkedinHashtags as string[] || [],
+                  }
+                : undefined,
+              whatsapp: updatedPost.whatsappMessage
+                ? { message: updatedPost.whatsappMessage }
+                : undefined,
+            },
+            cost,
+            userBalance
+          );
+
+          await sendWhatsAppMessage(phone_number, formattedPosts);
+          console.log(`[Process] Sent WhatsApp preview to ${phone_number}`);
+        }
       } catch (whatsappError) {
         console.error(`[Process] Failed to send WhatsApp preview:`, whatsappError);
         // Don't fail the whole process if WhatsApp fails
@@ -176,17 +116,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       postId: post_id,
-      imageAnalysis: generatedPosts.imageAnalysis,
+      n8nResult,
     });
   } catch (error) {
     console.error("[Process] Error processing upload:", error);
 
     // Try to update post status to failed
     try {
-      const { post_id } = await request.json().catch(() => ({}));
-      if (post_id) {
+      const body = await request.clone().json().catch(() => ({}));
+      if (body.post_id) {
         await prisma.post.update({
-          where: { id: post_id },
+          where: { id: body.post_id },
           data: { status: "failed" },
         });
       }
