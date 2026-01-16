@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -23,6 +24,20 @@ interface DashboardNavProps {
 
 export function DashboardNav({ user }: DashboardNavProps) {
   const pathname = usePathname();
+  const [hasTasksAccount, setHasTasksAccount] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/linked-apps")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.hasTasksAccount) {
+          setHasTasksAccount(true);
+        }
+      })
+      .catch(() => {
+        // Silently fail - don't show switch app option
+      });
+  }, []);
 
   const initials = user.name
     ? user.name
@@ -107,16 +122,20 @@ export function DashboardNav({ user }: DashboardNavProps) {
                 <p className="text-sm font-medium">{user.name || "User"}</p>
                 <p className="text-xs text-gray-500 truncate">{user.email}</p>
               </div>
-              <DropdownMenuSeparator />
-              <div className="px-2 py-1.5">
-                <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Switch App</p>
-              </div>
-              <DropdownMenuItem asChild>
-                <a href="https://tasks.kaziki.app/dashboard" className="cursor-pointer">
-                  <ClipboardCheck className="w-4 h-4 mr-2 text-blue-600" />
-                  Kaziki Tasks
-                </a>
-              </DropdownMenuItem>
+              {hasTasksAccount && (
+                <>
+                  <DropdownMenuSeparator />
+                  <div className="px-2 py-1.5">
+                    <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Switch App</p>
+                  </div>
+                  <DropdownMenuItem asChild>
+                    <a href="https://tasks.kaziki.app/dashboard" className="cursor-pointer">
+                      <ClipboardCheck className="w-4 h-4 mr-2 text-blue-600" />
+                      Kaziki Tasks
+                    </a>
+                  </DropdownMenuItem>
+                </>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="cursor-pointer text-red-600"

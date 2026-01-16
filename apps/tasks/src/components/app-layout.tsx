@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -29,6 +30,20 @@ interface AppLayoutProps {
 export function AppLayout({ children, user, organisation }: AppLayoutProps) {
   const pathname = usePathname()
   const router = useRouter()
+  const [hasSocialAccount, setHasSocialAccount] = useState(false)
+
+  useEffect(() => {
+    fetch('/api/auth/linked-apps')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.hasSocialAccount) {
+          setHasSocialAccount(true)
+        }
+      })
+      .catch(() => {
+        // Silently fail - don't show switch app option
+      })
+  }, [])
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
@@ -155,7 +170,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                   {user.name} · {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                 </p>
               </div>
-              {isAdmin && (
+              {isAdmin && hasSocialAccount && (
                 <>
                   <DropdownMenuSeparator />
                   <div className="px-2 py-1.5">

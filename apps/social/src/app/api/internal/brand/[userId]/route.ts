@@ -88,6 +88,7 @@ export async function GET(
     description: brandProfile.description,
     location: brandProfile.location,
     industry: brandProfile.industry,
+    website: brandProfile.website, // Important for WhatsApp [LINK] conditional
     primaryTone: brandProfile.primaryTone,
     toneModifiers: brandProfile.toneModifiers,
     languages: brandProfile.languages,
