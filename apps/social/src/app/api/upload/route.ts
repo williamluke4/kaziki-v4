@@ -161,8 +161,9 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Upload error:", error);
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(
-      { error: "Upload failed" },
+      { error: `Upload failed: ${errorMessage}` },
       { status: 500 }
     );
   }
