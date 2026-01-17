@@ -449,19 +449,34 @@ Check each post against all requirements. Fix any that fail. Return corrected JS
       data: {
         status: "ready",
         imageAnalysis: verifiedPosts.imageAnalysis || generatedPosts.imageAnalysis || "",
+        // Instagram
         instagramCaption: verifiedPosts.instagram?.caption || "",
         instagramHashtags: verifiedPosts.instagram?.hashtags || [],
+        instagramIncluded: selectedPlatforms.instagram,
+        // Facebook
         facebookCaption: verifiedPosts.facebook?.caption || "",
         facebookHashtags: verifiedPosts.facebook?.hashtags || [],
+        facebookIncluded: selectedPlatforms.facebook,
+        // TikTok
         tiktokCaption: verifiedPosts.tiktok?.caption || "",
         tiktokHashtags: verifiedPosts.tiktok?.hashtags || [],
-        tiktokIncluded: true,
+        tiktokIncluded: selectedPlatforms.tiktok,
+        // LinkedIn
         linkedinCaption: verifiedPosts.linkedin?.caption || "",
         linkedinHashtags: verifiedPosts.linkedin?.hashtags || [],
+        linkedinIncluded: selectedPlatforms.linkedin,
+        // WhatsApp
         whatsappMessage: verifiedPosts.whatsapp?.message || "",
+        whatsappIncluded: selectedPlatforms.whatsapp,
+        // X/Twitter
         xCaption: verifiedPosts.x?.caption || "",
+        xIncluded: selectedPlatforms.x,
+        // Bluesky
         blueskyCaption: verifiedPosts.bluesky?.caption || "",
+        blueskyIncluded: selectedPlatforms.bluesky,
+        // Threads
         threadsCaption: verifiedPosts.threads?.caption || "",
+        threadsIncluded: selectedPlatforms.threads,
         // Store verification changes as review notes
         reviewNotes: verifiedPosts.changes?.length ? verifiedPosts.changes.join("\n") : null,
       },
@@ -517,20 +532,22 @@ Check each post against all requirements. Fix any that fail. Return corrected JS
       }
     }
 
+    // Build list of included platforms for response
+    const includedPlatforms: string[] = [];
+    if (selectedPlatforms.instagram) includedPlatforms.push("instagram");
+    if (selectedPlatforms.facebook) includedPlatforms.push("facebook");
+    if (selectedPlatforms.tiktok) includedPlatforms.push("tiktok");
+    if (selectedPlatforms.linkedin) includedPlatforms.push("linkedin");
+    if (selectedPlatforms.whatsapp) includedPlatforms.push("whatsapp");
+    if (selectedPlatforms.x) includedPlatforms.push("x");
+    if (selectedPlatforms.bluesky) includedPlatforms.push("bluesky");
+    if (selectedPlatforms.threads) includedPlatforms.push("threads");
+
     return NextResponse.json({
       success: true,
       postId: post_id,
       mediaType: media_type,
-      platforms: [
-        "instagram",
-        "facebook",
-        "tiktok",
-        "linkedin",
-        "whatsapp",
-        "x",
-        "bluesky",
-        "threads",
-      ],
+      platforms: includedPlatforms,
     });
   } catch (error) {
     console.error("[Process] Error processing upload:", error);

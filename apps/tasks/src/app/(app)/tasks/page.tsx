@@ -743,30 +743,6 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-6">
-      {/* When impersonating, show a simpler view with just the user's tasks */}
-      {viewingAsUser && (
-        <>
-          {/* Impersonation banner */}
-          <div className="flex items-center justify-between p-3 bg-amber-50 border border-amber-200 rounded-lg">
-            <div className="flex items-center gap-2 text-amber-700">
-              <Eye className="w-4 h-4" />
-              <div>
-                <span className="text-sm font-medium">Viewing as {viewingAsUser.name}</span>
-                <span className="text-xs text-amber-600 ml-2">(active routines only)</span>
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setViewingAsUserId('')}
-              className="text-amber-700 hover:text-amber-900 hover:bg-amber-100"
-            >
-              Exit
-            </Button>
-          </div>
-        </>
-      )}
-
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">Manage Tasks</h1>
@@ -1102,6 +1078,27 @@ export default function TasksPage() {
           )}
         </div>
       </div>
+
+      {/* Impersonation banner - shown when viewing as another user */}
+      {viewingAsUser && (
+        <div className="flex items-center justify-between p-3 bg-amber-50 border border-amber-200 rounded-lg">
+          <div className="flex items-center gap-2 text-amber-700">
+            <Eye className="w-4 h-4" />
+            <div>
+              <span className="text-sm font-medium">Viewing as {viewingAsUser.name}</span>
+              <span className="text-xs text-amber-600 ml-2">(active routines only)</span>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewingAsUserId('')}
+            className="text-amber-700 hover:text-amber-900 hover:bg-amber-100"
+          >
+            Exit
+          </Button>
+        </div>
+      )}
 
       {/* Filter chips bar - hide when impersonating */}
       {!viewingAsUserId && (
