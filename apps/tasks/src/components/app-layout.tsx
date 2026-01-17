@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Menu, LayoutDashboard, CheckSquare, Calendar, Repeat, Users, Building2, Activity, Settings, LogOut } from 'lucide-react'
+import { Menu, LayoutDashboard, ClipboardList, CheckSquare, Calendar, Repeat, Users, Building2, Activity, Settings, LogOut } from 'lucide-react'
 
 interface AppLayoutProps {
   children: React.ReactNode
@@ -90,6 +90,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
   // Icons for nav items
   const navIcons: Record<string, React.ReactNode> = {
     '/dashboard': <LayoutDashboard className="w-4 h-4 mr-2" />,
+    '/my-tasks': <ClipboardList className="w-4 h-4 mr-2" />,
     '/tasks': <CheckSquare className="w-4 h-4 mr-2" />,
     '/calendar': <Calendar className="w-4 h-4 mr-2" />,
     '/routines': <Repeat className="w-4 h-4 mr-2" />,
@@ -113,11 +114,19 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
-              {/* Daily use - available to all users */}
+              {/* Admin sees Dashboard first */}
+              {isAdmin && (
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard" className={`cursor-pointer ${pathname === '/dashboard' ? 'bg-slate-100' : ''}`}>
+                    {navIcons['/dashboard']}
+                    Dashboard
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem asChild>
-                <Link href="/dashboard" className={`cursor-pointer ${pathname === '/dashboard' ? 'bg-slate-100' : ''}`}>
-                  {navIcons['/dashboard']}
-                  {isAdmin ? 'Dashboard' : 'My Tasks'}
+                <Link href="/my-tasks" className={`cursor-pointer ${pathname === '/my-tasks' ? 'bg-slate-100' : ''}`}>
+                  {navIcons['/my-tasks']}
+                  My Tasks
                 </Link>
               </DropdownMenuItem>
               {isAdmin && (
@@ -185,7 +194,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
           </div>
 
           {/* Center section - Logo */}
-          <Link href="/dashboard" className="flex items-center gap-2 text-xl font-bold text-gray-900">
+          <Link href={isAdmin ? '/dashboard' : '/my-tasks'} className="flex items-center gap-2 text-xl font-bold text-gray-900">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-tasks.svg" alt="" className="w-6 h-6" />
             <span>Kaziki<span className="text-blue-600">Tasks</span></span>
