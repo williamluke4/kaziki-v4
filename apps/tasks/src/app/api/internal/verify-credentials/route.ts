@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Return user info (without sensitive data)
+    // Return user info (passwordHash included for cross-app sync - this is an internal API)
     return NextResponse.json({
       success: true,
       user: {
@@ -73,6 +73,7 @@ export async function POST(request: NextRequest) {
         name: user.name,
         organisationId: user.organisationId,
         organisationName: user.organisation.name,
+        passwordHash: user.passwordHash, // Include for cross-app password sync
       },
     });
   } catch (error) {

@@ -22,7 +22,6 @@ export function DemoTaskItem({
   name,
   assignee,
   description,
-  dueTime,
   recurrence,
   isCompleted,
   isOverdue,
@@ -40,7 +39,7 @@ export function DemoTaskItem({
     }, 300)
   }
 
-  // Build secondary line: Housekeeping · Daily · 8:00 AM
+  // Build secondary line: Housekeeping · Daily
   const secondaryParts: string[] = []
   if (!description) {
     secondaryParts.push(assignee)
@@ -48,26 +47,23 @@ export function DemoTaskItem({
   if (recurrence) {
     secondaryParts.push(recurrence)
   }
-  if (dueTime && !isCompleted) {
-    secondaryParts.push(dueTime)
-  }
   const secondaryText = secondaryParts.join(' · ')
 
   // Completed task card
   if (isCompleted) {
     return (
       <Card className="opacity-60">
-        <CardContent className="py-3 px-3 flex items-center justify-between">
+        <CardContent className="py-2.5 px-3 flex items-center gap-2">
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-slate-500 line-through">{name}</p>
-            <p className="text-xs text-slate-400">Completed by {completedBy} · {completedAt}</p>
+            <p className="text-sm font-medium text-slate-500">{name}</p>
+            <p className="text-[10px] text-green-600">Completed by {completedBy} · {completedAt}</p>
           </div>
-          {/* Green filled circle on right - smaller */}
+          {/* Green filled circle on right */}
           <button
             onClick={handleClick}
-            className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-green-500 text-white ml-2"
+            className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-green-500 text-white"
           >
-            <Check className="w-4 h-4" />
+            <Check className="w-3.5 h-3.5" />
           </button>
         </CardContent>
       </Card>
@@ -77,35 +73,35 @@ export function DemoTaskItem({
   // Pending/Overdue task card
   return (
     <Card className={isOverdue ? 'border-red-200 bg-red-50' : ''}>
-      <CardContent className="py-3 px-3 flex items-center justify-between">
+      <CardContent className="py-2.5 px-3 flex items-center gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
             <p className="text-sm font-medium text-slate-900">{name}</p>
             {isOverdue && (
-              <Badge variant="destructive" className="text-[10px] px-1.5 py-0">Overdue</Badge>
+              <Badge variant="destructive" className="text-[9px] px-1 py-0 h-4">Overdue</Badge>
             )}
           </div>
-          {description ? (
-            <p className="text-xs text-slate-500 truncate">{description}</p>
-          ) : null}
+          {description && (
+            <p className="text-[10px] text-slate-500 truncate">{description}</p>
+          )}
           {secondaryText && (
-            <p className="text-xs text-slate-500">{secondaryText}</p>
+            <p className="text-[10px] text-slate-500">{secondaryText}</p>
           )}
         </div>
-        {/* Complete button on right - smaller green outline circle */}
+        {/* Complete button on right - green outline circle */}
         <button
           onClick={handleClick}
           disabled={isAnimating}
-          className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ml-2 ${
+          className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
             isAnimating
               ? 'border-2 border-green-500 text-green-500'
               : 'border-2 border-green-500 hover:bg-green-500 hover:text-white text-green-500'
           }`}
         >
           {isAnimating ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
           ) : (
-            <Check className="w-4 h-4" />
+            <Check className="w-3.5 h-3.5" />
           )}
         </button>
       </CardContent>

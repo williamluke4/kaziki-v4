@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hashPassword } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { SignJWT } from "jose";
 
@@ -53,24 +52,25 @@ export async function POST(request: NextRequest) {
       });
 
       if (user) {
-        // Update existing user to link with Tasks
+        // Update existing user to link with Tasks and sync password
         user = await prisma.user.update({
           where: { id: user.id },
           data: {
             linkedTasksUserId: tasksUser.id,
             linkedTasksOrgId: tasksUser.organisationId,
             linkedAt: new Date(),
+            // Sync password from Tasks so user can log in normally
+            passwordHash: tasksUser.passwordHash,
           },
         });
       } else {
-        // Create new Social user linked to Tasks
-        const randomPassword = await hashPassword(crypto.randomUUID());
-
+        // Create new Social user linked to Tasks with their Tasks password
         user = await prisma.user.create({
           data: {
             email: tasksUser.email,
             name: tasksUser.name,
-            passwordHash: randomPassword,
+            // Use the actual password hash from Tasks instead of random
+            passwordHash: tasksUser.passwordHash,
             status: "ACTIVE",
             creditBalance: 0,
             onboardingComplete: false,

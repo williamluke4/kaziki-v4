@@ -16,7 +16,7 @@ function KazikiCallbackContent() {
     async function handleKazikiLogin() {
       try {
         // Validate the kaziki-token and get user data
-        const response = await fetch('/api/auth/kaziki-login')
+        const response = await fetch('/api/auth/kaziki-login', { credentials: 'include' })
         const data = await response.json()
 
         if (!data.success) {

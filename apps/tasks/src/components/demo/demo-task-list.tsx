@@ -47,21 +47,21 @@ export function DemoTaskList() {
   const orderedLabels = demoLabels.filter((label) => pendingByLabel[label.id]?.length > 0)
 
   return (
-    <div className="p-3 space-y-4 overflow-y-auto flex-1">
+    <div className="p-3 space-y-3 overflow-y-auto flex-1">
       {/* Welcome */}
       <div>
-        <h1 className="text-lg font-bold">
+        <h1 className="text-base font-bold">
           <span className="text-gray-900">Hi </span>
           <span className="text-blue-600">Mary</span>
         </h1>
-        <p className="text-sm text-slate-500">Here&apos;s what needs doing today</p>
+        <p className="text-xs text-slate-500">Here&apos;s what needs doing today</p>
       </div>
 
       {/* Overdue Section */}
       {overdueTasks.length > 0 && (
         <div>
-          <h2 className="text-xs font-medium text-red-600 mb-2">OVERDUE ({overdueTasks.length})</h2>
-          <div className="space-y-2">
+          <h2 className="text-[10px] font-medium text-red-600 mb-1.5 uppercase tracking-wide">Overdue ({overdueTasks.length})</h2>
+          <div className="space-y-1.5">
             {overdueTasks.map((task) => (
               <DemoTaskItem
                 key={task.id}
@@ -82,10 +82,10 @@ export function DemoTaskList() {
       {/* Pending Tasks - Grouped by Label */}
       {orderedLabels.map((label) => (
         <div key={label.id}>
-          <h2 className="text-xs font-medium text-slate-600 mb-2">
-            {label.name.toUpperCase()} ({pendingByLabel[label.id].length})
+          <h2 className="text-[10px] font-medium text-slate-600 mb-1.5 uppercase tracking-wide">
+            {label.name} ({pendingByLabel[label.id].length})
           </h2>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {pendingByLabel[label.id].map((task) => (
               <DemoTaskItem
                 key={task.id}
@@ -106,8 +106,8 @@ export function DemoTaskList() {
       {/* Completed Section */}
       {completedTasks.length > 0 && (
         <div>
-          <h2 className="text-xs font-medium text-slate-400 mb-2">COMPLETED TODAY ({completedTasks.length})</h2>
-          <div className="space-y-2">
+          <h2 className="text-[10px] font-medium text-slate-400 mb-1.5 uppercase tracking-wide">Completed ({completedTasks.length})</h2>
+          <div className="space-y-1.5">
             {completedTasks.map((task) => (
               <DemoTaskItem
                 key={task.id}

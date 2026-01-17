@@ -51,75 +51,26 @@ export const demoDepartments: DemoDepartment[] = [
 // Sample labels - Housekeeping labels only (what Mary would see)
 export const demoLabels: DemoLabel[] = [
   { id: 'morning-clean', name: 'Morning Clean', departmentId: 'housekeeping' },
-  { id: 'turnover', name: 'Guest Turnover', departmentId: 'housekeeping' },
-  { id: 'laundry', name: 'Laundry', departmentId: 'housekeeping' }
+  { id: 'turnover', name: 'Guest Turnover', departmentId: 'housekeeping' }
 ]
 
-// Sample tasks - only Housekeeping tasks (what Mary sees)
-// All assigned to "Housekeeping" department, Mary completes them
+// Sample tasks - reduced for marketing demo (no scrolling needed)
 export const initialDemoTasks: DemoTask[] = [
-  // Morning Clean tasks (Daily)
+  // Completed task
   {
     id: '1',
     name: 'Sweep verandah and entrance',
     departmentId: 'housekeeping',
     labelId: 'morning-clean',
     assignee: 'Housekeeping',
-    dueTime: '7:00 AM',
     recurrence: 'Daily',
     isCompleted: true,
     isOverdue: false,
     completedBy: 'Mary',
     completedAt: '6:52 AM'
   },
-  {
-    id: '2',
-    name: 'Clean pool deck furniture',
-    departmentId: 'housekeeping',
-    labelId: 'morning-clean',
-    assignee: 'Housekeeping',
-    dueTime: '8:00 AM',
-    recurrence: 'Daily',
-    isCompleted: true,
-    isOverdue: false,
-    completedBy: 'Mary',
-    completedAt: '7:45 AM'
-  },
-  {
-    id: '3',
-    name: 'Wipe down outdoor tables',
-    departmentId: 'housekeeping',
-    labelId: 'morning-clean',
-    assignee: 'Housekeeping',
-    dueTime: '8:30 AM',
-    recurrence: 'Daily',
-    isCompleted: false,
-    isOverdue: false
-  },
-  {
-    id: '11',
-    name: 'Empty outdoor bins',
-    departmentId: 'housekeeping',
-    labelId: 'morning-clean',
-    assignee: 'Housekeeping',
-    dueTime: '9:00 AM',
-    recurrence: 'Daily',
-    isCompleted: false,
-    isOverdue: false
-  },
 
-  // Guest Turnover tasks
-  {
-    id: '4',
-    name: 'Prepare Room 4 for check-in',
-    description: 'Full turnover - new guest arriving 2pm',
-    departmentId: 'housekeeping',
-    labelId: 'turnover',
-    assignee: 'Housekeeping',
-    dueTime: '1:00 PM',
-    isCompleted: false,
-    isOverdue: false
-  },
+  // Overdue task
   {
     id: '5',
     name: 'Deep clean Room 2',
@@ -131,46 +82,37 @@ export const initialDemoTasks: DemoTask[] = [
     isCompleted: false,
     isOverdue: true
   },
+
+  // Morning Clean pending tasks
   {
-    id: '6',
-    name: 'Restock minibar Room 1',
+    id: '3',
+    name: 'Wipe down outdoor tables',
     departmentId: 'housekeeping',
-    labelId: 'turnover',
+    labelId: 'morning-clean',
     assignee: 'Housekeeping',
+    recurrence: 'Daily',
+    isCompleted: false,
+    isOverdue: false
+  },
+  {
+    id: '11',
+    name: 'Empty outdoor bins',
+    departmentId: 'housekeeping',
+    labelId: 'morning-clean',
+    assignee: 'Housekeeping',
+    recurrence: 'Daily',
     isCompleted: false,
     isOverdue: false
   },
 
-  // Laundry tasks
+  // Guest Turnover pending task
   {
-    id: '7',
-    name: 'Wash guest towels',
+    id: '4',
+    name: 'Prepare Room 4 for check-in',
+    description: 'New guest arriving 2pm',
     departmentId: 'housekeeping',
-    labelId: 'laundry',
+    labelId: 'turnover',
     assignee: 'Housekeeping',
-    dueTime: '10:00 AM',
-    recurrence: 'Daily',
-    isCompleted: false,
-    isOverdue: false
-  },
-  {
-    id: '8',
-    name: 'Fold and deliver to rooms',
-    departmentId: 'housekeeping',
-    labelId: 'laundry',
-    assignee: 'Housekeeping',
-    dueTime: '12:00 PM',
-    recurrence: 'Daily',
-    isCompleted: false,
-    isOverdue: false
-  },
-  {
-    id: '9',
-    name: 'Wash bed linens',
-    departmentId: 'housekeeping',
-    labelId: 'laundry',
-    assignee: 'Housekeeping',
-    recurrence: 'Weekdays',
     isCompleted: false,
     isOverdue: false
   }
