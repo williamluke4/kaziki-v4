@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Menu, Plus, ListTodo, Settings, LogOut, User, CreditCard, ClipboardCheck } from "lucide-react";
+import { Menu, Plus, ListTodo, Settings, LogOut, User, CreditCard } from "lucide-react";
 
 interface DashboardNavProps {
   user: {
@@ -102,8 +102,10 @@ export function DashboardNav({ user }: DashboardNavProps) {
           </DropdownMenu>
 
           {/* Logo */}
-          <Link href="/" className="text-xl font-bold text-gray-900">
-            Kaziki<span className="text-blue-600">Social</span>
+          <Link href="/" className="flex items-center gap-2 text-xl font-bold text-gray-900">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-social.svg" alt="" className="w-6 h-6" />
+            <span>Kaziki<span className="text-blue-600">Social</span></span>
           </Link>
 
           {/* User Avatar with Sign Out */}
@@ -127,8 +129,9 @@ export function DashboardNav({ user }: DashboardNavProps) {
                 <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Switch App</p>
               </div>
               <DropdownMenuItem asChild>
-                <a href="/api/auth/switch-to-tasks" className="cursor-pointer">
-                  <ClipboardCheck className="w-4 h-4 mr-2 text-blue-600" />
+                <a href="/api/auth/switch-to-tasks" className="cursor-pointer flex items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/logo-tasks.svg" alt="" className="w-4 h-4 mr-2" />
                   {hasTasksAccount ? 'Kaziki Tasks' : 'Try Kaziki Tasks'}
                 </a>
               </DropdownMenuItem>

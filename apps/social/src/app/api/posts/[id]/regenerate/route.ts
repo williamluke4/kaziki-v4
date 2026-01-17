@@ -79,8 +79,17 @@ export async function POST(
         user_context: post.userContext,
         platforms: platformsObj,
       }),
-    }).catch((error) => {
+    }).catch(async (error) => {
+      // If fetch fails, mark post as failed so it doesn't hang in processing
       console.error("Failed to trigger processing:", error);
+      try {
+        await prisma.post.update({
+          where: { id },
+          data: { status: "failed" },
+        });
+      } catch {
+        // Ignore update errors
+      }
     });
 
     return NextResponse.json({

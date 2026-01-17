@@ -39,13 +39,52 @@ export async function GET() {
     }
 
     // Check if user already has a linked Tasks account
-    if (user.linkedTasksUserId && user.linkedTasksOrgId) {
-      // User already has a Tasks account - generate cross-app token and redirect to callback
+    let tasksUserId = user.linkedTasksUserId
+    let tasksOrgId = user.linkedTasksOrgId
+
+    // If not linked, check if a Tasks account exists and link it
+    if (!tasksUserId || !tasksOrgId) {
+      try {
+        const checkResponse = await fetch(
+          `${TASKS_URL}/api/internal/check-user-exists`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${process.env.INTERNAL_API_KEY}`,
+            },
+            body: JSON.stringify({ email: user.email }),
+          }
+        )
+
+        if (checkResponse.ok) {
+          const checkData = await checkResponse.json()
+          if (checkData.exists && checkData.userId && checkData.organisationId) {
+            // Link the accounts
+            await prisma.user.update({
+              where: { id: user.id },
+              data: {
+                linkedTasksUserId: checkData.userId,
+                linkedTasksOrgId: checkData.organisationId,
+              },
+            })
+            tasksUserId = checkData.userId
+            tasksOrgId = checkData.organisationId
+          }
+        }
+      } catch (linkError) {
+        console.error('[switch-to-tasks] Error linking accounts:', linkError)
+        // Continue - we'll redirect to login if linking failed
+      }
+    }
+
+    if (tasksUserId && tasksOrgId) {
+      // User has a Tasks account - generate cross-app token and redirect to callback
       const crossAppToken = await new SignJWT({
         type: 'social_to_tasks',
         socialUserId: user.id,
-        tasksUserId: user.linkedTasksUserId,
-        tasksOrgId: user.linkedTasksOrgId,
+        tasksUserId: tasksUserId,
+        tasksOrgId: tasksOrgId,
         email: user.email,
         name: user.name,
       })

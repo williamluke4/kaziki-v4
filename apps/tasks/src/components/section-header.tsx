@@ -33,7 +33,7 @@ export function DepartmentHeader({ name }: DepartmentHeaderProps) {
  */
 export function LabelHeader({ name }: LabelHeaderProps) {
   return (
-    <div className="flex items-center gap-3 mb-3 mt-6 first:mt-0 py-1">
+    <div className="flex items-center gap-3 mb-3 mt-8 first:mt-0 py-2">
       <span className="text-sm font-semibold text-slate-500 whitespace-nowrap">{name}</span>
       <div className="flex-1 h-px bg-slate-200" />
     </div>

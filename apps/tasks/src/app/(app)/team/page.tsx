@@ -184,25 +184,9 @@ export default function TeamPage() {
 
   const canManageUsers = currentUser?.role === 'admin' || currentUser?.permissions?.canManageUsers
 
-  // Group users by department
-  const groupedUsers = useMemo(() => {
-    const singleDept: Record<string, User[]> = {}
-    const multipleDepts: User[] = []
-    const unassigned: User[] = []
-
-    users.forEach(user => {
-      if (user.departments.length === 0) {
-        unassigned.push(user)
-      } else if (user.departments.length === 1) {
-        const deptName = user.departments[0].name
-        if (!singleDept[deptName]) singleDept[deptName] = []
-        singleDept[deptName].push(user)
-      } else {
-        multipleDepts.push(user)
-      }
-    })
-
-    return { singleDept, multipleDepts, unassigned }
+  // Sort users alphabetically
+  const sortedUsers = useMemo(() => {
+    return [...users].sort((a, b) => a.name.localeCompare(b.name))
   }, [users])
 
   if (isLoading) {
@@ -356,164 +340,59 @@ export default function TeamPage() {
           {users.length === 0 ? (
             <p className="text-slate-500">No team members yet.</p>
           ) : (
-            <div className="space-y-6">
-              {/* Users grouped by single department */}
-              {Object.entries(groupedUsers.singleDept)
-                .sort(([a], [b]) => a.localeCompare(b))
-                .map(([deptName, deptUsers]) => (
-                  <div key={deptName}>
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="text-sm font-semibold text-slate-700">{deptName}</span>
-                      <div className="flex-1 h-px bg-slate-200" />
+            <div className="space-y-1">
+              {sortedUsers.map((user) => (
+                <div key={user.id} className="flex items-start sm:items-center justify-between py-3 border-b last:border-0">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-medium text-slate-900">{user.name}</p>
+                      <Badge variant={user.role === 'admin' ? 'default' : 'secondary'} className="text-xs">
+                        {user.role}
+                      </Badge>
+                      {user.id === currentUser?.id && (
+                        <Badge variant="outline" className="text-xs">You</Badge>
+                      )}
+                      {user.isPending && (
+                        <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">Pending</Badge>
+                      )}
                     </div>
-                    <div className="space-y-3">
-                      {deptUsers.map((user) => (
-                        <div key={user.id} className="flex items-center justify-between py-2">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="font-medium text-slate-900">{user.name}</p>
-                              {user.id === currentUser?.id && (
-                                <Badge variant="outline" className="text-xs">You</Badge>
-                              )}
-                              {user.isPending && (
-                                <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">Pending</Badge>
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
-                              {user.role}
-                            </Badge>
-                            {canManageUsers && user.isPending && user.inviteToken && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => copyInviteLink(user)}
-                                title="Copy invite link"
-                              >
-                                <Link2 className="h-4 w-4" />
-                              </Button>
-                            )}
-                            {canManageUsers && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleEditUser(user)}
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      ))}
+                    {/* Department badges */}
+                    {user.departments.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {user.departments.map(dept => (
+                          <Badge key={dept.id} variant="outline" className="text-xs text-slate-500 font-normal">
+                            {dept.name}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {canManageUsers && (
+                    <div className="flex items-center gap-1 ml-2 flex-shrink-0">
+                      {user.isPending && user.inviteToken && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => copyInviteLink(user)}
+                          title="Copy invite link"
+                        >
+                          <Link2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => handleEditUser(user)}
+                        title="Edit user"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
                     </div>
-                  </div>
-                ))}
-
-              {/* Users in multiple departments */}
-              {groupedUsers.multipleDepts.length > 0 && (
-                <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-sm font-semibold text-slate-700">Multiple Departments</span>
-                    <div className="flex-1 h-px bg-slate-200" />
-                  </div>
-                  <div className="space-y-3">
-                    {groupedUsers.multipleDepts.map((user) => (
-                      <div key={user.id} className="flex items-center justify-between py-2">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <p className="font-medium text-slate-900">{user.name}</p>
-                            {user.id === currentUser?.id && (
-                              <Badge variant="outline" className="text-xs">You</Badge>
-                            )}
-                            {user.isPending && (
-                              <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">Pending</Badge>
-                            )}
-                          </div>
-                          <p className="text-sm text-slate-500 truncate">
-                            {user.departments.map(d => d.name).join(', ')}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
-                            {user.role}
-                          </Badge>
-                          {canManageUsers && user.isPending && user.inviteToken && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => copyInviteLink(user)}
-                              title="Copy invite link"
-                            >
-                              <Link2 className="h-4 w-4" />
-                            </Button>
-                          )}
-                          {canManageUsers && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleEditUser(user)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  )}
                 </div>
-              )}
-
-              {/* Unassigned users */}
-              {groupedUsers.unassigned.length > 0 && (
-                <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-sm font-semibold text-slate-500">Unassigned</span>
-                    <div className="flex-1 h-px bg-slate-200" />
-                  </div>
-                  <div className="space-y-3">
-                    {groupedUsers.unassigned.map((user) => (
-                      <div key={user.id} className="flex items-center justify-between py-2">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <p className="font-medium text-slate-900">{user.name}</p>
-                            {user.id === currentUser?.id && (
-                              <Badge variant="outline" className="text-xs">You</Badge>
-                            )}
-                            {user.isPending && (
-                              <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">Pending</Badge>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
-                            {user.role}
-                          </Badge>
-                          {canManageUsers && user.isPending && user.inviteToken && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => copyInviteLink(user)}
-                              title="Copy invite link"
-                            >
-                              <Link2 className="h-4 w-4" />
-                            </Button>
-                          )}
-                          {canManageUsers && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleEditUser(user)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              ))}
             </div>
           )}
         </CardContent>

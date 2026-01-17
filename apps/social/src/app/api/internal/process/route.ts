@@ -5,7 +5,7 @@ import { getSignedMediaUrl } from "@/lib/storage";
 import { sendWhatsAppWithMedia, sendWhatsAppMessage, formatPostsForWhatsApp } from "@/lib/twilio";
 
 // Extend timeout for this route - two Claude API calls need more time
-export const maxDuration = 120; // 2 minutes (Vercel Pro allows up to 300)
+export const maxDuration = 300; // 5 minutes (Vercel Pro maximum)
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -48,11 +48,38 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // Track post_id for error handling
+  let currentPostId: string | null = null;
+
   try {
     const body = await request.json();
-    const { post_id, user_id, brand_profile_id, media_key, media_type, user_context, phone_number } = body;
+    const { post_id, user_id, brand_profile_id, media_key, media_type, user_context, phone_number, tone, platforms } = body;
+    currentPostId = post_id;
 
-    console.log(`[Process] Starting processing for post ${post_id}`);
+    // Get selected platforms (default all true for backwards compatibility)
+    const selectedPlatforms = platforms || {
+      instagram: true,
+      facebook: true,
+      tiktok: true,
+      linkedin: true,
+      whatsapp: true,
+      x: true,
+      bluesky: true,
+      threads: true,
+    };
+
+    // Build list of platform names for prompt
+    const platformList: string[] = [];
+    if (selectedPlatforms.instagram) platformList.push("Instagram");
+    if (selectedPlatforms.facebook) platformList.push("Facebook");
+    if (selectedPlatforms.tiktok) platformList.push("TikTok");
+    if (selectedPlatforms.linkedin) platformList.push("LinkedIn");
+    if (selectedPlatforms.whatsapp) platformList.push("WhatsApp");
+    if (selectedPlatforms.x) platformList.push("X/Twitter");
+    if (selectedPlatforms.bluesky) platformList.push("Bluesky");
+    if (selectedPlatforms.threads) platformList.push("Threads");
+
+    console.log(`[Process] Starting processing for post ${post_id}, platforms: ${platformList.join(", ")}, tone: ${tone || "default"}`);
 
     // 1. Fetch post, user, and brand profile in parallel
     const [post, user, brandProfile] = await Promise.all([
@@ -135,18 +162,31 @@ Write SHORT. Aim for 50-70% of the target.
 **Bluesky** - Authentic, conversational. No hashtags.
 **Threads** - Conversational, casual.`;
 
-    // 5. Build the user prompt for generation
-    const tiktokLine = isVideo
-      ? `"tiktok": {"caption": "...", "hashtags": []},`
-      : "";
+    // Use tone from request, or brand profile, or default
+    const selectedTone = tone || brandProfile?.primaryTone || "broadly_appealing";
 
-    const promptText = `Create social media posts for this ${media_type} for ALL platforms listed below.
+    // Build output format based on selected platforms
+    const outputFormatParts: string[] = [
+      '"imageAnalysis": "1 sentence: what\'s compelling about this image/video"',
+      `"mediaType": "${media_type}"`,
+    ];
+    if (selectedPlatforms.instagram) outputFormatParts.push('"instagram": {"caption": "...", "hashtags": ["without hash symbol"]}');
+    if (selectedPlatforms.facebook) outputFormatParts.push('"facebook": {"caption": "...", "hashtags": []}');
+    if (selectedPlatforms.tiktok) outputFormatParts.push('"tiktok": {"caption": "...", "hashtags": []}');
+    if (selectedPlatforms.linkedin) outputFormatParts.push('"linkedin": {"caption": "...", "hashtags": []}');
+    if (selectedPlatforms.whatsapp) outputFormatParts.push('"whatsapp": {"message": "... [LINK]"}');
+    if (selectedPlatforms.x) outputFormatParts.push('"x": {"caption": "...", "hashtags": []}');
+    if (selectedPlatforms.bluesky) outputFormatParts.push('"bluesky": {"caption": "..."}');
+    if (selectedPlatforms.threads) outputFormatParts.push('"threads": {"caption": "...", "hashtags": []}');
+
+    // 5. Build the user prompt for generation
+    const promptText = `Create social media posts for this ${media_type} for ONLY these platforms: ${platformList.join(", ")}.
 
 ## BRAND CONTEXT (USE THIS - DO NOT INFER FROM IMAGE)
 - Business: ${brandProfile?.businessName || "Not specified"}
 - LOCATION: ${brandProfile?.location || "Not specified"} ← ALWAYS use this, NEVER guess from image
 - Industry: ${brandProfile?.industry || "Not specified"}
-- Tone: ${brandProfile?.primaryTone || "friendly"}
+- Tone: ${selectedTone}
 - About: ${brandProfile?.description?.substring(0, 500) || "Not specified"}
 - Emoji style: ${brandProfile?.emojiStyle || "moderate"}
 - Website: ${brandProfile?.website || "Not specified"}
@@ -154,23 +194,14 @@ ${userContextText}
 
 ## RULES
 1. Location = brand location above, NOT guessed from image
-2. ${isVideo ? "Include TikTok" : "Skip TikTok (image content, TikTok is video-only)"}
+2. ONLY generate for the platforms listed above, no others
 3. Match brand tone and emoji style
 
 ## OUTPUT FORMAT
 
 Respond with JSON only:
 {
-  "imageAnalysis": "1 sentence: what's compelling about this image/video",
-  "mediaType": "${media_type}",
-  "instagram": {"caption": "...", "hashtags": ["without hash symbol"]},
-  "facebook": {"caption": "...", "hashtags": []},
-  ${tiktokLine}
-  "linkedin": {"caption": "...", "hashtags": []},
-  "whatsapp": {"message": "... [LINK]"},
-  "x": {"caption": "...", "hashtags": []},
-  "bluesky": {"caption": "..."},
-  "threads": {"caption": "...", "hashtags": []}
+  ${outputFormatParts.join(",\n  ")}
 }`;
 
     console.log(`[Process] Step 1: Calling Claude API to generate posts...`);
@@ -334,9 +365,12 @@ If no changes needed for a platform, keep original. Only rewrite what fails chec
 - Business: ${brandProfile?.businessName || "Not specified"}
 - Location: ${brandProfile?.location || "Not specified"}
 - Industry: ${brandProfile?.industry || "Not specified"}
-- Tone: ${brandProfile?.primaryTone || "friendly"}
+- Tone: ${selectedTone}
 - Emoji style: ${brandProfile?.emojiStyle || "moderate"}
 ${userContextText}
+
+## PLATFORMS TO CHECK
+Only verify posts for these platforms: ${platformList.join(", ")}
 
 ## GENERATED POSTS TO VERIFY
 
@@ -419,9 +453,9 @@ Check each post against all requirements. Fix any that fail. Return corrected JS
         instagramHashtags: verifiedPosts.instagram?.hashtags || [],
         facebookCaption: verifiedPosts.facebook?.caption || "",
         facebookHashtags: verifiedPosts.facebook?.hashtags || [],
-        tiktokCaption: isVideo ? (verifiedPosts.tiktok?.caption || "") : "",
-        tiktokHashtags: isVideo ? (verifiedPosts.tiktok?.hashtags || []) : [],
-        tiktokIncluded: isVideo,
+        tiktokCaption: verifiedPosts.tiktok?.caption || "",
+        tiktokHashtags: verifiedPosts.tiktok?.hashtags || [],
+        tiktokIncluded: true,
         linkedinCaption: verifiedPosts.linkedin?.caption || "",
         linkedinHashtags: verifiedPosts.linkedin?.hashtags || [],
         whatsappMessage: verifiedPosts.whatsapp?.message || "",
@@ -455,9 +489,9 @@ Check each post against all requirements. Fix any that fail. Return corrected JS
               caption: updatedPost.facebookCaption || "",
               hashtags: updatedPost.facebookHashtags as string[] || [],
             },
-            tiktok: isVideo
+            tiktok: updatedPost.tiktokCaption
               ? {
-                  caption: updatedPost.tiktokCaption || "",
+                  caption: updatedPost.tiktokCaption,
                   hashtags: updatedPost.tiktokHashtags as string[] || [],
                 }
               : undefined,
@@ -490,7 +524,7 @@ Check each post against all requirements. Fix any that fail. Return corrected JS
       platforms: [
         "instagram",
         "facebook",
-        ...(isVideo ? ["tiktok"] : []),
+        "tiktok",
         "linkedin",
         "whatsapp",
         "x",
@@ -501,17 +535,17 @@ Check each post against all requirements. Fix any that fail. Return corrected JS
   } catch (error) {
     console.error("[Process] Error processing upload:", error);
 
-    // Try to update post status to failed
-    try {
-      const body = await request.clone().json().catch(() => ({}));
-      if (body.post_id) {
+    // Update post status to failed using tracked post_id
+    if (currentPostId) {
+      try {
         await prisma.post.update({
-          where: { id: body.post_id },
+          where: { id: currentPostId },
           data: { status: "failed" },
         });
+        console.log(`[Process] Marked post ${currentPostId} as failed`);
+      } catch (updateError) {
+        console.error(`[Process] Failed to update post status:`, updateError);
       }
-    } catch {
-      // Ignore
     }
 
     return NextResponse.json(

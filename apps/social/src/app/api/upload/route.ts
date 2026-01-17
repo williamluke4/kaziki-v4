@@ -3,7 +3,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { uploadMedia, validateMedia, getContentType, isVideo } from "@/lib/storage";
-import { calculateCostEstimate } from "@/lib/pricing";
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,6 +23,9 @@ export async function POST(request: NextRequest) {
     const includeTiktok = formData.get("tiktok") !== "false";
     const includeLinkedin = formData.get("linkedin") !== "false";
     const includeWhatsapp = formData.get("whatsapp") !== "false";
+    const includeX = formData.get("x") !== "false";
+    const includeBluesky = formData.get("bluesky") !== "false";
+    const includeThreads = formData.get("threads") !== "false";
 
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
@@ -47,7 +49,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Must select at least one platform
-    if (!includeInstagram && !includeFacebook && !includeTiktok && !includeLinkedin && !includeWhatsapp) {
+    if (!includeInstagram && !includeFacebook && !includeTiktok && !includeLinkedin && !includeWhatsapp && !includeX && !includeBluesky && !includeThreads) {
       return NextResponse.json({ error: "Please select at least one platform" }, { status: 400 });
     }
 
@@ -78,7 +80,13 @@ export async function POST(request: NextRequest) {
     if (includeTiktok) selectedPlatforms.push("tiktok");
     if (includeLinkedin) selectedPlatforms.push("linkedin");
     if (includeWhatsapp) selectedPlatforms.push("whatsapp");
-    const estimate = calculateCostEstimate(mediaType, selectedPlatforms);
+    if (includeX) selectedPlatforms.push("x");
+    if (includeBluesky) selectedPlatforms.push("bluesky");
+    if (includeThreads) selectedPlatforms.push("threads");
+
+    // Calculate cost: base $0.20 (or $0.40 for video) + $0.02 per additional platform
+    const baseRate = mediaType === "video" ? 0.40 : 0.20;
+    const platformCost = baseRate + Math.max(0, selectedPlatforms.length - 1) * 0.02;
 
     // Create post record - store the storage key, not the URL
     const post = await prisma.post.create({
@@ -89,13 +97,16 @@ export async function POST(request: NextRequest) {
         thumbnailKey: uploadResult.thumbnailKey || null, // Store thumbnail key if generated
         mediaType,
         status: "processing",
-        estimatedCost: estimate.userPrice,
+        estimatedCost: platformCost,
         userContext: userContext || null,
         instagramIncluded: includeInstagram,
         facebookIncluded: includeFacebook,
         tiktokIncluded: includeTiktok,
         linkedinIncluded: includeLinkedin,
         whatsappIncluded: includeWhatsapp,
+        xIncluded: includeX,
+        blueskyIncluded: includeBluesky,
+        threadsIncluded: includeThreads,
       },
     });
 
@@ -107,13 +118,16 @@ export async function POST(request: NextRequest) {
       media_key: uploadResult.key,
       media_type: mediaType,
       user_context: userContext || null,
-      tone: tone || "broadly_appealing",
+      tone: tone || brandProfile.primaryTone || "broadly_appealing",
       platforms: {
         instagram: includeInstagram,
         facebook: includeFacebook,
         tiktok: includeTiktok,
         linkedin: includeLinkedin,
         whatsapp: includeWhatsapp,
+        x: includeX,
+        bluesky: includeBluesky,
+        threads: includeThreads,
       },
     };
 
@@ -126,7 +140,18 @@ export async function POST(request: NextRequest) {
         Authorization: `Bearer ${process.env.INTERNAL_API_KEY}`,
       },
       body: JSON.stringify(processPayload),
-    }).catch(console.error); // Fire and forget
+    }).catch(async (error) => {
+      // If fetch fails, mark post as failed so it doesn't hang in processing
+      console.error("Processing fetch failed:", error);
+      try {
+        await prisma.post.update({
+          where: { id: post.id },
+          data: { status: "failed" },
+        });
+      } catch {
+        // Ignore update errors
+      }
+    });
 
     return NextResponse.json({
       postId: post.id,

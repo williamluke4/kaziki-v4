@@ -111,7 +111,6 @@ export default function PostPage() {
   const [regeneratingPlatform, setRegeneratingPlatform] = useState<string | null>(null);
   const [hasConnectedAccounts, setHasConnectedAccounts] = useState(false);
   const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
-  const [creditBalance, setCreditBalance] = useState<number | null>(null);
   const [profiles, setProfiles] = useState<BrandProfile[]>([]);
 
   // Regeneration dialog state
@@ -205,21 +204,8 @@ export default function PostPage() {
   useEffect(() => {
     fetchPost();
     fetchConnectedAccounts();
-    fetchCreditBalance();
     fetchProfiles();
   }, [postId]);
-
-  const fetchCreditBalance = async () => {
-    try {
-      const response = await fetch("/api/billing");
-      if (response.ok) {
-        const data = await response.json();
-        setCreditBalance(data.creditBalance);
-      }
-    } catch {
-      // Silently fail
-    }
-  };
 
   const fetchProfiles = async () => {
     try {
@@ -578,7 +564,7 @@ export default function PostPage() {
     if (facebookIncluded) {
       posts.push(`📘 FACEBOOK:\n${formatPostForCopy("facebook")}`);
     }
-    if (tiktokIncluded && post?.mediaType === "video") {
+    if (tiktokIncluded) {
       posts.push(`🎵 TIKTOK:\n${formatPostForCopy("tiktok")}`);
     }
     if (linkedinIncluded) {
@@ -634,7 +620,7 @@ export default function PostPage() {
   const includedPlatforms = [
     instagramIncluded && "Instagram",
     facebookIncluded && "Facebook",
-    tiktokIncluded && post?.mediaType === "video" && "TikTok",
+    tiktokIncluded && "TikTok",
     linkedinIncluded && "LinkedIn",
     whatsappIncluded && "WhatsApp",
     xIncluded && "X",
@@ -737,39 +723,6 @@ export default function PostPage() {
               ) : null}
             </div>
 
-            {/* Cost & Credits */}
-            <Card className="mt-4">
-              <CardContent className="p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-500">Credits Used</p>
-                    <p className="text-2xl font-bold">
-                      ${typeof post.estimatedCost === 'number' ? post.estimatedCost.toFixed(2) : "0.25"}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-gray-500">Publishing to</p>
-                    <p className="font-medium text-sm">
-                      {includedPlatforms.length} platform{includedPlatforms.length !== 1 ? 's' : ''}
-                    </p>
-                  </div>
-                </div>
-                {creditBalance !== null && (
-                  <div className="pt-2 border-t">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-500">Current Balance</span>
-                      <span className="font-medium">${creditBalance.toFixed(2)}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm mt-1">
-                      <span className="text-gray-500">After Publishing</span>
-                      <span className="font-medium text-green-600">
-                        ${Math.max(0, creditBalance - (post.estimatedCost || 0.25)).toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
           </div>
 
           {/* Right: Platform Sections */}
@@ -934,103 +887,83 @@ export default function PostPage() {
               </CardContent>
             </Card>
 
-            {/* TikTok - Video Only */}
-            {post.mediaType === "video" ? (
-              <Card className={`relative overflow-hidden ${!tiktokIncluded ? "opacity-50" : ""}`}>
-                {regeneratingPlatform === "tiktok" && (
-                  <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-                    <div className="flex items-center gap-2 text-blue-600">
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      <span className="font-medium">Regenerating...</span>
-                    </div>
+            {/* TikTok */}
+            <Card className={`relative overflow-hidden ${!tiktokIncluded ? "opacity-50" : ""}`}>
+              {regeneratingPlatform === "tiktok" && (
+                <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span className="font-medium">Regenerating...</span>
                   </div>
-                )}
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between">
+                </div>
+              )}
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white">
+                      <TikTokIcon />
+                    </div>
+                    <CardTitle className="text-base">TikTok</CardTitle>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openRegenerateDialog("tiktok")}
+                      disabled={!tiktokIncluded || regeneratingPlatform === "tiktok"}
+                    >
+                      {regeneratingPlatform === "tiktok" ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <RefreshCw className="w-4 h-4" />
+                      )}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard("tiktok")}
+                      disabled={!tiktokIncluded}
+                    >
+                      {copiedPlatform === "tiktok" ? (
+                        <ClipboardCheck className="w-4 h-4" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </Button>
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white">
-                        <TikTokIcon />
-                      </div>
-                      <CardTitle className="text-base">TikTok</CardTitle>
-                      <Badge variant="outline" className="text-xs">Video</Badge>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openRegenerateDialog("tiktok")}
-                        disabled={!tiktokIncluded || regeneratingPlatform === "tiktok"}
-                      >
-                        {regeneratingPlatform === "tiktok" ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <RefreshCw className="w-4 h-4" />
-                        )}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => copyToClipboard("tiktok")}
-                        disabled={!tiktokIncluded}
-                      >
-                        {copiedPlatform === "tiktok" ? (
-                          <ClipboardCheck className="w-4 h-4" />
-                        ) : (
-                          <Copy className="w-4 h-4" />
-                        )}
-                      </Button>
-                      <div className="flex items-center gap-2">
-                        <Checkbox
-                          checked={tiktokIncluded}
-                          onCheckedChange={(checked) =>
-                            setTiktokIncluded(checked as boolean)
-                          }
-                        />
-                        <Label className="text-sm">Include</Label>
-                      </div>
+                      <Checkbox
+                        checked={tiktokIncluded}
+                        onCheckedChange={(checked) =>
+                          setTiktokIncluded(checked as boolean)
+                        }
+                      />
+                      <Label className="text-sm">Include</Label>
                     </div>
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <Textarea
-                    value={tiktokCaption}
-                    onChange={(e) => setTiktokCaption(e.target.value)}
-                    rows={4}
-                    disabled={!tiktokIncluded}
-                  />
-                  <div className="flex flex-wrap gap-2">
-                    {tiktokHashtags.map((tag) => (
-                      <Badge
-                        key={tag}
-                        variant="secondary"
-                        className="cursor-pointer"
-                        onClick={() => tiktokIncluded && removeHashtag("tiktok", tag)}
-                      >
-                        #{tag.replace(/^#/, '')}
-                        <X className="w-3 h-3 ml-1" />
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card className="opacity-50">
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 bg-gray-400 rounded-lg flex items-center justify-center text-white">
-                        <TikTokIcon />
-                      </div>
-                      <CardTitle className="text-base text-gray-500">TikTok</CardTitle>
-                      <Badge variant="outline" className="text-xs">Video only</Badge>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-gray-500">TikTok is only available for video uploads. Upload a video to generate TikTok content.</p>
-                </CardContent>
-              </Card>
-            )}
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Textarea
+                  value={tiktokCaption}
+                  onChange={(e) => setTiktokCaption(e.target.value)}
+                  rows={4}
+                  disabled={!tiktokIncluded}
+                />
+                <div className="flex flex-wrap gap-2">
+                  {tiktokHashtags.map((tag) => (
+                    <Badge
+                      key={tag}
+                      variant="secondary"
+                      className="cursor-pointer"
+                      onClick={() => tiktokIncluded && removeHashtag("tiktok", tag)}
+                    >
+                      #{tag.replace(/^#/, '')}
+                      <X className="w-3 h-3 ml-1" />
+                    </Badge>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
 
             {/* LinkedIn */}
             <Card className={`relative overflow-hidden ${!linkedinIncluded ? "opacity-50" : ""}`}>

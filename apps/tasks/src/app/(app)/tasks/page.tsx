@@ -268,10 +268,22 @@ export default function TasksPage() {
       if (routineFilter && task.routine.id !== routineFilter) return false
       if (departmentFilter && task.assignedDepartment?.id !== departmentFilter) return false
       if (labelFilter && task.label?.id !== labelFilter) return false
-      if (userFilter && task.assignedUser?.id !== userFilter) return false
+
+      // User filter - show tasks assigned directly to user OR to their departments
+      if (userFilter) {
+        const filterUser = users.find(u => u.id === userFilter)
+        const userDeptIds = filterUser?.departments?.map(d => d.id) || []
+        const taskDeptId = task.assignedDepartment?.id
+        const taskUserId = task.assignedUser?.id
+        // Show if assigned to user directly OR to one of their departments
+        if (taskUserId !== userFilter && (!taskDeptId || !userDeptIds.includes(taskDeptId))) {
+          return false
+        }
+      }
+
       return true
     })
-  }, [tasks, routines, routineFilter, departmentFilter, labelFilter, userFilter, viewingAsUserId, viewingAsUser, showActiveRoutinesOnly])
+  }, [tasks, routines, users, routineFilter, departmentFilter, labelFilter, userFilter, viewingAsUserId, viewingAsUser, showActiveRoutinesOnly])
 
   // Group tasks by department, then by label within each department
   const groupedByDepartment = useMemo(() => {

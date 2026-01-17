@@ -2,15 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,7 +18,7 @@ import { TaskEditModal } from '@/components/task-edit-modal'
 import { DepartmentHeader, LabelHeader } from '@/components/section-header'
 import { groupTasksByDepartmentAndLabel, TaskWithGroupingInfo } from '@/lib/task-grouping'
 import { toast } from 'sonner'
-import { X, Eye, Loader2, AlertTriangle, Trophy, TrendingDown } from 'lucide-react'
+import { Loader2, AlertTriangle, Trophy, TrendingDown } from 'lucide-react'
 import { RecurrenceConfig } from '@/lib/types'
 
 interface MissedTask {
@@ -123,10 +115,6 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
   // Admin stats state
   const [adminStats, setAdminStats] = useState<AdminStats | null>(null)
 
-  // View as department state
-  const [viewingAsDepartmentId, setViewingAsDepartmentId] = useState<string>('')
-  const viewingAsDepartment = departments.find(d => d.id === viewingAsDepartmentId)
-
   // Edit modal state
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [editingTask, setEditingTask] = useState<FullTask | null>(null)
@@ -142,10 +130,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
 
   const fetchInstances = useCallback(async () => {
     try {
-      const url = viewingAsDepartmentId
-        ? `/api/instances/my?viewAsDepartmentId=${viewingAsDepartmentId}`
-        : '/api/instances/my'
-      const response = await fetch(url)
+      const response = await fetch('/api/instances/my')
       const data = await response.json()
       if (data.success) {
         setOverdueInstances(data.data.overdue)
@@ -156,7 +141,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
     } finally {
       setIsLoading(false)
     }
-  }, [viewingAsDepartmentId])
+  }, [])
 
   useEffect(() => {
     fetchInstances()
@@ -413,67 +398,37 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
 
   return (
     <div className="space-y-6">
-      {/* View as Department Banner */}
-      {viewingAsDepartment && (
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-amber-800">
-            <Eye className="w-4 h-4" />
-            <span className="text-sm font-medium">Viewing {viewingAsDepartment.name} tasks</span>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setViewingAsDepartmentId('')}
-            className="text-amber-800 hover:text-amber-900 hover:bg-amber-100"
-          >
-            <X className="w-4 h-4 mr-1" />
-            Exit
-          </Button>
-        </div>
-      )}
-
       {/* Welcome */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">
-            <span className="text-gray-900">Hi </span>
-            <span className="text-blue-600">{user.name.split(' ')[0]}</span>
-          </h1>
-          <p className="text-slate-500">
-            {viewingAsDepartment
-              ? `${viewingAsDepartment.name} tasks for today`
-              : "Here's what needs doing today"
-            }
-          </p>
-        </div>
-
-        {/* Admin view as department dropdown */}
-        {isAdmin && departments.length > 0 && !viewingAsDepartment && (
-          <Select value={viewingAsDepartmentId} onValueChange={setViewingAsDepartmentId}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="View as department..." />
-            </SelectTrigger>
-            <SelectContent>
-              {departments.map(d => (
-                <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      <div>
+        <h1 className="text-2xl font-bold">
+          <span className="text-gray-900">Hi </span>
+          <span className="text-blue-600">{user.name.split(' ')[0]}</span>
+        </h1>
+        {!isAdmin && (
+          <p className="text-slate-500">Here&apos;s what needs doing today</p>
         )}
       </div>
 
       {/* Admin Dashboard Summary */}
-      {isAdmin && adminStats && !viewingAsDepartment && (
+      {isAdmin && adminStats && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Missed Tasks Yesterday */}
+          {/* Tasks Missed Yesterday */}
           {adminStats.missedTasksYesterday.length > 0 && (
             <Card>
               <CardContent className="pt-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <AlertTriangle className="w-4 h-4 text-amber-500" />
-                  <h3 className="text-sm font-semibold text-slate-700">
-                    Missed Yesterday ({adminStats.missedTasksYesterday.length})
-                  </h3>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-500" />
+                    <h3 className="text-sm font-semibold text-slate-700">
+                      {adminStats.missedTasksYesterday.length} task{adminStats.missedTasksYesterday.length !== 1 ? 's' : ''} not completed yesterday
+                    </h3>
+                  </div>
+                  <Link
+                    href="/activity?filter=missed"
+                    className="text-xs text-blue-600 hover:text-blue-700 hover:underline"
+                  >
+                    See all
+                  </Link>
                 </div>
                 <ul className="space-y-2">
                   {adminStats.missedTasksYesterday.slice(0, 5).map((task) => (
@@ -483,8 +438,8 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                     </li>
                   ))}
                   {adminStats.missedTasksYesterday.length > 5 && (
-                    <li className="text-xs text-slate-400">
-                      +{adminStats.missedTasksYesterday.length - 5} more
+                    <li className="text-xs text-slate-400 pt-1">
+                      +{adminStats.missedTasksYesterday.length - 5} more not shown
                     </li>
                   )}
                 </ul>
@@ -553,13 +508,8 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
       {!isLoading && actualOverdue.length === 0 && pendingToday.length === 0 && completedToday.length === 0 && (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-slate-500 mb-4">
-              {viewingAsDepartment
-                ? `No tasks assigned to ${viewingAsDepartment.name} today.`
-                : 'No personal tasks yet.'
-              }
-            </p>
-            {!viewingAsDepartment && (user.role === 'admin' || user.permissions.canManageTasks) && (
+            <p className="text-slate-500 mb-4">No personal tasks yet.</p>
+            {(user.role === 'admin' || user.permissions.canManageTasks) && (
               <p className="text-slate-400 text-sm mb-4">
                 Visit the <Link href="/tasks" className="text-blue-600 hover:underline">Manage Tasks</Link> area to see tasks for your whole organization or create a personal task.
               </p>

@@ -51,12 +51,11 @@ import {
   Instagram,
   Facebook,
   Linkedin,
-  MessageCircle,
   Trash2,
   Copy,
   Building2,
+  Pencil,
 } from "lucide-react";
-import { calculatePostCost } from "@/lib/pricing";
 import { TONE_OPTIONS, DEFAULT_TONE, ToneId } from "@/lib/tones";
 
 // TikTok icon component
@@ -102,7 +101,7 @@ export default function DashboardPage() {
   const [userContext, setUserContext] = useState("");
   const [showPreviewDialog, setShowPreviewDialog] = useState(false);
 
-  // Platform selection
+  // Platform selection - load from localStorage if available
   const [includeInstagram, setIncludeInstagram] = useState(true);
   const [includeFacebook, setIncludeFacebook] = useState(true);
   const [includeTiktok, setIncludeTiktok] = useState(true);
@@ -112,6 +111,29 @@ export default function DashboardPage() {
   const [includeBluesky, setIncludeBluesky] = useState(true);
   const [includeThreads, setIncludeThreads] = useState(true);
 
+  // Count of selected platforms (calculated early for cost calculation)
+  const selectedPlatformCount = [includeInstagram, includeFacebook, includeTiktok, includeLinkedin, includeWhatsapp, includeX, includeBluesky, includeThreads].filter(Boolean).length;
+
+  // Load saved platform preferences from localStorage on mount
+  useEffect(() => {
+    const saved = localStorage.getItem("kaziki-platform-prefs");
+    if (saved) {
+      try {
+        const prefs = JSON.parse(saved);
+        if (prefs.instagram !== undefined) setIncludeInstagram(prefs.instagram);
+        if (prefs.facebook !== undefined) setIncludeFacebook(prefs.facebook);
+        if (prefs.tiktok !== undefined) setIncludeTiktok(prefs.tiktok);
+        if (prefs.linkedin !== undefined) setIncludeLinkedin(prefs.linkedin);
+        if (prefs.whatsapp !== undefined) setIncludeWhatsapp(prefs.whatsapp);
+        if (prefs.x !== undefined) setIncludeX(prefs.x);
+        if (prefs.bluesky !== undefined) setIncludeBluesky(prefs.bluesky);
+        if (prefs.threads !== undefined) setIncludeThreads(prefs.threads);
+      } catch {
+        // Ignore invalid JSON
+      }
+    }
+  }, []);
+
   // Tone selection
   const [selectedTone, setSelectedTone] = useState<ToneId>(DEFAULT_TONE);
   const [brandTone, setBrandTone] = useState<ToneId | null>(null);
@@ -120,8 +142,6 @@ export default function DashboardPage() {
   const [profiles, setProfiles] = useState<BrandProfile[]>([]);
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
 
-  // Video duration for cost calculation
-  const [videoDuration, setVideoDuration] = useState<number>(0);
 
   // Connected accounts check
   const [hasConnectedAccounts, setHasConnectedAccounts] = useState(false);
@@ -148,25 +168,17 @@ export default function DashboardPage() {
     return () => clearInterval(interval);
   }, [recentPosts]);
 
-  // Calculate estimated cost based on media type and video duration
+  // Calculate estimated cost based on number of selected platforms and media type
+  // Image: Base $0.20 + $0.02 per additional platform
+  // Video: Base $0.40 (doubled) + $0.02 per additional platform
   const estimatedCost = useMemo(() => {
-    if (!selectedFile) return { actual: 0, displayed: 0 };
-    const isVideo = selectedFile.type.startsWith("video/");
-    return calculatePostCost(isVideo ? "video" : "image", videoDuration);
-  }, [selectedFile, videoDuration]);
+    const platformCount = selectedPlatformCount;
+    if (platformCount === 0) return 0;
+    const isVideo = selectedFile?.type.startsWith("video/");
+    const baseRate = isVideo ? 0.40 : 0.20;
+    return baseRate + Math.max(0, platformCount - 1) * 0.02;
+  }, [selectedPlatformCount, selectedFile]);
 
-  // Get video duration when file is selected
-  useEffect(() => {
-    if (selectedFile?.type.startsWith("video/") && previewUrl) {
-      const video = document.createElement("video");
-      video.src = previewUrl;
-      video.onloadedmetadata = () => {
-        setVideoDuration(video.duration);
-      };
-    } else {
-      setVideoDuration(0);
-    }
-  }, [selectedFile, previewUrl]);
 
   const fetchProfiles = async () => {
     try {
@@ -294,15 +306,31 @@ export default function DashboardPage() {
       setSelectedFile(file);
       setPreviewUrl(URL.createObjectURL(file));
       setUserContext("");
-      // Reset platform selections
-      setIncludeInstagram(true);
-      setIncludeFacebook(true);
-      setIncludeTiktok(true);
-      setIncludeLinkedin(true);
-      setIncludeWhatsapp(true);
-      setIncludeX(true);
-      setIncludeBluesky(true);
-      setIncludeThreads(true);
+      // Load saved platform preferences or default to all true
+      const saved = localStorage.getItem("kaziki-platform-prefs");
+      if (saved) {
+        try {
+          const prefs = JSON.parse(saved);
+          setIncludeInstagram(prefs.instagram ?? true);
+          setIncludeFacebook(prefs.facebook ?? true);
+          setIncludeTiktok(prefs.tiktok ?? true);
+          setIncludeLinkedin(prefs.linkedin ?? true);
+          setIncludeWhatsapp(prefs.whatsapp ?? true);
+          setIncludeX(prefs.x ?? true);
+          setIncludeBluesky(prefs.bluesky ?? true);
+          setIncludeThreads(prefs.threads ?? true);
+        } catch {
+          // Use defaults
+          setIncludeInstagram(true);
+          setIncludeFacebook(true);
+          setIncludeTiktok(true);
+          setIncludeLinkedin(true);
+          setIncludeWhatsapp(true);
+          setIncludeX(true);
+          setIncludeBluesky(true);
+          setIncludeThreads(true);
+        }
+      }
       // Reset tone to brand default or broadly appealing
       setSelectedTone(brandTone || DEFAULT_TONE);
       setShowPreviewDialog(true);
@@ -318,6 +346,18 @@ export default function DashboardPage() {
       toast.error("Please select at least one platform");
       return;
     }
+
+    // Save platform preferences to localStorage
+    localStorage.setItem("kaziki-platform-prefs", JSON.stringify({
+      instagram: includeInstagram,
+      facebook: includeFacebook,
+      tiktok: includeTiktok,
+      linkedin: includeLinkedin,
+      whatsapp: includeWhatsapp,
+      x: includeX,
+      bluesky: includeBluesky,
+      threads: includeThreads,
+    }));
 
     setIsUploading(true);
     setUploadProgress(0);
@@ -503,8 +543,6 @@ export default function DashboardPage() {
     return platforms.join(", ") || "No platforms";
   };
 
-  const selectedPlatformCount = [includeInstagram, includeFacebook, includeTiktok, includeLinkedin, includeWhatsapp, includeX, includeBluesky, includeThreads].filter(Boolean).length;
-
   return (
     <div className="space-y-8">
       {/* Upload Zone */}
@@ -543,6 +581,14 @@ export default function DashboardPage() {
                 <p className="text-sm text-slate-400">
                   JPG, PNG, MP4, MOV up to 60 seconds
                 </p>
+                <a
+                  href="/settings/brand"
+                  className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 mt-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Pencil className="w-3 h-3" />
+                  Update brand info to guide our AI
+                </a>
               </div>
             )}
           </div>
@@ -608,70 +654,30 @@ export default function DashboardPage() {
                     </div>
                     {/* Platforms and date */}
                     <p className="text-xs sm:text-sm text-gray-500 mt-1 truncate">
-                      {getPlatformList(post)} • {new Date(post.createdAt).toLocaleDateString()}
+                      {post.status === "processing" ? (
+                        "Processing may take 1-2 minutes"
+                      ) : (
+                        <>{getPlatformList(post)} • {new Date(post.createdAt).toLocaleDateString()}</>
+                      )}
                     </p>
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                     <Button
                       variant={post.status === "processing" ? "outline" : "default"}
                       size="sm"
-                      className={`text-xs sm:text-sm px-2 sm:px-3 ${post.status === "processing" ? "text-gray-400" : ""}`}
+                      className={`text-xs sm:text-sm px-3 sm:px-4 ${post.status === "processing" ? "text-gray-400" : ""}`}
                       onClick={() => post.status !== "processing" && router.push(`/post/${post.id}`)}
                       disabled={post.status === "processing"}
                     >
                       View
                     </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-1 sm:p-2"
-                        >
-                          <Trash2 className="w-4 h-4 text-red-500" />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Delete post?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will permanently delete this post. This cannot be undone.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDeletePost(post.id)}>
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Quick Stats */}
-      <Card>
-        <CardContent className="p-4">
-          <h3 className="font-semibold">Quick Stats</h3>
-          <div className="grid grid-cols-2 gap-4 mt-3">
-            <div>
-              <p className="text-2xl font-bold">{recentPosts.length}</p>
-              <p className="text-xs text-slate-500">Recent posts</p>
-            </div>
-            <div>
-              <p className="text-2xl font-bold">
-                {recentPosts.filter((p) => p.status === "published").length}
-              </p>
-              <p className="text-xs text-slate-500">Published</p>
-            </div>
-          </div>
         </CardContent>
       </Card>
 
@@ -892,7 +898,9 @@ export default function DashboardPage() {
                 >
                   <div className="relative">
                     <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
-                      <MessageCircle className="w-5 h-5 text-white" />
+                      <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                      </svg>
                     </div>
                     <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center border-2 border-white ${includeWhatsapp ? 'bg-green-500' : 'bg-slate-300'}`}>
                       {includeWhatsapp && <Check className="w-2.5 h-2.5 text-white" />}
@@ -961,7 +969,7 @@ export default function DashboardPage() {
 
             {/* Estimated cost - right aligned */}
             <p className="text-sm text-slate-500 text-right">
-              Estimated cost: <span className="font-semibold text-slate-700">${estimatedCost.displayed.toFixed(2)}</span>
+              Estimated cost: <span className="font-semibold text-slate-700">${estimatedCost.toFixed(2)}</span>
             </p>
 
             {/* Buttons */}

@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
         estimatedCost: 0.25,
         instagramIncluded: true,
         facebookIncluded: true,
-        tiktokIncluded: isVideo, // TikTok only for video
+        tiktokIncluded: true,
         linkedinIncluded: true,
         whatsappIncluded: true,
       },
@@ -155,8 +155,8 @@ export async function POST(request: NextRequest) {
           caption: updatedPost.facebookCaption || "",
           hashtags: updatedPost.facebookHashtags as string[] || [],
         },
-        tiktok: isVideo ? {
-          caption: updatedPost.tiktokCaption || "",
+        tiktok: updatedPost.tiktokCaption ? {
+          caption: updatedPost.tiktokCaption,
           hashtags: updatedPost.tiktokHashtags as string[] || [],
         } : undefined,
         linkedin: updatedPost.linkedinCaption ? {

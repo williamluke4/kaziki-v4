@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Menu, LayoutDashboard, CheckSquare, Calendar, Repeat, Users, Building2, Activity, Settings, LogOut, Sparkles } from 'lucide-react'
+import { Menu, LayoutDashboard, CheckSquare, Calendar, Repeat, Users, Building2, Activity, Settings, LogOut } from 'lucide-react'
 
 interface AppLayoutProps {
   children: React.ReactNode
@@ -81,7 +81,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
               <DropdownMenuItem asChild>
                 <Link href="/dashboard" className={`cursor-pointer ${pathname === '/dashboard' ? 'bg-slate-100' : ''}`}>
                   {navIcons['/dashboard']}
-                  My Tasks
+                  {isAdmin ? 'Dashboard' : 'My Tasks'}
                 </Link>
               </DropdownMenuItem>
               {isAdmin && (
@@ -148,8 +148,10 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
           </DropdownMenu>
 
           {/* Logo - center */}
-          <Link href="/dashboard" className="text-xl font-bold text-gray-900">
-            Kaziki<span className="text-blue-600">Tasks</span>
+          <Link href="/dashboard" className="flex items-center gap-2 text-xl font-bold text-gray-900">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-tasks.svg" alt="" className="w-6 h-6" />
+            <span>Kaziki<span className="text-blue-600">Tasks</span></span>
           </Link>
 
           {/* Account dropdown */}
@@ -177,8 +179,9 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                     <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Switch App</p>
                   </div>
                   <DropdownMenuItem asChild>
-                    <a href="/api/auth/switch-to-social" className="cursor-pointer">
-                      <Sparkles className="w-4 h-4 mr-2 text-purple-600" />
+                    <a href="/api/auth/switch-to-social" className="cursor-pointer flex items-center">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/logo-social.svg" alt="" className="w-4 h-4 mr-2" />
                       {hasSocialAccount ? 'Kaziki Social' : 'Try Kaziki Social'}
                     </a>
                   </DropdownMenuItem>
