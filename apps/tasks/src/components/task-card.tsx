@@ -2,7 +2,14 @@
 
 import { useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
-import { Check, Loader2, Clock } from 'lucide-react'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { Check, Loader2, Clock, MoreVertical, Pencil, Trash2 } from 'lucide-react'
 
 interface TaskCardProps {
   name: string
@@ -17,6 +24,15 @@ interface TaskCardProps {
   completedAt?: string
   isCompleting?: boolean
   onComplete: () => void
+  // Edit functionality props
+  taskId?: string
+  canEdit?: boolean
+  onEdit?: (taskId: string) => void
+  onDelete?: (taskId: string) => void
+  // Batch selection props
+  selectionMode?: boolean
+  isSelected?: boolean
+  onSelectionChange?: (selected: boolean) => void
 }
 
 export function TaskCard({
@@ -31,7 +47,14 @@ export function TaskCard({
   completedBy,
   completedAt,
   isCompleting = false,
-  onComplete
+  onComplete,
+  taskId,
+  canEdit = false,
+  onEdit,
+  onDelete,
+  selectionMode = false,
+  isSelected = false,
+  onSelectionChange
 }: TaskCardProps) {
   const [isAnimating, setIsAnimating] = useState(false)
 
@@ -45,11 +68,22 @@ export function TaskCard({
 
   const showLoading = isCompleting || isAnimating
 
+  const showEditMenu = canEdit && taskId && (onEdit || onDelete)
+
   // Same card structure for both completed and pending - matching Manage Tasks exactly
   return (
-    <Card className={`${isCompleted ? 'opacity-60' : ''} ${isOverdue ? 'border-red-200 bg-red-50' : ''}`}>
+    <Card className={`${isCompleted ? 'opacity-60' : ''} ${isOverdue ? 'border-red-200 bg-red-50' : ''} ${isSelected ? 'ring-2 ring-primary' : ''}`}>
       <CardContent className="py-4">
         <div className="flex items-center gap-3">
+          {/* Selection checkbox - shown in batch edit mode */}
+          {selectionMode && (
+            <Checkbox
+              checked={isSelected}
+              onCheckedChange={(checked) => onSelectionChange?.(checked === true)}
+              className="shrink-0"
+            />
+          )}
+
           <div className="flex-1 min-w-0">
             <h3 className={`font-medium ${isCompleted ? 'text-slate-500' : 'text-slate-900'}`}>
               {name}
@@ -92,6 +126,37 @@ export function TaskCard({
               )}
             </div>
           </div>
+
+          {/* Edit menu - three dots, left of complete button */}
+          {showEditMenu && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                  title="Task options"
+                >
+                  <MoreVertical className="w-4 h-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {onEdit && (
+                  <DropdownMenuItem onClick={() => onEdit(taskId)}>
+                    <Pencil className="w-4 h-4 mr-2" />
+                    Edit
+                  </DropdownMenuItem>
+                )}
+                {onDelete && (
+                  <DropdownMenuItem
+                    onClick={() => onDelete(taskId)}
+                    className="text-red-600 focus:text-red-600"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
 
           {/* Complete button on right - single circle with tick */}
           <button

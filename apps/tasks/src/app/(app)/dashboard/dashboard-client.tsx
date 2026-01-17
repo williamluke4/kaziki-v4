@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -11,9 +11,23 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@/components/ui/alert-dialog'
 import { TaskCard } from '@/components/task-card'
+import { TaskEditModal } from '@/components/task-edit-modal'
+import { DepartmentHeader, LabelHeader } from '@/components/section-header'
+import { groupTasksByDepartmentAndLabel, TaskWithGroupingInfo } from '@/lib/task-grouping'
 import { toast } from 'sonner'
-import { X, Eye } from 'lucide-react'
+import { X, Eye, Loader2 } from 'lucide-react'
+import { RecurrenceConfig } from '@/lib/types'
 
 interface TaskInstance {
   id: string
@@ -25,14 +39,41 @@ interface TaskInstance {
     name: string
     description: string | null
     link: string | null
-    recurrence: { type: string; sortOrder?: number } | null
+    recurrence: RecurrenceConfig | null
     scheduledTimes: string[]
     routine: { id: string; name: string }
     assignedDepartment: { id: string; name: string } | null
     assignedUser: { id: string; name: string } | null
     label: { id: string; name: string } | null
+    isActive?: boolean
   }
   completedByUser: { id: string; name: string } | null
+}
+
+// Full task for editing
+interface FullTask {
+  id: string
+  name: string
+  description: string | null
+  isActive: boolean
+  recurrence: RecurrenceConfig
+  scheduledTimes: string[]
+  routine: { id: string; name: string }
+  assignedDepartment: { id: string; name: string } | null
+  assignedUser: { id: string; name: string } | null
+  label: { id: string; name: string } | null
+}
+
+interface Routine {
+  id: string
+  name: string
+  isActive: boolean
+}
+
+interface Department {
+  id: string
+  name: string
+  labels: { id: string; name: string }[]
 }
 
 interface DashboardClientProps {
@@ -42,23 +83,37 @@ interface DashboardClientProps {
     role: string
     permissions: Record<string, boolean>
   }
-  users: { id: string; name: string }[]
+  departments: Department[]
+  routines: Routine[]
 }
 
-export function DashboardClient({ user, users }: DashboardClientProps) {
+export function DashboardClient({ user, departments, routines }: DashboardClientProps) {
   const [overdueInstances, setOverdueInstances] = useState<TaskInstance[]>([])
   const [todayInstances, setTodayInstances] = useState<TaskInstance[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [completingId, setCompletingId] = useState<string | null>(null)
 
-  // Impersonation state
-  const [viewingAsUserId, setViewingAsUserId] = useState<string>('')
-  const viewingAsUser = users.find(u => u.id === viewingAsUserId)
+  // View as department state
+  const [viewingAsDepartmentId, setViewingAsDepartmentId] = useState<string>('')
+  const viewingAsDepartment = departments.find(d => d.id === viewingAsDepartmentId)
+
+  // Edit modal state
+  const [editModalOpen, setEditModalOpen] = useState(false)
+  const [editingTask, setEditingTask] = useState<FullTask | null>(null)
+  const [isLoadingTask, setIsLoadingTask] = useState(false)
+
+  // Delete confirmation state
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  // Permission check
+  const canManageTasks = user.role === 'admin' || user.permissions?.canManageTasks
 
   const fetchInstances = useCallback(async () => {
     try {
-      const url = viewingAsUserId
-        ? `/api/instances/my?viewAsUserId=${viewingAsUserId}`
+      const url = viewingAsDepartmentId
+        ? `/api/instances/my?viewAsDepartmentId=${viewingAsDepartmentId}`
         : '/api/instances/my'
       const response = await fetch(url)
       const data = await response.json()
@@ -71,7 +126,7 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
     } finally {
       setIsLoading(false)
     }
-  }, [viewingAsUserId])
+  }, [viewingAsDepartmentId])
 
   useEffect(() => {
     fetchInstances()
@@ -134,6 +189,90 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
     }
   }
 
+  // Handle edit - fetch full task data and open modal
+  const handleEdit = async (taskId: string) => {
+    setIsLoadingTask(true)
+    try {
+      const response = await fetch('/api/tasks')
+      const data = await response.json()
+      if (data.success) {
+        const task = data.data.find((t: FullTask) => t.id === taskId)
+        if (task) {
+          setEditingTask(task)
+          setEditModalOpen(true)
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch task:', err)
+      toast.error('Failed to load task')
+    } finally {
+      setIsLoadingTask(false)
+    }
+  }
+
+  // Handle task save from edit modal
+  const handleTaskSave = (updatedTask: FullTask) => {
+    // Update all instances that have this task
+    const updateInstances = (instances: TaskInstance[]) =>
+      instances.map(i =>
+        i.task.id === updatedTask.id
+          ? {
+              ...i,
+              task: {
+                ...i.task,
+                name: updatedTask.name,
+                description: updatedTask.description,
+                recurrence: updatedTask.recurrence,
+                scheduledTimes: updatedTask.scheduledTimes,
+                routine: updatedTask.routine,
+                assignedDepartment: updatedTask.assignedDepartment,
+                assignedUser: updatedTask.assignedUser,
+                label: updatedTask.label
+              }
+            }
+          : i
+      )
+
+    setOverdueInstances(updateInstances)
+    setTodayInstances(updateInstances)
+    setEditingTask(null)
+  }
+
+  // Handle delete from edit modal - show confirmation
+  const handleDeleteRequest = (taskId: string) => {
+    setDeletingTaskId(taskId)
+    setDeleteConfirmOpen(true)
+    setEditModalOpen(false)
+  }
+
+  // Confirm delete
+  const handleDeleteConfirm = async () => {
+    if (!deletingTaskId) return
+
+    setIsDeleting(true)
+    try {
+      const response = await fetch(`/api/tasks/${deletingTaskId}`, {
+        method: 'DELETE'
+      })
+      const data = await response.json()
+      if (data.success) {
+        // Remove all instances for this task
+        setOverdueInstances(prev => prev.filter(i => i.task.id !== deletingTaskId))
+        setTodayInstances(prev => prev.filter(i => i.task.id !== deletingTaskId))
+        toast.success('Task deleted')
+        setDeleteConfirmOpen(false)
+        setDeletingTaskId(null)
+      } else {
+        toast.error(data.error || 'Failed to delete task')
+      }
+    } catch (err) {
+      console.error('Failed to delete task:', err)
+      toast.error('Failed to delete task')
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
   // Onboarding tasks should never show as overdue - move them to today
   const isOnboardingTask = (instance: TaskInstance) => instance.task.routine?.name === 'Onboarding'
 
@@ -148,6 +287,34 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
     ...todayInstances.filter(i => i.status === 'pending')
   ]
   const completedToday = todayInstances.filter(i => i.status === 'completed')
+
+  // Convert TaskInstance to TaskWithGroupingInfo for grouping utility
+  const instanceToGroupingInfo = (instance: TaskInstance): TaskWithGroupingInfo & { _instance: TaskInstance } => ({
+    id: instance.task.id,
+    name: instance.task.name,
+    description: instance.task.description,
+    scheduledTimes: instance.task.scheduledTimes,
+    assignedDepartment: instance.task.assignedDepartment,
+    assignedUser: instance.task.assignedUser,
+    label: instance.task.label,
+    _instance: instance
+  })
+
+  // Group each section by department → label → time
+  const groupedOverdue = useMemo(() =>
+    groupTasksByDepartmentAndLabel(actualOverdue.map(instanceToGroupingInfo)),
+    [actualOverdue]
+  )
+
+  const groupedPendingToday = useMemo(() =>
+    groupTasksByDepartmentAndLabel(pendingToday.map(instanceToGroupingInfo)),
+    [pendingToday]
+  )
+
+  const groupedCompletedToday = useMemo(() =>
+    groupTasksByDepartmentAndLabel(completedToday.map(instanceToGroupingInfo)),
+    [completedToday]
+  )
 
   const formatTime = (dateStr: string) => {
     return new Date(dateStr).toLocaleTimeString('en-US', {
@@ -192,17 +359,17 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
 
   return (
     <div className="space-y-6">
-      {/* Impersonation Banner */}
-      {viewingAsUser && (
+      {/* View as Department Banner */}
+      {viewingAsDepartment && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-center justify-between">
           <div className="flex items-center gap-2 text-amber-800">
             <Eye className="w-4 h-4" />
-            <span className="text-sm font-medium">Viewing as {viewingAsUser.name}</span>
+            <span className="text-sm font-medium">Viewing {viewingAsDepartment.name} tasks</span>
           </div>
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setViewingAsUserId('')}
+            onClick={() => setViewingAsDepartmentId('')}
             className="text-amber-800 hover:text-amber-900 hover:bg-amber-100"
           >
             <X className="w-4 h-4 mr-1" />
@@ -216,20 +383,25 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
         <div>
           <h1 className="text-2xl font-bold">
             <span className="text-gray-900">Hi </span>
-            <span className="text-blue-600">{(viewingAsUser ? viewingAsUser.name : user.name).split(' ')[0]}</span>
+            <span className="text-blue-600">{user.name.split(' ')[0]}</span>
           </h1>
-          <p className="text-slate-500">Here&apos;s what needs doing today</p>
+          <p className="text-slate-500">
+            {viewingAsDepartment
+              ? `${viewingAsDepartment.name} tasks for today`
+              : "Here's what needs doing today"
+            }
+          </p>
         </div>
 
-        {/* Admin impersonation dropdown */}
-        {isAdmin && users.length > 1 && !viewingAsUser && (
-          <Select value={viewingAsUserId} onValueChange={setViewingAsUserId}>
-            <SelectTrigger className="w-[160px]">
-              <SelectValue placeholder="View as..." />
+        {/* Admin view as department dropdown */}
+        {isAdmin && departments.length > 0 && !viewingAsDepartment && (
+          <Select value={viewingAsDepartmentId} onValueChange={setViewingAsDepartmentId}>
+            <SelectTrigger className="w-[200px]">
+              <SelectValue placeholder="View as department..." />
             </SelectTrigger>
             <SelectContent>
-              {users.filter(u => u.id !== user.id).map(u => (
-                <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>
+              {departments.map(d => (
+                <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -248,12 +420,12 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-slate-500 mb-4">
-              {viewingAsUser
-                ? `No tasks assigned to ${viewingAsUser.name} today.`
+              {viewingAsDepartment
+                ? `No tasks assigned to ${viewingAsDepartment.name} today.`
                 : 'No tasks yet. Once you create routines and tasks, they\'ll appear here.'
               }
             </p>
-            {!viewingAsUser && (user.role === 'admin' || user.permissions.canManageTasks) && (
+            {!viewingAsDepartment && (user.role === 'admin' || user.permissions.canManageTasks) && (
               <Button asChild>
                 <Link href="/tasks">Create your first task</Link>
               </Button>
@@ -268,20 +440,44 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
           <h2 className="text-sm font-medium text-red-600 mb-3">
             OVERDUE ({actualOverdue.length})
           </h2>
-          <div className="space-y-3">
-            {actualOverdue.map((instance) => (
-              <TaskCard
-                key={instance.id}
-                name={instance.task.name}
-                assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
-                description={instance.task.description || undefined}
-                recurrence={formatRecurrence(instance.task.recurrence)}
-                label={instance.task.label?.name}
-                dueTime={getDisplayTime(instance.task.scheduledTimes)}
-                isOverdue
-                isCompleting={completingId === instance.id}
-                onComplete={() => handleComplete(instance.id)}
-              />
+          <div className="space-y-1">
+            {groupedOverdue.map((deptGroup) => (
+              <div key={deptGroup.departmentId || 'unassigned'}>
+                <DepartmentHeader
+                  name={deptGroup.departmentName || 'Unassigned'}
+                  count={deptGroup.totalTasks}
+                />
+                {deptGroup.labelGroups.map((labelGroup) => (
+                  <div key={labelGroup.labelId || 'no-label'} className="ml-2">
+                    {labelGroup.labelName && (
+                      <LabelHeader name={labelGroup.labelName} count={labelGroup.tasks.length} />
+                    )}
+                    <div className="space-y-3">
+                      {labelGroup.tasks.map((task) => {
+                        const instance = (task as TaskWithGroupingInfo & { _instance: TaskInstance })._instance
+                        return (
+                          <TaskCard
+                            key={instance.id}
+                            name={instance.task.name}
+                            assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
+                            description={instance.task.description || undefined}
+                            recurrence={formatRecurrence(instance.task.recurrence)}
+                            label={instance.task.label?.name}
+                            dueTime={getDisplayTime(instance.task.scheduledTimes)}
+                            isOverdue
+                            isCompleting={completingId === instance.id}
+                            onComplete={() => handleComplete(instance.id)}
+                            taskId={instance.task.id}
+                            canEdit={canManageTasks}
+                            onEdit={handleEdit}
+                            onDelete={handleDeleteRequest}
+                          />
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
             ))}
           </div>
         </div>
@@ -293,19 +489,43 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
           <h2 className="text-sm font-medium text-slate-600 mb-3">
             TODAY ({pendingToday.length})
           </h2>
-          <div className="space-y-3">
-            {pendingToday.map((instance) => (
-              <TaskCard
-                key={instance.id}
-                name={instance.task.name}
-                assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
-                description={instance.task.description || undefined}
-                recurrence={formatRecurrence(instance.task.recurrence)}
-                label={instance.task.label?.name}
-                dueTime={getDisplayTime(instance.task.scheduledTimes)}
-                isCompleting={completingId === instance.id}
-                onComplete={() => handleComplete(instance.id)}
-              />
+          <div className="space-y-1">
+            {groupedPendingToday.map((deptGroup) => (
+              <div key={deptGroup.departmentId || 'unassigned'}>
+                <DepartmentHeader
+                  name={deptGroup.departmentName || 'Unassigned'}
+                  count={deptGroup.totalTasks}
+                />
+                {deptGroup.labelGroups.map((labelGroup) => (
+                  <div key={labelGroup.labelId || 'no-label'} className="ml-2">
+                    {labelGroup.labelName && (
+                      <LabelHeader name={labelGroup.labelName} count={labelGroup.tasks.length} />
+                    )}
+                    <div className="space-y-3">
+                      {labelGroup.tasks.map((task) => {
+                        const instance = (task as TaskWithGroupingInfo & { _instance: TaskInstance })._instance
+                        return (
+                          <TaskCard
+                            key={instance.id}
+                            name={instance.task.name}
+                            assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
+                            description={instance.task.description || undefined}
+                            recurrence={formatRecurrence(instance.task.recurrence)}
+                            label={instance.task.label?.name}
+                            dueTime={getDisplayTime(instance.task.scheduledTimes)}
+                            isCompleting={completingId === instance.id}
+                            onComplete={() => handleComplete(instance.id)}
+                            taskId={instance.task.id}
+                            canEdit={canManageTasks}
+                            onEdit={handleEdit}
+                            onDelete={handleDeleteRequest}
+                          />
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
             ))}
           </div>
         </div>
@@ -317,22 +537,97 @@ export function DashboardClient({ user, users }: DashboardClientProps) {
           <h2 className="text-sm font-medium text-slate-400 mb-3">
             COMPLETED TODAY ({completedToday.length})
           </h2>
-          <div className="space-y-3">
-            {completedToday.map((instance) => (
-              <TaskCard
-                key={instance.id}
-                name={instance.task.name}
-                assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
-                description={instance.task.description || undefined}
-                recurrence={formatRecurrence(instance.task.recurrence)}
-                label={instance.task.label?.name}
-                dueTime={getDisplayTime(instance.task.scheduledTimes)}
-                isCompleted
-                completedBy={instance.completedByUser?.name}
-                completedAt={formatTime(instance.completedAt!)}
-                onComplete={() => handleUndo(instance.id)}
-              />
+          <div className="space-y-1">
+            {groupedCompletedToday.map((deptGroup) => (
+              <div key={deptGroup.departmentId || 'unassigned'}>
+                <DepartmentHeader
+                  name={deptGroup.departmentName || 'Unassigned'}
+                  count={deptGroup.totalTasks}
+                />
+                {deptGroup.labelGroups.map((labelGroup) => (
+                  <div key={labelGroup.labelId || 'no-label'} className="ml-2">
+                    {labelGroup.labelName && (
+                      <LabelHeader name={labelGroup.labelName} count={labelGroup.tasks.length} />
+                    )}
+                    <div className="space-y-3">
+                      {labelGroup.tasks.map((task) => {
+                        const instance = (task as TaskWithGroupingInfo & { _instance: TaskInstance })._instance
+                        return (
+                          <TaskCard
+                            key={instance.id}
+                            name={instance.task.name}
+                            assignee={instance.task.assignedDepartment?.name || instance.task.assignedUser?.name}
+                            description={instance.task.description || undefined}
+                            recurrence={formatRecurrence(instance.task.recurrence)}
+                            label={instance.task.label?.name}
+                            dueTime={getDisplayTime(instance.task.scheduledTimes)}
+                            isCompleted
+                            completedBy={instance.completedByUser?.name}
+                            completedAt={formatTime(instance.completedAt!)}
+                            onComplete={() => handleUndo(instance.id)}
+                            taskId={instance.task.id}
+                            canEdit={canManageTasks}
+                            onEdit={handleEdit}
+                            onDelete={handleDeleteRequest}
+                          />
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Task Edit Modal */}
+      <TaskEditModal
+        task={editingTask}
+        departments={departments}
+        routines={routines}
+        open={editModalOpen}
+        onOpenChange={setEditModalOpen}
+        onSave={handleTaskSave}
+        onDelete={handleDeleteRequest}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete task?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete this task and all its scheduled instances.
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                'Delete'
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Loading indicator for task fetch */}
+      {isLoadingTask && (
+        <div className="fixed inset-0 bg-black/20 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-4 flex items-center gap-2">
+            <Loader2 className="w-5 h-5 animate-spin" />
+            <span>Loading task...</span>
           </div>
         </div>
       )}

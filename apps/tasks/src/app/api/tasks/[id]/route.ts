@@ -36,6 +36,7 @@ export async function PUT(
       assignedToUserId,
       labelId,
       recurrence,
+      scheduledTimes,
       isActive
     } = body
 
@@ -53,6 +54,7 @@ export async function PUT(
         ...(assignedToUserId !== undefined && { assignedToUserId }),
         ...(labelId !== undefined && { labelId }),
         ...(recurrence !== undefined && { recurrence }),
+        ...(scheduledTimes !== undefined && { scheduledTimes }),
         ...(isActive !== undefined && { isActive })
       },
       include: {

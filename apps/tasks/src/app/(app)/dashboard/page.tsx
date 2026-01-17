@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
 import { DashboardClient } from './dashboard-client'
+import { Permissions } from '@/lib/types'
 
 export default async function DashboardPage() {
   const user = await getCurrentUser()
@@ -10,11 +11,28 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  // Get users for admin impersonation
-  const users = user.role === 'admin'
-    ? await prisma.user.findMany({
-        where: { organisationId: user.organisationId, isActive: true },
+  const permissions = user.permissions as unknown as Permissions
+  const canManageTasks = user.role === 'admin' || permissions?.canManageTasks
+
+  // Get departments with labels (for view-as feature and edit modal)
+  const departments = await prisma.department.findMany({
+    where: { organisationId: user.organisationId },
+    select: {
+      id: true,
+      name: true,
+      labels: {
         select: { id: true, name: true },
+        orderBy: { name: 'asc' }
+      }
+    },
+    orderBy: { name: 'asc' }
+  })
+
+  // Get routines for edit modal (only if user can manage tasks)
+  const routines = canManageTasks
+    ? await prisma.routine.findMany({
+        where: { organisationId: user.organisationId },
+        select: { id: true, name: true, isActive: true },
         orderBy: { name: 'asc' }
       })
     : []
@@ -27,7 +45,8 @@ export default async function DashboardPage() {
         role: user.role,
         permissions: user.permissions as Record<string, boolean>
       }}
-      users={users}
+      departments={departments}
+      routines={routines}
     />
   )
 }

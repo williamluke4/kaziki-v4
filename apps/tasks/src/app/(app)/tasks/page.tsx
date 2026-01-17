@@ -15,6 +15,16 @@ import {
   DialogTrigger
 } from '@/components/ui/dialog'
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@/components/ui/alert-dialog'
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -27,12 +37,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { FrequencyType, RecurrenceConfig } from '@/lib/types'
+import { FrequencyType, RecurrenceConfig, Permissions } from '@/lib/types'
 import { InlineCreateRoutine } from '@/components/inline-create-routine'
 import { InlineCreateDepartment } from '@/components/inline-create-department'
 import { InlineCreateLabel } from '@/components/inline-create-label'
+import { TaskCard } from '@/components/task-card'
+import { TaskEditModal } from '@/components/task-edit-modal'
+import { BatchEditModal } from '@/components/batch-edit-modal'
+import { DepartmentHeader, LabelHeader } from '@/components/section-header'
+import { groupTasksByDepartmentAndLabel, TaskWithGroupingInfo } from '@/lib/task-grouping'
 import { Switch } from '@/components/ui/switch'
-import { Clock, ChevronDown, X, Check, Eye, Loader2, Plus, ToggleLeft } from 'lucide-react'
+import { Clock, ChevronDown, X, Check, Eye, Loader2, Plus, ToggleLeft, ListChecks } from 'lucide-react'
 import { format, isToday } from 'date-fns'
 import { toast } from 'sonner'
 
@@ -87,6 +102,7 @@ interface CurrentUser {
   id: string
   name: string
   role: string
+  permissions?: Record<string, boolean>
 }
 
 export default function TasksPage() {
@@ -145,6 +161,24 @@ export default function TasksPage() {
   // Optional field toggles
   const [showLabel, setShowLabel] = useState(false)
   const [showDescription, setShowDescription] = useState(false)
+
+  // Batch edit state
+  const [batchEditMode, setBatchEditMode] = useState(false)
+  const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
+  const [batchEditModalOpen, setBatchEditModalOpen] = useState(false)
+
+  // Single task edit modal state
+  const [editModalOpen, setEditModalOpen] = useState(false)
+  const [editingTask, setEditingTask] = useState<Task | null>(null)
+
+  // Delete confirmation state
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  // Permission check
+  const canManageTasks = currentUser?.role === 'admin' ||
+    (currentUser?.permissions as unknown as Permissions)?.canManageTasks
 
   // Update URL when filters change
   useEffect(() => {
@@ -305,6 +339,111 @@ export default function TasksPage() {
 
     return { ...groups, '(No label)': noLabel }
   }, [filteredTasks, departmentFilter])
+
+  // Unified grouping using utility: Department → Label → Time
+  const unifiedGroupedTasks = useMemo(() => {
+    const tasksWithGroupingInfo = filteredTasks.map(task => ({
+      ...task,
+      id: task.id,
+      name: task.name,
+      description: task.description,
+      scheduledTimes: task.scheduledTimes,
+      assignedDepartment: task.assignedDepartment,
+      assignedUser: task.assignedUser,
+      label: task.label
+    }))
+    return groupTasksByDepartmentAndLabel(tasksWithGroupingInfo as (Task & TaskWithGroupingInfo)[])
+  }, [filteredTasks])
+
+  // Toggle task selection for batch edit
+  const toggleTaskSelection = (taskId: string) => {
+    setSelectedTaskIds(prev =>
+      prev.includes(taskId)
+        ? prev.filter(id => id !== taskId)
+        : [...prev, taskId]
+    )
+  }
+
+  // Handle edit task
+  const handleEditTask = (taskId: string) => {
+    const task = tasks.find(t => t.id === taskId)
+    if (task) {
+      setEditingTask(task)
+      setEditModalOpen(true)
+    }
+  }
+
+  // Handle task save from edit modal
+  const handleTaskSave = (updatedTask: {
+    id: string
+    name: string
+    description: string | null
+    isActive: boolean
+    recurrence: RecurrenceConfig
+    scheduledTimes: string[]
+    routine: { id: string; name: string }
+    assignedDepartment: { id: string; name: string } | null
+    assignedUser: { id: string; name: string } | null
+    label: { id: string; name: string } | null
+  }) => {
+    // Merge updated fields with existing task data
+    setTasks(prev => prev.map(t => {
+      if (t.id !== updatedTask.id) return t
+      return {
+        ...t,
+        name: updatedTask.name,
+        description: updatedTask.description,
+        isActive: updatedTask.isActive,
+        recurrence: updatedTask.recurrence,
+        scheduledTimes: updatedTask.scheduledTimes,
+        routine: updatedTask.routine,
+        assignedDepartment: updatedTask.assignedDepartment,
+        assignedUser: updatedTask.assignedUser,
+        label: updatedTask.label
+      }
+    }))
+    setEditingTask(null)
+  }
+
+  // Handle delete request (from three-dots menu)
+  const handleDeleteRequest = (taskId: string) => {
+    setDeletingTaskId(taskId)
+    setDeleteConfirmOpen(true)
+  }
+
+  // Confirm delete
+  const handleDeleteConfirm = async () => {
+    if (!deletingTaskId) return
+
+    setIsDeleting(true)
+    try {
+      const response = await fetch(`/api/tasks/${deletingTaskId}`, {
+        method: 'DELETE'
+      })
+      const data = await response.json()
+      if (data.success) {
+        setTasks(prev => prev.filter(t => t.id !== deletingTaskId))
+        toast.success('Task deleted')
+        setDeleteConfirmOpen(false)
+        setDeletingTaskId(null)
+        setEditModalOpen(false)
+      } else {
+        toast.error(data.error || 'Failed to delete task')
+      }
+    } catch {
+      toast.error('Failed to delete task')
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
+  // Handle batch edit apply
+  const handleBatchEditApply = () => {
+    // Refresh tasks list
+    fetchData()
+    setBatchEditMode(false)
+    setSelectedTaskIds([])
+  }
 
   const hasFilters = routineFilter || departmentFilter || labelFilter || userFilter || showActiveRoutinesOnly
 
@@ -557,74 +696,33 @@ export default function TasksPage() {
     const lastCompleted = task.lastCompletedInstance
 
     return (
-      <Card key={task.id} className={completedToday ? 'opacity-60' : ''}>
-        <CardContent className="py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex-1 min-w-0">
-              <h3 className={`font-medium ${completedToday ? 'text-slate-500' : 'text-slate-900'}`}>
-                {task.name}
-              </h3>
-              {task.description && (
-                <p className="text-sm text-slate-500 mt-0.5">{task.description}</p>
-              )}
-
-              {/* Show completion info if completed today */}
-              {completedToday && lastCompleted?.completedByUser && lastCompleted?.completedAt && (
-                <p className="text-sm text-green-600 mt-1">
-                  Completed by {lastCompleted.completedByUser.name} · {formatCompletionTime(lastCompleted.completedAt)}
-                </p>
-              )}
-
-              <div className="flex items-center gap-1.5 mt-1.5 flex-wrap text-sm text-slate-500">
-                {/* Department / Label grouped together */}
-                <span>
-                  {task.assignedDepartment?.name || task.assignedUser?.name}
-                  {task.label && ` / ${task.label.name}`}
-                </span>
-                <span>·</span>
-                {/* Recurrence */}
-                <span>{getRecurrenceLabel(task.recurrence)}</span>
-
-                {/* Time */}
-                {task.scheduledTimes && task.scheduledTimes.length > 0 && (
-                  <>
-                    <span>·</span>
-                    <span className="flex items-center">
-                      <Clock className="w-3 h-3 mr-0.5" />
-                      {task.scheduledTimes.length === 1
-                        ? formatTime(task.scheduledTimes[0])
-                        : `${task.scheduledTimes.length} times`
-                      }
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Complete button on right - single circle with tick */}
-            <button
-              onClick={() => handleCompleteTask(task)}
-              disabled={!task.nextInstance || !task.isActive || completingTaskId === task.id}
-              className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                completedToday
-                  ? 'bg-green-500 text-white cursor-default'
-                  : completingTaskId === task.id
-                  ? 'border-2 border-green-500 text-green-500 cursor-wait'
-                  : task.nextInstance && task.isActive
-                  ? 'border-2 border-green-500 hover:bg-green-500 hover:text-white text-green-500 cursor-pointer'
-                  : 'border-2 border-slate-200 text-slate-200 cursor-not-allowed'
-              }`}
-              title={completedToday ? 'Completed' : task.nextInstance ? 'Complete task' : 'No pending instance'}
-            >
-              {completingTaskId === task.id ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <Check className="w-5 h-5" />
-              )}
-            </button>
-          </div>
-        </CardContent>
-      </Card>
+      <TaskCard
+        key={task.id}
+        name={task.name}
+        assignee={task.assignedDepartment?.name || task.assignedUser?.name}
+        description={task.description || undefined}
+        recurrence={getRecurrenceLabel(task.recurrence)}
+        label={task.label?.name}
+        dueTime={
+          task.scheduledTimes && task.scheduledTimes.length > 0
+            ? task.scheduledTimes.length === 1
+              ? formatTime(task.scheduledTimes[0])
+              : `${task.scheduledTimes.length} times`
+            : undefined
+        }
+        isCompleted={completedToday}
+        completedBy={lastCompleted?.completedByUser?.name}
+        completedAt={lastCompleted?.completedAt ? formatCompletionTime(lastCompleted.completedAt) : undefined}
+        isCompleting={completingTaskId === task.id}
+        onComplete={() => handleCompleteTask(task)}
+        taskId={task.id}
+        canEdit={canManageTasks}
+        onEdit={handleEditTask}
+        onDelete={handleDeleteRequest}
+        selectionMode={batchEditMode}
+        isSelected={selectedTaskIds.includes(task.id)}
+        onSelectionChange={() => toggleTaskSelection(task.id)}
+      />
     )
   }
 
@@ -677,6 +775,23 @@ export default function TasksPage() {
                   ))}
               </DropdownMenuContent>
             </DropdownMenu>
+          )}
+
+          {/* Batch Edit button - only when tasks exist and user can manage */}
+          {canManageTasks && filteredTasks.length > 0 && (
+            <Button
+              variant={batchEditMode ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => {
+                setBatchEditMode(!batchEditMode)
+                if (batchEditMode) setSelectedTaskIds([])
+              }}
+            >
+              <ListChecks className="h-4 w-4" />
+              <span className="hidden sm:inline ml-2">
+                {batchEditMode ? 'Cancel' : 'Batch Edit'}
+              </span>
+            </Button>
           )}
 
           {/* Toggle Routines button */}
@@ -1145,44 +1260,43 @@ export default function TasksPage() {
         </Card>
       )}
 
-      {/* Task list - grouped by department, then by label if department selected */}
+      {/* Task list - grouped by department → label → time */}
       {filteredTasks.length > 0 && (
-        <div className="space-y-6">
-          {departmentFilter && groupedByLabel ? (
-            // Single department selected - group by label
-            Object.entries(groupedByLabel).map(([labelName, labelTasks]) => {
-              if (labelTasks.length === 0) return null
-              return (
-                <div key={labelName}>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-xs font-medium text-slate-500 uppercase">{labelName}</span>
-                    <div className="flex-1 h-px bg-slate-200" />
-                  </div>
+        <div className="space-y-2">
+          {unifiedGroupedTasks.map((deptGroup) => (
+            <div key={deptGroup.departmentId || 'unassigned'}>
+              <DepartmentHeader
+                name={deptGroup.departmentName || 'Unassigned'}
+                count={deptGroup.totalTasks}
+              />
+              {deptGroup.labelGroups.map((labelGroup) => (
+                <div key={labelGroup.labelId || 'no-label'} className="ml-2">
+                  {labelGroup.labelName && (
+                    <LabelHeader name={labelGroup.labelName} count={labelGroup.tasks.length} />
+                  )}
+                  {!labelGroup.labelName && deptGroup.labelGroups.length > 1 && (
+                    <LabelHeader name="(No label)" count={labelGroup.tasks.length} />
+                  )}
                   <div className="space-y-3">
-                    {labelTasks.map(renderTaskCard)}
+                    {labelGroup.tasks.map((task) => renderTaskCard(task as Task))}
                   </div>
                 </div>
-              )
-            })
-          ) : (
-            // No department filter - group by department
-            orderedDepartmentIds.map(deptId => {
-              const group = groupedByDepartment[deptId]
-              if (!group || group.tasks.length === 0) return null
-              return (
-                <div key={deptId}>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-xs font-medium text-slate-500 uppercase">{group.name}</span>
-                    <div className="flex-1 h-px bg-slate-200" />
-                    <span className="text-xs text-slate-400">{group.tasks.length}</span>
-                  </div>
-                  <div className="space-y-3">
-                    {group.tasks.map(renderTaskCard)}
-                  </div>
-                </div>
-              )
-            })
-          )}
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Batch edit floating action bar */}
+      {batchEditMode && selectedTaskIds.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white border rounded-lg shadow-lg p-4 flex items-center gap-4 z-50">
+          <span className="text-sm font-medium">{selectedTaskIds.length} selected</span>
+          <Button onClick={() => setBatchEditModalOpen(true)}>
+            Edit Selected
+          </Button>
+          <Button variant="ghost" onClick={() => setSelectedTaskIds([])}>
+            Clear
+          </Button>
         </div>
       )}
 
@@ -1240,6 +1354,56 @@ export default function TasksPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Task Edit Modal */}
+      <TaskEditModal
+        task={editingTask}
+        departments={departments}
+        routines={routines}
+        open={editModalOpen}
+        onOpenChange={setEditModalOpen}
+        onSave={handleTaskSave}
+        onDelete={handleDeleteRequest}
+      />
+
+      {/* Batch Edit Modal */}
+      <BatchEditModal
+        selectedTaskIds={selectedTaskIds}
+        departments={departments}
+        open={batchEditModalOpen}
+        onOpenChange={setBatchEditModalOpen}
+        onApply={handleBatchEditApply}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete task?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete this task and all its scheduled instances.
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                'Delete'
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
