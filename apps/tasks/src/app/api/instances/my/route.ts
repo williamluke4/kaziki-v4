@@ -14,47 +14,53 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    // Admin impersonation - view as another user
-    const viewAsUserId = request.nextUrl.searchParams.get('viewAsUserId')
-    let targetUser = user
+    // Admin view as department
+    const viewAsDepartmentId = request.nextUrl.searchParams.get('viewAsDepartmentId')
+    let targetUserId = user.id
     let targetDepartmentIds: string[] = user.departments.map((d: { departmentId: string }) => d.departmentId)
 
-    if (viewAsUserId && user.role === 'admin') {
-      // Fetch the target user
-      const viewAsUser = await prisma.user.findFirst({
+    if (viewAsDepartmentId && user.role === 'admin') {
+      // Verify department exists in the organisation
+      const department = await prisma.department.findFirst({
         where: {
-          id: viewAsUserId,
-          organisationId: user.organisationId,
-          isActive: true
-        },
-        include: {
-          departments: { select: { departmentId: true } }
+          id: viewAsDepartmentId,
+          organisationId: user.organisationId
         }
       })
 
-      if (viewAsUser) {
-        targetUser = viewAsUser as typeof user
-        targetDepartmentIds = viewAsUser.departments.map((d: { departmentId: string }) => d.departmentId)
+      if (department) {
+        // When viewing as a department, only show department tasks
+        targetDepartmentIds = [department.id]
+        targetUserId = '' // Don't match any user-assigned tasks
       }
     }
 
     const now = new Date()
-    const userDepartmentIds = targetDepartmentIds
 
     // Get tasks assigned to target user or their departments
+    const taskFilter: any = {
+      organisationId: user.organisationId,
+      routine: { isActive: true },
+      isActive: true
+    }
+
+    // If viewing as a department, only show department tasks
+    if (viewAsDepartmentId && user.role === 'admin') {
+      taskFilter.assignedToType = 'department'
+      taskFilter.assignedToDepartmentId = { in: targetDepartmentIds }
+    } else {
+      // Normal user view: show tasks assigned to them or their departments
+      taskFilter.OR = [
+        { assignedToUserId: targetUserId },
+        {
+          assignedToType: 'department',
+          assignedToDepartmentId: { in: targetDepartmentIds }
+        }
+      ]
+    }
+
     const tasks = await prisma.task.findMany({
-      where: {
-        organisationId: user.organisationId,
-        routine: { isActive: true },
-        isActive: true,
-        OR: [
-          { assignedToUserId: targetUser.id },
-          {
-            assignedToType: 'department',
-            assignedToDepartmentId: { in: userDepartmentIds }
-          }
-        ]
-      },
+      where: taskFilter,
       select: { id: true }
     })
 

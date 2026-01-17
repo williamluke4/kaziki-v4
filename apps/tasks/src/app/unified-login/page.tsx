@@ -105,9 +105,28 @@ function UnifiedLoginContent() {
   }
 
   const loginToSocial = async () => {
-    // Redirect to Social login page with credentials pre-filled via POST
-    // We'll use the existing login-with-tasks flow but from unified login
-    window.location.href = `https://social.kaziki.app/login?email=${encodeURIComponent(email)}`
+    try {
+      // Get a cross-app token and redirect to Social
+      const response = await fetch('/api/auth/redirect-to-social', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        setError(data.error || 'Failed to redirect to Social')
+        setIsLoading(false)
+        return
+      }
+
+      // Redirect to Social's unified callback
+      window.location.href = data.redirectUrl
+    } catch {
+      setError('Failed to redirect to Social')
+      setIsLoading(false)
+    }
   }
 
   // Step: Credentials entry

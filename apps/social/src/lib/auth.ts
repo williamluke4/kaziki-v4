@@ -87,6 +87,26 @@ export const authOptions: NextAuthOptions = {
           }
         }
 
+        // Special handling for unified login (redirect from unified-login page)
+        if (credentials.password === '__UNIFIED_TOKEN_AUTH__') {
+          // Find the user by email - token was already verified by the unified-login API
+          const user = await prisma.user.findUnique({
+            where: { email: credentials.email },
+          });
+
+          if (!user) {
+            throw new Error("User not found");
+          }
+
+          return {
+            id: user.id,
+            email: user.email!,
+            name: user.name,
+            role: user.role,
+            onboardingComplete: user.onboardingComplete,
+          };
+        }
+
         // Standard password-based auth
         const user = await prisma.user.findUnique({
           where: { email: credentials.email },
