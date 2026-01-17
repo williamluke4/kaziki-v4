@@ -257,10 +257,13 @@ export default function TasksPage() {
         if (taskUserId !== viewingAsUserId && (!taskDeptId || !userDeptIds.includes(taskDeptId))) {
           return false
         }
+        // When impersonating, always show only active routines
+        const routine = routines.find(r => r.id === task.routine.id)
+        if (!routine?.isActive) return false
       }
 
-      // Active routines filter
-      if (showActiveRoutinesOnly) {
+      // Active routines filter (when not impersonating)
+      if (!viewingAsUserId && showActiveRoutinesOnly) {
         const routine = routines.find(r => r.id === task.routine.id)
         if (!routine?.isActive) return false
       }
@@ -728,10 +731,10 @@ export default function TasksPage() {
         isCompleting={completingTaskId === task.id}
         onComplete={() => handleCompleteTask(task)}
         taskId={task.id}
-        canEdit={canManageTasks}
+        canEdit={canManageTasks && !viewingAsUserId}
         onEdit={handleEditTask}
         onDelete={handleDeleteRequest}
-        selectionMode={batchEditMode}
+        selectionMode={batchEditMode && !viewingAsUserId}
         isSelected={selectedTaskIds.includes(task.id)}
         onSelectionChange={() => toggleTaskSelection(task.id)}
       />
@@ -740,22 +743,28 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-6">
-      {/* Impersonation banner */}
+      {/* When impersonating, show a simpler view with just the user's tasks */}
       {viewingAsUser && (
-        <div className="flex items-center justify-between p-3 bg-amber-50 border border-amber-200 rounded-lg">
-          <div className="flex items-center gap-2 text-amber-700">
-            <Eye className="w-4 h-4" />
-            <span className="text-sm font-medium">Viewing as {viewingAsUser.name}</span>
+        <>
+          {/* Impersonation banner */}
+          <div className="flex items-center justify-between p-3 bg-amber-50 border border-amber-200 rounded-lg">
+            <div className="flex items-center gap-2 text-amber-700">
+              <Eye className="w-4 h-4" />
+              <div>
+                <span className="text-sm font-medium">Viewing as {viewingAsUser.name}</span>
+                <span className="text-xs text-amber-600 ml-2">(active routines only)</span>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setViewingAsUserId('')}
+              className="text-amber-700 hover:text-amber-900 hover:bg-amber-100"
+            >
+              Exit
+            </Button>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setViewingAsUserId('')}
-            className="text-amber-700 hover:text-amber-900 hover:bg-amber-100"
-          >
-            Exit
-          </Button>
-        </div>
+        </>
       )}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -789,8 +798,8 @@ export default function TasksPage() {
             </DropdownMenu>
           )}
 
-          {/* Batch Edit button - only when tasks exist and user can manage */}
-          {canManageTasks && filteredTasks.length > 0 && (
+          {/* Batch Edit button - only when tasks exist, user can manage, and not impersonating */}
+          {canManageTasks && filteredTasks.length > 0 && !viewingAsUserId && (
             <Button
               variant={batchEditMode ? 'default' : 'outline'}
               size="sm"
@@ -806,12 +815,16 @@ export default function TasksPage() {
             </Button>
           )}
 
-          {/* Toggle Routines button */}
-          <Button variant="outline" size="sm" onClick={() => setToggleRoutinesOpen(true)}>
-            <ToggleLeft className="h-4 w-4" />
-            <span className="hidden sm:inline ml-2">Toggle Routines</span>
-          </Button>
+          {/* Toggle Routines button - hide when impersonating */}
+          {!viewingAsUserId && (
+            <Button variant="outline" size="sm" onClick={() => setToggleRoutinesOpen(true)}>
+              <ToggleLeft className="h-4 w-4" />
+              <span className="hidden sm:inline ml-2">Toggle Routines</span>
+            </Button>
+          )}
 
+          {/* Add Task button - hide when impersonating */}
+          {!viewingAsUserId && (
           <Dialog open={dialogOpen} onOpenChange={(open) => {
             setDialogOpen(open)
             if (!open) resetForm()
@@ -1086,10 +1099,12 @@ export default function TasksPage() {
             </form>
           </DialogContent>
         </Dialog>
+          )}
         </div>
       </div>
 
-      {/* Filter chips bar */}
+      {/* Filter chips bar - hide when impersonating */}
+      {!viewingAsUserId && (
       <div className="flex flex-wrap gap-2 items-center">
         {/* Routine filter */}
         <DropdownMenu>
@@ -1133,6 +1148,11 @@ export default function TasksPage() {
                 </span>
               </DropdownMenuItem>
             ))}
+            <div className="h-px bg-slate-200 my-1" />
+            <DropdownMenuItem onClick={() => router.push('/routines')}>
+              <Plus className="w-4 h-4 mr-2" />
+              Manage routines
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -1166,6 +1186,11 @@ export default function TasksPage() {
                 {d.name}
               </DropdownMenuItem>
             ))}
+            <div className="h-px bg-slate-200 my-1" />
+            <DropdownMenuItem onClick={() => router.push('/departments')}>
+              <Plus className="w-4 h-4 mr-2" />
+              Manage departments
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -1194,6 +1219,11 @@ export default function TasksPage() {
                   {l.name}
                 </DropdownMenuItem>
               ))}
+              <div className="h-px bg-slate-200 my-1" />
+              <DropdownMenuItem onClick={() => router.push('/departments')}>
+                <Plus className="w-4 h-4 mr-2" />
+                Manage labels
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -1222,6 +1252,11 @@ export default function TasksPage() {
                 {u.name}
               </DropdownMenuItem>
             ))}
+            <div className="h-px bg-slate-200 my-1" />
+            <DropdownMenuItem onClick={() => router.push('/team')}>
+              <Plus className="w-4 h-4 mr-2" />
+              Manage team
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -1235,6 +1270,7 @@ export default function TasksPage() {
           </button>
         )}
       </div>
+      )}
 
       {/* Empty states */}
       {(routines.length === 0 || departments.length === 0) && (
@@ -1257,16 +1293,29 @@ export default function TasksPage() {
       {routines.length > 0 && departments.length > 0 && filteredTasks.length === 0 && (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-slate-500 mb-4">
-              {hasFilters
-                ? 'No tasks match your filters.'
-                : 'No tasks yet. Add your first task to get started.'
-              }
-            </p>
-            {hasFilters ? (
-              <Button variant="outline" onClick={clearFilters}>Clear filters</Button>
+            {viewingAsUserId ? (
+              <>
+                <p className="text-slate-500 mb-2">
+                  No tasks visible for {viewingAsUser?.name}.
+                </p>
+                <p className="text-slate-400 text-sm">
+                  If you&apos;re expecting to see tasks here, the routine they belong to may not be active.
+                </p>
+              </>
             ) : (
-              <Button onClick={() => setDialogOpen(true)}>Add your first task</Button>
+              <>
+                <p className="text-slate-500 mb-4">
+                  {hasFilters
+                    ? 'No tasks match your filters.'
+                    : 'No tasks yet. Add your first task to get started.'
+                  }
+                </p>
+                {hasFilters ? (
+                  <Button variant="outline" onClick={clearFilters}>Clear filters</Button>
+                ) : (
+                  <Button onClick={() => setDialogOpen(true)}>Add your first task</Button>
+                )}
+              </>
             )}
           </CardContent>
         </Card>
@@ -1379,6 +1428,7 @@ export default function TasksPage() {
       <BatchEditModal
         selectedTaskIds={selectedTaskIds}
         departments={departments}
+        routines={routines}
         open={batchEditModalOpen}
         onOpenChange={setBatchEditModalOpen}
         onApply={handleBatchEditApply}

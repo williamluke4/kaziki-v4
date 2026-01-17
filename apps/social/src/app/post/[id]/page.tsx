@@ -59,6 +59,7 @@ const TONE_OPTIONS = [
 interface Post {
   id: string;
   mediaUrl: string;
+  previewUrl?: string; // 800px preview for quick loading
   mediaType: string;
   status: string;
   instagramCaption: string;
@@ -682,11 +683,16 @@ export default function PostPage() {
                 {post.mediaType === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={post.mediaUrl}
+                    src={post.previewUrl || post.mediaUrl}
                     alt="Post media"
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
+                      // If preview failed, try full image
+                      if (post.previewUrl && target.src === post.previewUrl && post.mediaUrl) {
+                        target.src = post.mediaUrl;
+                        return;
+                      }
                       target.style.display = 'none';
                       target.parentElement!.innerHTML = '<p class="text-gray-500 flex items-center justify-center h-full">Image unavailable</p>';
                     }}

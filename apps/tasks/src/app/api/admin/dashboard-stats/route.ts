@@ -36,6 +36,15 @@ export async function GET() {
     const yesterday = subDays(startOfDay(now), 1)
     const yesterdayEnd = endOfDay(yesterday)
     const thirtyDaysAgo = subDays(now, 30)
+    const sevenDaysAgo = subDays(now, 7)
+
+    // Check if organization is less than 7 days old
+    const organisation = await prisma.organisation.findUnique({
+      where: { id: user.organisationId },
+      select: { createdAt: true }
+    })
+
+    const isOrgNew = organisation ? organisation.createdAt > sevenDaysAgo : false
 
     // Get missed tasks from yesterday (pending instances from yesterday that weren't completed)
     const missedTasksYesterday = await prisma.taskInstance.findMany({
@@ -255,7 +264,8 @@ export async function GET() {
           topPerformers,
           lowerPerformers,
           allStaff: staffPerformance
-        }
+        },
+        isOrgNew // True if organization is less than 7 days old
       }
     })
   } catch (error) {

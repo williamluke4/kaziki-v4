@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -18,7 +19,8 @@ import {
   ToggleLeft,
   UserPlus,
   Clock,
-  CalendarDays
+  CalendarDays,
+  AlertTriangle
 } from 'lucide-react'
 import { formatDistanceToNow, format } from 'date-fns'
 
@@ -40,6 +42,22 @@ interface CalendarEvent {
   eventType: { id: string; name: string; color: string }
   user: { id: string; name: string } | null
   createdAt: string
+}
+
+interface MissedTask {
+  id: string
+  taskId: string
+  taskName: string
+  dueDate: string
+  assignedTo: string
+  assignedDepartment: { id: string; name: string } | null
+  assignedUser: { id: string; name: string } | null
+  routine: { id: string; name: string } | null
+}
+
+interface FilterOption {
+  id: string
+  name: string
 }
 
 const ACTION_ICONS: Record<string, React.ReactNode> = {
@@ -65,7 +83,10 @@ const ACTION_LABELS: Record<string, string> = {
 }
 
 export default function ActivityPage() {
-  const [activeTab, setActiveTab] = useState('tasks')
+  const searchParams = useSearchParams()
+  const initialTab = searchParams?.get('tab') || 'tasks'
+
+  const [activeTab, setActiveTab] = useState(initialTab)
   const [entries, setEntries] = useState<LogEntry[]>([])
   const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -75,6 +96,20 @@ export default function ActivityPage() {
   const [hasMore, setHasMore] = useState(false)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
 
+  // Missed tasks state
+  const [missedTasks, setMissedTasks] = useState<MissedTask[]>([])
+  const [isLoadingMissed, setIsLoadingMissed] = useState(false)
+  const [missedFilter, setMissedFilter] = useState('last7days')
+  const [missedDepartmentFilter, setMissedDepartmentFilter] = useState<string>('all')
+  const [missedUserFilter, setMissedUserFilter] = useState<string>('all')
+  const [missedNextCursor, setMissedNextCursor] = useState<string | null>(null)
+  const [missedHasMore, setMissedHasMore] = useState(false)
+  const [isLoadingMoreMissed, setIsLoadingMoreMissed] = useState(false)
+  const [filterOptions, setFilterOptions] = useState<{ departments: FilterOption[]; users: FilterOption[] }>({
+    departments: [],
+    users: []
+  })
+
   useEffect(() => {
     fetchActivity()
   }, [filter])
@@ -83,7 +118,17 @@ export default function ActivityPage() {
     if (activeTab === 'calendar') {
       fetchCalendarEvents()
     }
+    if (activeTab === 'missed') {
+      fetchMissedTasks()
+    }
   }, [activeTab, filter])
+
+  // Refetch missed tasks when filters change
+  useEffect(() => {
+    if (activeTab === 'missed') {
+      fetchMissedTasks()
+    }
+  }, [missedFilter, missedDepartmentFilter, missedUserFilter])
 
   const fetchActivity = async (cursor?: string) => {
     if (!cursor) {
@@ -119,6 +164,54 @@ export default function ActivityPage() {
   const loadMore = () => {
     if (nextCursor) {
       fetchActivity(nextCursor)
+    }
+  }
+
+  const fetchMissedTasks = async (cursor?: string) => {
+    if (!cursor) {
+      setIsLoadingMissed(true)
+    } else {
+      setIsLoadingMoreMissed(true)
+    }
+
+    try {
+      const params = new URLSearchParams({ filter: missedFilter })
+      if (missedDepartmentFilter !== 'all') {
+        params.set('departmentId', missedDepartmentFilter)
+      }
+      if (missedUserFilter !== 'all') {
+        params.set('userId', missedUserFilter)
+      }
+      if (cursor) {
+        params.set('cursor', cursor)
+      }
+
+      const response = await fetch(`/api/activity/missed?${params.toString()}`)
+      const data = await response.json()
+
+      if (data.success) {
+        if (cursor) {
+          setMissedTasks(prev => [...prev, ...data.data.entries])
+        } else {
+          setMissedTasks(data.data.entries)
+        }
+        setMissedNextCursor(data.data.nextCursor)
+        setMissedHasMore(data.data.hasMore)
+        if (data.data.filters) {
+          setFilterOptions(data.data.filters)
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch missed tasks:', err)
+    } finally {
+      setIsLoadingMissed(false)
+      setIsLoadingMoreMissed(false)
+    }
+  }
+
+  const loadMoreMissed = () => {
+    if (missedNextCursor) {
+      fetchMissedTasks(missedNextCursor)
     }
   }
 
@@ -191,6 +284,7 @@ export default function ActivityPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="tasks">Tasks</TabsTrigger>
+          <TabsTrigger value="missed">Missed Tasks</TabsTrigger>
           <TabsTrigger value="calendar">Calendar Events</TabsTrigger>
         </TabsList>
 
@@ -239,6 +333,104 @@ export default function ActivityPage() {
                     disabled={isLoadingMore}
                   >
                     {isLoadingMore ? 'Loading...' : 'Load more'}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="missed" className="mt-4">
+          {/* Missed Tasks Filters */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            <Select value={missedFilter} onValueChange={setMissedFilter}>
+              <SelectTrigger className="w-[140px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="yesterday">Yesterday</SelectItem>
+                <SelectItem value="last7days">Last 7 days</SelectItem>
+                <SelectItem value="last30days">Last 30 days</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select value={missedDepartmentFilter} onValueChange={setMissedDepartmentFilter}>
+              <SelectTrigger className="w-[160px]">
+                <SelectValue placeholder="All Departments" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Departments</SelectItem>
+                {filterOptions.departments.map(dept => (
+                  <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={missedUserFilter} onValueChange={setMissedUserFilter}>
+              <SelectTrigger className="w-[160px]">
+                <SelectValue placeholder="All Users" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Users</SelectItem>
+                {filterOptions.users.map(user => (
+                  <SelectItem key={user.id} value={user.id}>{user.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {isLoadingMissed && (
+            <div className="text-center py-12 text-slate-500">
+              Loading missed tasks...
+            </div>
+          )}
+
+          {!isLoadingMissed && missedTasks.length === 0 && (
+            <Card>
+              <CardContent className="py-12 text-center">
+                <p className="text-slate-500">
+                  No missed tasks in this time period. 🎉
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {missedTasks.length > 0 && (
+            <div className="space-y-2">
+              {missedTasks.map((task) => (
+                <Card key={task.id}>
+                  <CardContent className="py-3 flex items-center gap-3">
+                    <div className="flex-shrink-0">
+                      <AlertTriangle className="w-4 h-4 text-amber-500" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-slate-700 font-medium">
+                        {task.taskName}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+                        <span>Due: {format(new Date(task.dueDate), 'MMM d, yyyy')}</span>
+                        <span>·</span>
+                        <span>{task.assignedTo}</span>
+                        {task.routine && (
+                          <>
+                            <span>·</span>
+                            <span>{task.routine.name}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+
+              {missedHasMore && (
+                <div className="text-center pt-4">
+                  <Button
+                    variant="outline"
+                    onClick={loadMoreMissed}
+                    disabled={isLoadingMoreMissed}
+                  >
+                    {isLoadingMoreMissed ? 'Loading...' : 'Load more'}
                   </Button>
                 </div>
               )}

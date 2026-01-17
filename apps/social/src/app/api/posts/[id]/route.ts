@@ -39,6 +39,7 @@ export async function GET(
     // Generate fresh signed URL for media (valid for 1 hour)
     let mediaUrl = post.mediaUrl;
     let thumbnailUrl = null;
+    let previewUrl = null;
 
     if (post.mediaUrl && !post.mediaUrl.startsWith("http")) {
       // mediaUrl is a storage key, generate signed URL
@@ -60,10 +61,21 @@ export async function GET(
       }
     }
 
+    // Generate signed URL for preview if available (800px, for quick loading)
+    if (post.previewKey) {
+      try {
+        previewUrl = await getSignedMediaUrl(post.previewKey, 3600);
+      } catch {
+        // Fallback to original image if preview URL fails
+        previewUrl = null;
+      }
+    }
+
     return NextResponse.json({
       ...post,
       mediaUrl,
       thumbnailUrl,
+      previewUrl,
       // Convert Decimal to number for JSON serialization
       estimatedCost: post.estimatedCost ? Number(post.estimatedCost) : null,
     });

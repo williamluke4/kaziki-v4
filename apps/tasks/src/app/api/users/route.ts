@@ -96,11 +96,18 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validate role
-    if (!['manager', 'user'].includes(role)) {
+    // Validate role - only admins can create other admins
+    if (!['admin', 'manager', 'user'].includes(role)) {
       return NextResponse.json(
         { success: false, error: 'Invalid role' },
         { status: 400 }
+      )
+    }
+
+    if (role === 'admin' && user.role !== 'admin') {
+      return NextResponse.json(
+        { success: false, error: 'Only admins can create other admins' },
+        { status: 403 }
       )
     }
 

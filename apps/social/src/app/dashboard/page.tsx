@@ -583,11 +583,11 @@ export default function DashboardPage() {
                 </p>
                 <a
                   href="/settings/brand"
-                  className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 mt-2"
+                  className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-blue-600 mt-2"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Pencil className="w-3 h-3" />
-                  Update brand info to guide our AI
+                  Customize your brand voice
                 </a>
               </div>
             )}

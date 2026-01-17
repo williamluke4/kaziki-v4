@@ -31,7 +31,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { FrequencyType, RecurrenceConfig } from '@/lib/types'
-import { Loader2, X } from 'lucide-react'
+import { Loader2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface LabelType {
@@ -45,9 +45,15 @@ interface Department {
   labels: LabelType[]
 }
 
+interface Routine {
+  id: string
+  name: string
+}
+
 interface BatchEditModalProps {
   selectedTaskIds: string[]
   departments: Department[]
+  routines: Routine[]
   open: boolean
   onOpenChange: (open: boolean) => void
   onApply: () => void
@@ -59,21 +65,26 @@ const CLEAR_VALUE = '__CLEAR__'
 export function BatchEditModal({
   selectedTaskIds,
   departments,
+  routines,
   open,
   onOpenChange,
   onApply
 }: BatchEditModalProps) {
   const [isApplying, setIsApplying] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [error, setError] = useState('')
 
   // Field change toggles
+  const [changeRoutine, setChangeRoutine] = useState(false)
   const [changeDepartment, setChangeDepartment] = useState(false)
   const [changeLabel, setChangeLabel] = useState(false)
   const [changeRecurrence, setChangeRecurrence] = useState(false)
   const [changeTime, setChangeTime] = useState(false)
 
   // Field values
+  const [selectedRoutine, setSelectedRoutine] = useState('')
   const [selectedDepartment, setSelectedDepartment] = useState('')
   const [selectedLabel, setSelectedLabel] = useState('')
   const [recurrenceType, setRecurrenceType] = useState<FrequencyType>('daily')
@@ -101,10 +112,12 @@ export function BatchEditModal({
   // Reset form when modal opens
   const handleOpenChange = (newOpen: boolean) => {
     if (newOpen) {
+      setChangeRoutine(false)
       setChangeDepartment(false)
       setChangeLabel(false)
       setChangeRecurrence(false)
       setChangeTime(false)
+      setSelectedRoutine('')
       setSelectedDepartment('')
       setSelectedLabel('')
       setRecurrenceType('daily')
@@ -120,11 +133,15 @@ export function BatchEditModal({
   }
 
   // Check if any changes are selected
-  const hasChanges = changeDepartment || changeLabel || changeRecurrence || changeTime
+  const hasChanges = changeRoutine || changeDepartment || changeLabel || changeRecurrence || changeTime
 
   // Build the updates object
   const buildUpdates = () => {
     const updates: Record<string, unknown> = {}
+
+    if (changeRoutine && selectedRoutine) {
+      updates.routineId = selectedRoutine
+    }
 
     if (changeDepartment && selectedDepartment) {
       updates.assignedToDepartmentId = selectedDepartment
@@ -161,12 +178,53 @@ export function BatchEditModal({
       return
     }
 
+    if (changeRoutine && !selectedRoutine) {
+      setError('Please select a routine')
+      return
+    }
+
     if (changeDepartment && !selectedDepartment) {
       setError('Please select a department')
       return
     }
 
     setShowConfirm(true)
+  }
+
+  // Handle batch delete
+  const handleDelete = () => {
+    setShowDeleteConfirm(true)
+  }
+
+  // Confirm and delete tasks
+  const handleConfirmDelete = async () => {
+    setIsDeleting(true)
+    setError('')
+
+    try {
+      const response = await fetch('/api/tasks/batch-delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ taskIds: selectedTaskIds })
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        toast.success(`Deleted ${data.data.deleted} tasks`)
+        setShowDeleteConfirm(false)
+        onOpenChange(false)
+        onApply()
+      } else {
+        setError(data.error || 'Failed to delete tasks')
+        setShowDeleteConfirm(false)
+      }
+    } catch {
+      setError('Failed to delete tasks')
+      setShowDeleteConfirm(false)
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   // Confirm and apply changes
@@ -208,6 +266,11 @@ export function BatchEditModal({
   // Get summary of changes for confirmation
   const getChangesSummary = () => {
     const changes: string[] = []
+
+    if (changeRoutine && selectedRoutine) {
+      const routine = routines.find(r => r.id === selectedRoutine)
+      changes.push(`Routine → ${routine?.name || 'Unknown'}`)
+    }
 
     if (changeDepartment && selectedDepartment) {
       const dept = departments.find(d => d.id === selectedDepartment)
@@ -257,6 +320,29 @@ export function BatchEditModal({
           </DialogHeader>
 
           <div className="space-y-4">
+            {/* Routine */}
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <Checkbox
+                  checked={changeRoutine}
+                  onCheckedChange={(checked) => setChangeRoutine(checked === true)}
+                />
+                <span className="text-sm font-medium">Change routine</span>
+              </label>
+              {changeRoutine && (
+                <Select value={selectedRoutine} onValueChange={setSelectedRoutine}>
+                  <SelectTrigger className="ml-6">
+                    <SelectValue placeholder="Select routine" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {routines.map(r => (
+                      <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+
             {/* Department */}
             <div className="space-y-2">
               <label className="flex items-center gap-2 cursor-pointer">
@@ -445,7 +531,16 @@ export function BatchEditModal({
             {error && <p className="text-red-500 text-sm">{error}</p>}
           </div>
 
-          <DialogFooter className="mt-4">
+          <DialogFooter className="mt-4 flex-col sm:flex-row gap-2">
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleDelete}
+              className="sm:mr-auto"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete {selectedTaskIds.length} Tasks
+            </Button>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
@@ -491,6 +586,36 @@ export function BatchEditModal({
                 </>
               ) : (
                 'Apply'
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {selectedTaskIds.length} tasks?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the selected tasks and all their scheduled instances.
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                'Delete Tasks'
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

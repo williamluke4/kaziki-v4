@@ -61,6 +61,44 @@ export async function POST(
       )
     }
 
+    // Check if task has a scheduled time and if it's too early to complete
+    const scheduledTimes = instance.task.scheduledTimes as string[] | null
+    if (scheduledTimes && scheduledTimes.length > 0) {
+      const now = new Date()
+      const dueDate = new Date(instance.dueDate)
+      const today = startOfDay(now)
+      const dueDay = startOfDay(dueDate)
+
+      // Only check time if the task is due today
+      if (today.getTime() === dueDay.getTime()) {
+        // Get the earliest scheduled time
+        const earliestTime = scheduledTimes.sort()[0]
+        const [hours, minutes] = earliestTime.split(':').map(Number)
+
+        // Create scheduled datetime
+        const scheduledDateTime = new Date(dueDate)
+        scheduledDateTime.setHours(hours, minutes, 0, 0)
+
+        // Allow completing 30 minutes before scheduled time
+        const allowedStartTime = new Date(scheduledDateTime.getTime() - 30 * 60 * 1000)
+
+        if (now < allowedStartTime) {
+          const timeStr = scheduledDateTime.toLocaleTimeString('en-US', {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          })
+          return NextResponse.json(
+            {
+              success: false,
+              error: `This task is scheduled for ${timeStr}. Please wait until then to mark it complete.`
+            },
+            { status: 400 }
+          )
+        }
+      }
+    }
+
     const updatedInstance = await prisma.taskInstance.update({
       where: { id },
       data: {

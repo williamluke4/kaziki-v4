@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/select'
 import { UserEditModal } from '@/components/user-edit-modal'
 import { Permissions } from '@/lib/types'
-import { Pencil, Link2, Plus } from 'lucide-react'
+import { Pencil, Link2, Plus, User2, Shield, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { SetupPopover } from '@/components/ui/setup-popover'
 
@@ -64,10 +64,14 @@ export default function TeamPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
   const [newMemberName, setNewMemberName] = useState('')
-  const [selectedRole, setSelectedRole] = useState<'manager' | 'user'>('user')
+  const [selectedRole, setSelectedRole] = useState<'admin' | 'manager' | 'user'>('user')
   const [selectedDepts, setSelectedDepts] = useState<string[]>([])
   const [newInviteLink, setNewInviteLink] = useState('')
   const [createError, setCreateError] = useState('')
+
+  // Filtering state
+  const [departmentFilter, setDepartmentFilter] = useState<string>('all')
+  const [roleFilter, setRoleFilter] = useState<string>('all')
 
   // User edit modal state
   const [editingUser, setEditingUser] = useState<User | null>(null)
@@ -184,10 +188,37 @@ export default function TeamPage() {
 
   const canManageUsers = currentUser?.role === 'admin' || currentUser?.permissions?.canManageUsers
 
-  // Sort users alphabetically
-  const sortedUsers = useMemo(() => {
-    return [...users].sort((a, b) => a.name.localeCompare(b.name))
-  }, [users])
+  // Filter and sort users
+  const filteredUsers = useMemo(() => {
+    let result = [...users]
+
+    // Filter by department
+    if (departmentFilter !== 'all') {
+      result = result.filter(user =>
+        user.departments.some(dept => dept.id === departmentFilter)
+      )
+    }
+
+    // Filter by role
+    if (roleFilter !== 'all') {
+      result = result.filter(user => user.role === roleFilter)
+    }
+
+    // Sort alphabetically
+    return result.sort((a, b) => a.name.localeCompare(b.name))
+  }, [users, departmentFilter, roleFilter])
+
+  // Get role icon and colors
+  const getRoleInfo = (role: string) => {
+    switch (role) {
+      case 'admin':
+        return { icon: Shield, color: 'bg-purple-100 text-purple-700', label: 'Admin' }
+      case 'manager':
+        return { icon: Users, color: 'bg-blue-100 text-blue-700', label: 'Manager' }
+      default:
+        return { icon: User2, color: 'bg-slate-100 text-slate-700', label: 'Staff' }
+    }
+  }
 
   if (isLoading) {
     return <div className="text-center py-12 text-slate-500">Loading...</div>
@@ -277,13 +308,14 @@ export default function TeamPage() {
 
                   <div>
                     <Label>Role</Label>
-                    <Select value={selectedRole} onValueChange={(v) => setSelectedRole(v as 'manager' | 'user')}>
+                    <Select value={selectedRole} onValueChange={(v) => setSelectedRole(v as 'admin' | 'manager' | 'user')}>
                       <SelectTrigger className="mt-1">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="user">Staff</SelectItem>
                         <SelectItem value="manager">Manager</SelectItem>
+                        <SelectItem value="admin">Admin</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -331,72 +363,137 @@ export default function TeamPage() {
         )}
       </div>
 
-      {/* Team members */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Team members ({users.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {users.length === 0 ? (
+      {/* Filters */}
+      {users.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder="All Departments" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Departments</SelectItem>
+              {departments.map(dept => (
+                <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={roleFilter} onValueChange={setRoleFilter}>
+            <SelectTrigger className="w-[140px]">
+              <SelectValue placeholder="All Roles" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Roles</SelectItem>
+              <SelectItem value="admin">Admin</SelectItem>
+              <SelectItem value="manager">Manager</SelectItem>
+              <SelectItem value="user">Staff</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {(departmentFilter !== 'all' || roleFilter !== 'all') && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setDepartmentFilter('all')
+                setRoleFilter('all')
+              }}
+            >
+              Clear filters
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/* Team members grid */}
+      {users.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center">
             <p className="text-slate-500">No team members yet.</p>
-          ) : (
-            <div className="space-y-1">
-              {sortedUsers.map((user) => (
-                <div key={user.id} className="flex items-start sm:items-center justify-between py-3 border-b last:border-0">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-medium text-slate-900">{user.name}</p>
-                      <Badge variant={user.role === 'admin' ? 'default' : 'secondary'} className="text-xs">
-                        {user.role}
-                      </Badge>
-                      {user.id === currentUser?.id && (
-                        <Badge variant="outline" className="text-xs">You</Badge>
-                      )}
-                      {user.isPending && (
-                        <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">Pending</Badge>
-                      )}
-                    </div>
-                    {/* Department badges */}
-                    {user.departments.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {user.departments.map(dept => (
-                          <Badge key={dept.id} variant="outline" className="text-xs text-slate-500 font-normal">
-                            {dept.name}
-                          </Badge>
-                        ))}
+          </CardContent>
+        </Card>
+      ) : filteredUsers.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center">
+            <p className="text-slate-500">No team members match your filters.</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredUsers.map((user) => {
+            const roleInfo = getRoleInfo(user.role)
+            const RoleIcon = roleInfo.icon
+
+            return (
+              <Card key={user.id} className="relative overflow-hidden hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${roleInfo.color}`}>
+                        <RoleIcon className="w-5 h-5" />
                       </div>
-                    )}
-                  </div>
-                  {canManageUsers && (
-                    <div className="flex items-center gap-1 ml-2 flex-shrink-0">
-                      {user.isPending && user.inviteToken && (
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium text-slate-900">{user.name}</p>
+                          {user.id === currentUser?.id && (
+                            <Badge variant="outline" className="text-xs">You</Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <Badge variant="secondary" className="text-xs">
+                            {roleInfo.label}
+                          </Badge>
+                          {user.isPending && (
+                            <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">
+                              Pending
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {canManageUsers && (
+                      <div className="flex items-center gap-1">
+                        {user.isPending && user.inviteToken && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => copyInviteLink(user)}
+                            title="Copy invite link"
+                          >
+                            <Link2 className="h-4 w-4" />
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8"
-                          onClick={() => copyInviteLink(user)}
-                          title="Copy invite link"
+                          onClick={() => handleEditUser(user)}
+                          title="Edit user"
                         >
-                          <Link2 className="h-4 w-4" />
+                          <Pencil className="h-4 w-4" />
                         </Button>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleEditUser(user)}
-                        title="Edit user"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Department badges */}
+                  {user.departments.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-3 pt-3 border-t">
+                      {user.departments.map(dept => (
+                        <Badge key={dept.id} variant="outline" className="text-xs text-slate-500 font-normal">
+                          {dept.name}
+                        </Badge>
+                      ))}
                     </div>
                   )}
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+      )}
 
       {/* Pending invites */}
       {invites.length > 0 && (

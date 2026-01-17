@@ -207,6 +207,7 @@ model Post {
   brandProfileId       String    // Which brand profile this post was generated for
   mediaUrl             String
   thumbnailKey         String?   // Storage key for thumbnail (200x200 JPEG)
+  previewKey           String?   // Storage key for preview (800px max, for quick loading)
   mediaType            String    // image, video
   mediaDurationSeconds Int?      // for videos
   status               String    @default("pending") // pending, approved, scheduled, publishing, published, failed

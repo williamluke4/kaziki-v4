@@ -46,6 +46,7 @@ interface AdminStats {
     lowerPerformers: StaffPerformance[]
     allStaff: StaffPerformance[]
   }
+  isOrgNew: boolean // True if organization is less than 7 days old
 }
 
 interface TaskInstance {
@@ -424,7 +425,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                     </h3>
                   </div>
                   <Link
-                    href="/activity?filter=missed"
+                    href="/activity?tab=missed"
                     className="text-xs text-blue-600 hover:text-blue-700 hover:underline"
                   >
                     See all
@@ -448,52 +449,61 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
           )}
 
           {/* Staff Rankings */}
-          {adminStats.staffRankings.allStaff.length > 0 && (
-            <Card>
-              <CardContent className="pt-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Trophy className="w-4 h-4 text-amber-500" />
-                  <h3 className="text-sm font-semibold text-slate-700">Staff Performance (30 days)</h3>
-                </div>
+          <Card>
+            <CardContent className="pt-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Trophy className="w-4 h-4 text-amber-500" />
+                <h3 className="text-sm font-semibold text-slate-700">Staff Performance (30 days)</h3>
+              </div>
 
-                {/* Top Performers */}
-                {adminStats.staffRankings.topPerformers.length > 0 && (
-                  <div className="mb-3">
-                    <p className="text-xs text-slate-400 mb-1">Top Performers</p>
-                    <ul className="space-y-1">
-                      {adminStats.staffRankings.topPerformers.map((staff, index) => (
-                        <li key={staff.userId} className="flex items-center justify-between text-sm">
-                          <span className="flex items-center gap-2">
-                            <span className="text-xs text-slate-400">{index + 1}.</span>
-                            <span className="font-medium text-slate-800">{staff.userName}</span>
-                          </span>
-                          <span className="text-green-600 font-medium">{staff.performanceScore}%</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+              {/* Show "Not enough data" message if org is less than 7 days old */}
+              {adminStats.isOrgNew ? (
+                <p className="text-sm text-slate-400 italic">
+                  Not enough data yet. Performance metrics will appear after 7 days of activity.
+                </p>
+              ) : adminStats.staffRankings.allStaff.length === 0 ? (
+                <p className="text-sm text-slate-400 italic">No staff with assigned tasks.</p>
+              ) : (
+                <>
+                  {/* Top Performers */}
+                  {adminStats.staffRankings.topPerformers.length > 0 && (
+                    <div className="mb-3">
+                      <p className="text-xs text-slate-400 mb-1">Top Performers</p>
+                      <ul className="space-y-1">
+                        {adminStats.staffRankings.topPerformers.map((staff, index) => (
+                          <li key={staff.userId} className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2">
+                              <span className="text-xs text-slate-400">{index + 1}.</span>
+                              <span className="font-medium text-slate-800">{staff.userName}</span>
+                            </span>
+                            <span className="text-green-600 font-medium">{staff.performanceScore}%</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
-                {/* Lower Performers */}
-                {adminStats.staffRankings.lowerPerformers.length > 0 && (
-                  <div>
-                    <p className="text-xs text-slate-400 mb-1 flex items-center gap-1">
-                      <TrendingDown className="w-3 h-3" />
-                      Needs Improvement
-                    </p>
-                    <ul className="space-y-1">
-                      {adminStats.staffRankings.lowerPerformers.map((staff) => (
-                        <li key={staff.userId} className="flex items-center justify-between text-sm">
-                          <span className="font-medium text-slate-600">{staff.userName}</span>
-                          <span className="text-amber-600 font-medium">{staff.performanceScore}%</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
+                  {/* Lower Performers */}
+                  {adminStats.staffRankings.lowerPerformers.length > 0 && (
+                    <div>
+                      <p className="text-xs text-slate-400 mb-1 flex items-center gap-1">
+                        <TrendingDown className="w-3 h-3" />
+                        Needs Improvement
+                      </p>
+                      <ul className="space-y-1">
+                        {adminStats.staffRankings.lowerPerformers.map((staff) => (
+                          <li key={staff.userId} className="flex items-center justify-between text-sm">
+                            <span className="font-medium text-slate-600">{staff.userName}</span>
+                            <span className="text-amber-600 font-medium">{staff.performanceScore}%</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </>
+              )}
+            </CardContent>
+          </Card>
         </div>
       )}
 

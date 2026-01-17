@@ -19,7 +19,7 @@ interface LabelHeaderProps {
  */
 export function DepartmentHeader({ name }: DepartmentHeaderProps) {
   return (
-    <div className="flex items-center gap-3 mb-4 mt-8 first:mt-0">
+    <div className="flex items-center gap-3 mb-4 mt-12 first:mt-0">
       <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wide whitespace-nowrap">
         {name}
       </h3>
@@ -33,7 +33,7 @@ export function DepartmentHeader({ name }: DepartmentHeaderProps) {
  */
 export function LabelHeader({ name }: LabelHeaderProps) {
   return (
-    <div className="flex items-center gap-3 mb-3 mt-8 first:mt-0 py-2">
+    <div className="flex items-center gap-3 mb-3 mt-10 first:mt-0 py-2">
       <span className="text-sm font-semibold text-slate-500 whitespace-nowrap">{name}</span>
       <div className="flex-1 h-px bg-slate-200" />
     </div>

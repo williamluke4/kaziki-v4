@@ -6,6 +6,7 @@ import { Permissions, RecurrenceConfig } from '@/lib/types'
 interface BatchUpdateRequest {
   taskIds: string[]
   updates: {
+    routineId?: string
     assignedToDepartmentId?: string | null
     labelId?: string | null
     recurrence?: RecurrenceConfig
@@ -51,6 +52,23 @@ export async function POST(request: NextRequest) {
 
     // Build the update data object
     const updateData: Record<string, unknown> = {}
+
+    if (updates.routineId !== undefined) {
+      // Verify routine exists and belongs to the organisation
+      const routine = await prisma.routine.findFirst({
+        where: {
+          id: updates.routineId,
+          organisationId: user.organisationId
+        }
+      })
+      if (!routine) {
+        return NextResponse.json(
+          { success: false, error: 'Routine not found' },
+          { status: 404 }
+        )
+      }
+      updateData.routineId = updates.routineId
+    }
 
     if (updates.assignedToDepartmentId !== undefined) {
       updateData.assignedToDepartmentId = updates.assignedToDepartmentId

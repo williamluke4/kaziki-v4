@@ -95,6 +95,7 @@ export async function POST(request: NextRequest) {
         brandProfileId: brandProfileId,
         mediaUrl: uploadResult.key, // Store storage key, generate signed URLs on-demand
         thumbnailKey: uploadResult.thumbnailKey || null, // Store thumbnail key if generated
+        previewKey: uploadResult.previewKey || null, // Store preview key (800px) for quick loading
         mediaType,
         status: "processing",
         estimatedCost: platformCost,

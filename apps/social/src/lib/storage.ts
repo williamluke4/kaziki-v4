@@ -13,11 +13,17 @@ const BUCKET = "media";
 const THUMBNAIL_SIZE = 200; // 200x200 pixels
 const THUMBNAIL_QUALITY = 80; // JPEG quality
 
+// Preview settings - medium size for quick loading on post view
+const PREVIEW_MAX_SIZE = 800; // Max width or height
+const PREVIEW_QUALITY = 85; // JPEG quality
+
 export interface UploadResult {
   key: string;
   signedUrl: string;
   thumbnailKey?: string;
   thumbnailUrl?: string;
+  previewKey?: string;
+  previewUrl?: string;
 }
 
 /**
@@ -31,6 +37,21 @@ export async function generateThumbnail(imageBuffer: Buffer): Promise<Buffer> {
       position: "center",
     })
     .jpeg({ quality: THUMBNAIL_QUALITY })
+    .toBuffer();
+}
+
+/**
+ * Generate a preview from an image buffer
+ * Returns a JPEG buffer resized to fit within PREVIEW_MAX_SIZE
+ * Maintains aspect ratio, good for quick loading on post view
+ */
+export async function generatePreview(imageBuffer: Buffer): Promise<Buffer> {
+  return sharp(imageBuffer)
+    .resize(PREVIEW_MAX_SIZE, PREVIEW_MAX_SIZE, {
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .jpeg({ quality: PREVIEW_QUALITY })
     .toBuffer();
 }
 
@@ -66,11 +87,14 @@ export async function uploadMedia(
     signedUrl,
   };
 
-  // Generate and upload thumbnail for images
+  // Generate and upload thumbnail and preview for images
   if (isImage(contentType) && contentType !== "image/gif") {
+    const baseFilename = sanitizedFilename.replace(/\.[^.]+$/, "");
+
+    // Generate thumbnail (200x200)
     try {
       const thumbnailBuffer = await generateThumbnail(file);
-      const thumbnailKey = `thumbnails/${userId}/${timestamp}-${sanitizedFilename.replace(/\.[^.]+$/, "")}.jpg`;
+      const thumbnailKey = `thumbnails/${userId}/${timestamp}-${baseFilename}.jpg`;
 
       const { error: thumbError } = await supabase.storage
         .from(BUCKET)
@@ -88,6 +112,29 @@ export async function uploadMedia(
     } catch (thumbGenError) {
       console.error("Failed to generate thumbnail:", thumbGenError);
       // Continue without thumbnail - original image will be used as fallback
+    }
+
+    // Generate preview (800px max)
+    try {
+      const previewBuffer = await generatePreview(file);
+      const previewKey = `previews/${userId}/${timestamp}-${baseFilename}.jpg`;
+
+      const { error: previewError } = await supabase.storage
+        .from(BUCKET)
+        .upload(previewKey, previewBuffer, {
+          contentType: "image/jpeg",
+          upsert: false,
+        });
+
+      if (!previewError) {
+        result.previewKey = previewKey;
+        result.previewUrl = await getSignedMediaUrl(previewKey, 86400);
+      } else {
+        console.error("Failed to upload preview:", previewError.message);
+      }
+    } catch (previewGenError) {
+      console.error("Failed to generate preview:", previewGenError);
+      // Continue without preview - original image will be used as fallback
     }
   }
 
