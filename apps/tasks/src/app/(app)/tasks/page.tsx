@@ -1265,17 +1265,14 @@ export default function TasksPage() {
         <div className="space-y-2">
           {unifiedGroupedTasks.map((deptGroup) => (
             <div key={deptGroup.departmentId || 'unassigned'}>
-              <DepartmentHeader
-                name={deptGroup.departmentName || 'Unassigned'}
-                count={deptGroup.totalTasks}
-              />
+              <DepartmentHeader name={deptGroup.departmentName || 'Unassigned'} />
               {deptGroup.labelGroups.map((labelGroup) => (
-                <div key={labelGroup.labelId || 'no-label'} className="ml-2">
+                <div key={labelGroup.labelId || 'no-label'}>
                   {labelGroup.labelName && (
-                    <LabelHeader name={labelGroup.labelName} count={labelGroup.tasks.length} />
+                    <LabelHeader name={labelGroup.labelName} />
                   )}
                   {!labelGroup.labelName && deptGroup.labelGroups.length > 1 && (
-                    <LabelHeader name="(No label)" count={labelGroup.tasks.length} />
+                    <LabelHeader name="(No label)" />
                   )}
                   <div className="space-y-3">
                     {labelGroup.tasks.map((task) => renderTaskCard(task as Task))}

@@ -25,7 +25,7 @@ export function PinPad({
   const [isConfirming, setIsConfirming] = useState(false)
   const [localError, setLocalError] = useState('')
 
-  const maxLength = 6
+  const maxLength = 4
   const minLength = 4
 
   const currentPin = isConfirming ? confirmPin : pin

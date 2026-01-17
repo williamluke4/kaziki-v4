@@ -26,8 +26,35 @@ import { TaskEditModal } from '@/components/task-edit-modal'
 import { DepartmentHeader, LabelHeader } from '@/components/section-header'
 import { groupTasksByDepartmentAndLabel, TaskWithGroupingInfo } from '@/lib/task-grouping'
 import { toast } from 'sonner'
-import { X, Eye, Loader2 } from 'lucide-react'
+import { X, Eye, Loader2, AlertTriangle, Trophy, TrendingDown } from 'lucide-react'
 import { RecurrenceConfig } from '@/lib/types'
+
+interface MissedTask {
+  id: string
+  taskName: string
+  dueDate: string
+  assignedTo: string
+  routine: string
+}
+
+interface StaffPerformance {
+  userId: string
+  userName: string
+  totalAssigned: number
+  completedOnTime: number
+  completedLate: number
+  missed: number
+  performanceScore: number
+}
+
+interface AdminStats {
+  missedTasksYesterday: MissedTask[]
+  staffRankings: {
+    topPerformers: StaffPerformance[]
+    lowerPerformers: StaffPerformance[]
+    allStaff: StaffPerformance[]
+  }
+}
 
 interface TaskInstance {
   id: string
@@ -93,6 +120,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
   const [isLoading, setIsLoading] = useState(true)
   const [completingId, setCompletingId] = useState<string | null>(null)
 
+  // Admin stats state
+  const [adminStats, setAdminStats] = useState<AdminStats | null>(null)
+
   // View as department state
   const [viewingAsDepartmentId, setViewingAsDepartmentId] = useState<string>('')
   const viewingAsDepartment = departments.find(d => d.id === viewingAsDepartmentId)
@@ -131,6 +161,25 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
   useEffect(() => {
     fetchInstances()
   }, [fetchInstances])
+
+  // Fetch admin stats for admin users
+  useEffect(() => {
+    if (user.role !== 'admin') return
+
+    const fetchAdminStats = async () => {
+      try {
+        const response = await fetch('/api/admin/dashboard-stats')
+        const data = await response.json()
+        if (data.success) {
+          setAdminStats(data.data)
+        }
+      } catch (err) {
+        console.error('Failed to fetch admin stats:', err)
+      }
+    }
+
+    fetchAdminStats()
+  }, [user.role])
 
   const handleComplete = async (instanceId: string) => {
     setCompletingId(instanceId)
@@ -273,17 +322,22 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
     }
   }
 
+  // Check if task is daily recurring - daily tasks should not be overdue
+  const isDailyTask = (instance: TaskInstance) => instance.task.recurrence?.type === 'daily'
+
   // Onboarding tasks should never show as overdue - move them to today
   const isOnboardingTask = (instance: TaskInstance) => instance.task.routine?.name === 'Onboarding'
 
-  // Filter overdue: exclude onboarding tasks
-  const actualOverdue = overdueInstances.filter(i => !isOnboardingTask(i))
+  // Filter overdue: exclude onboarding tasks AND daily recurring tasks
+  const actualOverdue = overdueInstances.filter(i => !isOnboardingTask(i) && !isDailyTask(i))
 
-  // Move onboarding tasks from overdue to today's pending
+  // Move onboarding and daily tasks from overdue to today's pending
   const overdueOnboarding = overdueInstances.filter(isOnboardingTask)
+  const overdueDaily = overdueInstances.filter(i => isDailyTask(i) && !isOnboardingTask(i))
 
   const pendingToday = [
     ...overdueOnboarding, // Put overdue onboarding tasks first
+    ...overdueDaily, // Then overdue daily tasks (they just roll to today)
     ...todayInstances.filter(i => i.status === 'pending')
   ]
   const completedToday = todayInstances.filter(i => i.status === 'completed')
@@ -408,6 +462,86 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
         )}
       </div>
 
+      {/* Admin Dashboard Summary */}
+      {isAdmin && adminStats && !viewingAsDepartment && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Missed Tasks Yesterday */}
+          {adminStats.missedTasksYesterday.length > 0 && (
+            <Card>
+              <CardContent className="pt-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
+                  <h3 className="text-sm font-semibold text-slate-700">
+                    Missed Yesterday ({adminStats.missedTasksYesterday.length})
+                  </h3>
+                </div>
+                <ul className="space-y-2">
+                  {adminStats.missedTasksYesterday.slice(0, 5).map((task) => (
+                    <li key={task.id} className="text-sm">
+                      <span className="font-medium text-slate-800">{task.taskName}</span>
+                      <span className="text-slate-400 ml-2">• {task.assignedTo}</span>
+                    </li>
+                  ))}
+                  {adminStats.missedTasksYesterday.length > 5 && (
+                    <li className="text-xs text-slate-400">
+                      +{adminStats.missedTasksYesterday.length - 5} more
+                    </li>
+                  )}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Staff Rankings */}
+          {adminStats.staffRankings.allStaff.length > 0 && (
+            <Card>
+              <CardContent className="pt-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Trophy className="w-4 h-4 text-amber-500" />
+                  <h3 className="text-sm font-semibold text-slate-700">Staff Performance (30 days)</h3>
+                </div>
+
+                {/* Top Performers */}
+                {adminStats.staffRankings.topPerformers.length > 0 && (
+                  <div className="mb-3">
+                    <p className="text-xs text-slate-400 mb-1">Top Performers</p>
+                    <ul className="space-y-1">
+                      {adminStats.staffRankings.topPerformers.map((staff, index) => (
+                        <li key={staff.userId} className="flex items-center justify-between text-sm">
+                          <span className="flex items-center gap-2">
+                            <span className="text-xs text-slate-400">{index + 1}.</span>
+                            <span className="font-medium text-slate-800">{staff.userName}</span>
+                          </span>
+                          <span className="text-green-600 font-medium">{staff.performanceScore}%</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Lower Performers */}
+                {adminStats.staffRankings.lowerPerformers.length > 0 && (
+                  <div>
+                    <p className="text-xs text-slate-400 mb-1 flex items-center gap-1">
+                      <TrendingDown className="w-3 h-3" />
+                      Needs Improvement
+                    </p>
+                    <ul className="space-y-1">
+                      {adminStats.staffRankings.lowerPerformers.map((staff) => (
+                        <li key={staff.userId} className="flex items-center justify-between text-sm">
+                          <span className="font-medium text-slate-600">{staff.userName}</span>
+                          <span className="text-amber-600 font-medium">{staff.performanceScore}%</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
+
       {/* Loading */}
       {isLoading && (
         <div className="text-center py-12 text-slate-500">
@@ -422,13 +556,13 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <p className="text-slate-500 mb-4">
               {viewingAsDepartment
                 ? `No tasks assigned to ${viewingAsDepartment.name} today.`
-                : 'No tasks yet. Once you create routines and tasks, they\'ll appear here.'
+                : 'No personal tasks yet.'
               }
             </p>
             {!viewingAsDepartment && (user.role === 'admin' || user.permissions.canManageTasks) && (
-              <Button asChild>
-                <Link href="/tasks">Create your first task</Link>
-              </Button>
+              <p className="text-slate-400 text-sm mb-4">
+                Visit the <Link href="/tasks" className="text-blue-600 hover:underline">Manage Tasks</Link> area to see tasks for your whole organization or create a personal task.
+              </p>
             )}
           </CardContent>
         </Card>
@@ -443,14 +577,11 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
           <div className="space-y-1">
             {groupedOverdue.map((deptGroup) => (
               <div key={deptGroup.departmentId || 'unassigned'}>
-                <DepartmentHeader
-                  name={deptGroup.departmentName || 'Unassigned'}
-                  count={deptGroup.totalTasks}
-                />
+                <DepartmentHeader name={deptGroup.departmentName || 'Unassigned'} />
                 {deptGroup.labelGroups.map((labelGroup) => (
-                  <div key={labelGroup.labelId || 'no-label'} className="ml-2">
+                  <div key={labelGroup.labelId || 'no-label'}>
                     {labelGroup.labelName && (
-                      <LabelHeader name={labelGroup.labelName} count={labelGroup.tasks.length} />
+                      <LabelHeader name={labelGroup.labelName} />
                     )}
                     <div className="space-y-3">
                       {labelGroup.tasks.map((task) => {
@@ -492,14 +623,11 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
           <div className="space-y-1">
             {groupedPendingToday.map((deptGroup) => (
               <div key={deptGroup.departmentId || 'unassigned'}>
-                <DepartmentHeader
-                  name={deptGroup.departmentName || 'Unassigned'}
-                  count={deptGroup.totalTasks}
-                />
+                <DepartmentHeader name={deptGroup.departmentName || 'Unassigned'} />
                 {deptGroup.labelGroups.map((labelGroup) => (
-                  <div key={labelGroup.labelId || 'no-label'} className="ml-2">
+                  <div key={labelGroup.labelId || 'no-label'}>
                     {labelGroup.labelName && (
-                      <LabelHeader name={labelGroup.labelName} count={labelGroup.tasks.length} />
+                      <LabelHeader name={labelGroup.labelName} />
                     )}
                     <div className="space-y-3">
                       {labelGroup.tasks.map((task) => {
@@ -540,14 +668,11 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
           <div className="space-y-1">
             {groupedCompletedToday.map((deptGroup) => (
               <div key={deptGroup.departmentId || 'unassigned'}>
-                <DepartmentHeader
-                  name={deptGroup.departmentName || 'Unassigned'}
-                  count={deptGroup.totalTasks}
-                />
+                <DepartmentHeader name={deptGroup.departmentName || 'Unassigned'} />
                 {deptGroup.labelGroups.map((labelGroup) => (
-                  <div key={labelGroup.labelId || 'no-label'} className="ml-2">
+                  <div key={labelGroup.labelId || 'no-label'}>
                     {labelGroup.labelName && (
-                      <LabelHeader name={labelGroup.labelName} count={labelGroup.tasks.length} />
+                      <LabelHeader name={labelGroup.labelName} />
                     )}
                     <div className="space-y-3">
                       {labelGroup.tasks.map((task) => {
