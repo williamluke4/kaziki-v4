@@ -13,7 +13,7 @@ function SocialCallbackContent() {
     async function handleSocialLogin() {
       try {
         // Call the API to validate the cross-app token and log in
-        const response = await fetch('/api/auth/social-callback')
+        const response = await fetch('/api/auth/social-callback', { credentials: 'include' })
         const data = await response.json()
 
         if (!data.success) {

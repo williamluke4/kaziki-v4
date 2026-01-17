@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Check, Loader2, Clock, MoreVertical, Pencil, Trash2 } from 'lucide-react'
+import { Check, Loader2, MoreVertical, Pencil, Trash2 } from 'lucide-react'
 
 interface TaskCardProps {
   name: string
@@ -112,16 +112,6 @@ export function TaskCard({
                 <>
                   {assignee && <span>·</span>}
                   <span>{recurrence}</span>
-                </>
-              )}
-              {/* Time */}
-              {dueTime && (
-                <>
-                  {(assignee || recurrence) && <span>·</span>}
-                  <span className="flex items-center">
-                    <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5" />
-                    {dueTime}
-                  </span>
                 </>
               )}
             </div>

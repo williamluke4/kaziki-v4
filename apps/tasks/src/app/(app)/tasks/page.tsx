@@ -1083,17 +1083,17 @@ export default function TasksPage() {
       {viewingAsUser && (
         <div className="flex items-center justify-between p-3 bg-amber-50 border border-amber-200 rounded-lg">
           <div className="flex items-center gap-2 text-amber-700">
-            <Eye className="w-4 h-4" />
-            <div>
+            <Eye className="w-4 h-4 shrink-0" />
+            <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
               <span className="text-sm font-medium">Viewing as {viewingAsUser.name}</span>
-              <span className="text-xs text-amber-600 ml-2">(active routines only)</span>
+              <span className="text-xs text-amber-600">(active routines only)</span>
             </div>
           </div>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setViewingAsUserId('')}
-            className="text-amber-700 hover:text-amber-900 hover:bg-amber-100"
+            className="text-amber-700 hover:text-amber-900 hover:bg-amber-100 shrink-0"
           >
             Exit
           </Button>
