@@ -115,17 +115,17 @@ function KazikiTasksLanding() {
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
       {/* Header - glass effect */}
       <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm">
-        <div className="container mx-auto px-4 h-16 flex justify-between items-center">
-          <Link href="/" className="flex items-center gap-2 text-2xl font-bold">
-            <img src="/logo-tasks.svg" alt="" className="w-8 h-8 hidden sm:block" />
+        <div className="container mx-auto px-3 sm:px-4 h-14 sm:h-16 flex justify-between items-center">
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-2 text-xl sm:text-2xl font-bold">
+            <img src="/logo-tasks.svg" alt="" className="w-6 h-6 sm:w-8 sm:h-8 hidden sm:block" />
             <span><span className="text-gray-900">Kaziki</span><span className="text-blue-600">Tasks</span></span>
           </Link>
-          <nav className="flex items-center gap-4">
-            <Link href="/login?app=tasks" className="text-slate-600 hover:text-slate-900">
+          <nav className="flex items-center gap-2 sm:gap-4">
+            <Link href="/login?app=tasks" className="text-sm sm:text-base text-slate-600 hover:text-slate-900">
               Log in
             </Link>
-            <Button asChild>
-              <Link href="/signup">Get started free</Link>
+            <Button size="sm" className="text-xs sm:text-sm px-3 sm:px-4" asChild>
+              <Link href="/signup">Get started</Link>
             </Button>
           </nav>
         </div>
