@@ -68,8 +68,9 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
       {/* Header - matching Social's nav style */}
       <header className="border-b bg-white sticky top-0 z-50">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          {/* Hamburger menu - dropdown style like Social */}
+        <div className="container mx-auto px-4 h-16 flex items-center">
+          {/* Left section - hamburger menu */}
+          <div className="flex-1 flex justify-start">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -146,15 +147,17 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          </div>
 
-          {/* Logo - center */}
+          {/* Center section - Logo */}
           <Link href="/dashboard" className="flex items-center gap-2 text-xl font-bold text-gray-900">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-tasks.svg" alt="" className="w-6 h-6" />
             <span>Kaziki<span className="text-blue-600">Tasks</span></span>
           </Link>
 
-          {/* Account dropdown */}
+          {/* Right section - Account dropdown */}
+          <div className="flex-1 flex justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full">
@@ -197,6 +200,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          </div>
         </div>
       </header>
 
