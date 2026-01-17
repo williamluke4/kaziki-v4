@@ -216,15 +216,18 @@ export default function AccountsSettingsPage() {
   };
 
   const isConnected = (platformId: string) => {
-    return accounts.some(
-      (a) => a.platform === platformId && a.brandProfileId === selectedProfileId
-    );
+    // Show as connected if user has this platform connected to ANY profile
+    // This prevents confusion when accounts are synced to a different profile
+    return accounts.some((a) => a.platform === platformId);
   };
 
   const getConnectedAccount = (platformId: string) => {
-    return accounts.find(
+    // Prefer account for selected profile, fall back to any profile
+    const forSelectedProfile = accounts.find(
       (a) => a.platform === platformId && a.brandProfileId === selectedProfileId
     );
+    if (forSelectedProfile) return forSelectedProfile;
+    return accounts.find((a) => a.platform === platformId);
   };
 
   if (isLoading) {

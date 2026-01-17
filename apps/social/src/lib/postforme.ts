@@ -65,10 +65,11 @@ export async function generateAuthUrl(
     body.permissions = permissions;
   }
 
-  // Add connection_type for Meta platforms (Instagram, Facebook, Threads)
+  // Add connection_type inside platform_data for Meta platforms (Instagram, Facebook, Threads)
+  // and LinkedIn. Per API docs: connection_type is "platform-specific and located within the platform_data object"
   const connectionType = PLATFORM_CONNECTION_TYPE[platform];
   if (connectionType) {
-    body.connection_type = connectionType;
+    body.platform_data = { connection_type: connectionType };
   }
 
   console.log(`Generating auth URL for ${platform}:`, JSON.stringify(body));

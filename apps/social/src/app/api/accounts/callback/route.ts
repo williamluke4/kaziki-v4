@@ -63,13 +63,38 @@ export async function GET(request: NextRequest) {
         targetProfileId = defaultProfile?.id;
       }
 
-      // Verify profile exists and belongs to user
-      if (targetProfileId) {
+      // If still no profile, get any existing profile or create a default one
+      if (!targetProfileId) {
+        let anyProfile = await prisma.brandProfile.findFirst({
+          where: { userId: session.user.id },
+          orderBy: { createdAt: "asc" },
+        });
+
+        if (!anyProfile) {
+          // Create a default profile so we can save the connected account
+          anyProfile = await prisma.brandProfile.create({
+            data: {
+              userId: session.user.id,
+              name: "Default Profile",
+              isDefault: true,
+            },
+          });
+          console.log(`Created default profile ${anyProfile.id} for user ${session.user.id}`);
+        }
+        targetProfileId = anyProfile.id;
+      }
+
+      // Verify profile exists and belongs to user (only if we got it from cookie)
+      if (brandProfileId && targetProfileId === brandProfileId) {
         const profile = await prisma.brandProfile.findFirst({
           where: { id: targetProfileId, userId: session.user.id },
         });
         if (!profile) {
-          targetProfileId = undefined;
+          // Cookie had invalid profile, fall back to default
+          const defaultProfile = await prisma.brandProfile.findFirst({
+            where: { userId: session.user.id, isDefault: true },
+          });
+          targetProfileId = defaultProfile?.id;
         }
       }
 
