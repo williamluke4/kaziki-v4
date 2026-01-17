@@ -72,7 +72,7 @@ export function TaskCard({
 
   // Same card structure for both completed and pending - matching Manage Tasks exactly
   return (
-    <Card className={`${isCompleted ? 'opacity-60' : ''} ${isOverdue ? 'border-red-200 bg-red-50' : ''} ${isSelected ? 'ring-2 ring-primary' : ''}`}>
+    <Card className={`text-[16px] ${isCompleted ? 'opacity-60' : ''} ${isOverdue ? 'border-red-200 bg-red-50' : ''} ${isSelected ? 'ring-2 ring-primary' : ''}`}>
       <CardContent className="py-4">
         <div className="flex items-center gap-3">
           {/* Selection checkbox - shown in batch edit mode */}
