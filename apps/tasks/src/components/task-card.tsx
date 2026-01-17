@@ -73,8 +73,8 @@ export function TaskCard({
   // Same card structure for both completed and pending - matching Manage Tasks exactly
   return (
     <Card className={`text-[16px] ${isCompleted ? 'opacity-60' : ''} ${isOverdue ? 'border-red-200 bg-red-50' : ''} ${isSelected ? 'ring-2 ring-primary' : ''}`}>
-      <CardContent className="py-4">
-        <div className="flex items-center gap-3">
+      <CardContent className="py-3 sm:py-4 px-3 sm:px-6">
+        <div className="flex items-center gap-2 sm:gap-3">
           {/* Selection checkbox - shown in batch edit mode */}
           {selectionMode && (
             <Checkbox
@@ -89,17 +89,17 @@ export function TaskCard({
               {name}
             </h3>
             {description && (
-              <p className="text-sm text-slate-500 mt-0.5">{description}</p>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{description}</p>
             )}
 
             {/* Show completion info if completed */}
             {isCompleted && completedBy && completedAt && (
-              <p className="text-sm text-green-600 mt-1">
+              <p className="text-xs sm:text-sm text-green-600 mt-1">
                 Completed by {completedBy} · {completedAt}
               </p>
             )}
 
-            <div className="flex items-center gap-1.5 mt-1.5 flex-wrap text-sm text-slate-500">
+            <div className="flex items-center gap-1 sm:gap-1.5 mt-1 sm:mt-1.5 flex-wrap text-xs sm:text-sm text-slate-500">
               {/* Department / Label grouped together */}
               {assignee && (
                 <span>
@@ -119,7 +119,7 @@ export function TaskCard({
                 <>
                   {(assignee || recurrence) && <span>·</span>}
                   <span className="flex items-center">
-                    <Clock className="w-3 h-3 mr-0.5" />
+                    <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5" />
                     {dueTime}
                   </span>
                 </>
@@ -132,10 +132,10 @@ export function TaskCard({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                  className="shrink-0 w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
                   title="Task options"
                 >
-                  <MoreVertical className="w-4 h-4" />
+                  <MoreVertical className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -162,7 +162,7 @@ export function TaskCard({
           <button
             onClick={handleClick}
             disabled={showLoading}
-            className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+            className={`shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors ${
               isCompleted
                 ? 'bg-green-500 text-white cursor-default'
                 : showLoading
@@ -172,9 +172,9 @@ export function TaskCard({
             title={isCompleted ? 'Completed' : 'Complete task'}
           >
             {showLoading ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
+              <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
             ) : (
-              <Check className="w-5 h-5" />
+              <Check className="w-4 h-4 sm:w-5 sm:h-5" />
             )}
           </button>
         </div>
