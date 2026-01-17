@@ -45,7 +45,15 @@ export async function POST(request: NextRequest) {
 
     let isNewAccount = false;
 
-    if (!user) {
+    if (user) {
+      // User already linked - sync password in case it changed
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          passwordHash: tasksUser.passwordHash,
+        },
+      });
+    } else if (!user) {
       // Check if there's an existing user with the same email
       user = await prisma.user.findUnique({
         where: { email: tasksUser.email },

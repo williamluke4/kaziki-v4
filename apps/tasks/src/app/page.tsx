@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
 import { DemoContainer } from '@/components/demo'
+import { getSession } from '@/lib/auth'
 
 // Main Kaziki landing page (kaziki.app) - shows all products
 function KazikiMainLanding() {
@@ -306,6 +308,12 @@ function KazikiTasksLanding() {
 }
 
 export default async function Home() {
+  // If user is logged in, redirect to dashboard
+  const session = await getSession()
+  if (session && session.type === 'user') {
+    redirect('/dashboard')
+  }
+
   const headersList = await headers()
   const host = headersList.get('host') || ''
 

@@ -45,6 +45,41 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
       })
   }, [])
 
+  // Auto-logout for non-admin users after 10 minutes of inactivity
+  useEffect(() => {
+    // Only apply to non-admin users (staff)
+    if (user.role === 'admin') return
+
+    const INACTIVITY_TIMEOUT = 10 * 60 * 1000 // 10 minutes
+    let timeoutId: NodeJS.Timeout
+
+    const logout = async () => {
+      await fetch('/api/auth/logout', { method: 'POST' })
+      router.push('/login?reason=inactivity')
+    }
+
+    const resetTimer = () => {
+      clearTimeout(timeoutId)
+      timeoutId = setTimeout(logout, INACTIVITY_TIMEOUT)
+    }
+
+    // Reset timer on any user activity
+    const events = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click']
+    events.forEach(event => {
+      document.addEventListener(event, resetTimer, { passive: true })
+    })
+
+    // Start the timer
+    resetTimer()
+
+    return () => {
+      clearTimeout(timeoutId)
+      events.forEach(event => {
+        document.removeEventListener(event, resetTimer)
+      })
+    }
+  }, [user.role, router])
+
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
     router.push('/login')

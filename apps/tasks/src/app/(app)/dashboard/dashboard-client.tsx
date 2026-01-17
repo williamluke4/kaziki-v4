@@ -18,7 +18,7 @@ import { TaskEditModal } from '@/components/task-edit-modal'
 import { DepartmentHeader, LabelHeader } from '@/components/section-header'
 import { groupTasksByDepartmentAndLabel, TaskWithGroupingInfo } from '@/lib/task-grouping'
 import { toast } from 'sonner'
-import { Loader2, AlertTriangle, Trophy, TrendingDown } from 'lucide-react'
+import { Loader2, AlertTriangle, Trophy, TrendingDown, Check } from 'lucide-react'
 import { RecurrenceConfig } from '@/lib/types'
 
 interface MissedTask {
@@ -414,39 +414,48 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
       {isAdmin && adminStats && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Tasks Missed Yesterday */}
-          {adminStats.missedTasksYesterday.length > 0 && (
-            <Card>
-              <CardContent className="pt-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-500" />
-                    <h3 className="text-sm font-semibold text-slate-700">
-                      {adminStats.missedTasksYesterday.length} task{adminStats.missedTasksYesterday.length !== 1 ? 's' : ''} not completed yesterday
-                    </h3>
+          <Card>
+            <CardContent className="pt-4">
+              {adminStats.missedTasksYesterday.length > 0 ? (
+                <>
+                  <div className="flex items-center justify-between mb-3 gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+                      <h3 className="text-sm font-semibold text-slate-700 truncate">
+                        {adminStats.missedTasksYesterday.length} task{adminStats.missedTasksYesterday.length !== 1 ? 's' : ''} not completed yesterday
+                      </h3>
+                    </div>
+                    <Link
+                      href="/activity?tab=missed"
+                      className="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap shrink-0"
+                    >
+                      See all
+                    </Link>
                   </div>
-                  <Link
-                    href="/activity?tab=missed"
-                    className="text-xs text-blue-600 hover:text-blue-700 hover:underline"
-                  >
-                    See all
-                  </Link>
+                  <ul className="space-y-2">
+                    {adminStats.missedTasksYesterday.slice(0, 5).map((task) => (
+                      <li key={task.id} className="flex items-center text-sm min-w-0">
+                        <span className="font-medium text-slate-800 truncate">{task.taskName}</span>
+                        <span className="text-slate-400 ml-2 truncate shrink-0">• {task.assignedTo}</span>
+                      </li>
+                    ))}
+                    {adminStats.missedTasksYesterday.length > 5 && (
+                      <li className="text-xs text-slate-400 pt-1">
+                        +{adminStats.missedTasksYesterday.length - 5} more not shown
+                      </li>
+                    )}
+                  </ul>
+                </>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+                    <Check className="w-4 h-4 text-green-600" />
+                  </div>
+                  <span className="text-sm font-medium text-slate-700">All tasks yesterday complete</span>
                 </div>
-                <ul className="space-y-2">
-                  {adminStats.missedTasksYesterday.slice(0, 5).map((task) => (
-                    <li key={task.id} className="text-sm">
-                      <span className="font-medium text-slate-800">{task.taskName}</span>
-                      <span className="text-slate-400 ml-2">• {task.assignedTo}</span>
-                    </li>
-                  ))}
-                  {adminStats.missedTasksYesterday.length > 5 && (
-                    <li className="text-xs text-slate-400 pt-1">
-                      +{adminStats.missedTasksYesterday.length - 5} more not shown
-                    </li>
-                  )}
-                </ul>
-              </CardContent>
-            </Card>
-          )}
+              )}
+            </CardContent>
+          </Card>
 
           {/* Staff Rankings */}
           <Card>
