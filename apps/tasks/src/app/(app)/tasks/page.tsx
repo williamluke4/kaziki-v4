@@ -44,7 +44,7 @@ import { InlineCreateLabel } from '@/components/inline-create-label'
 import { TaskCard } from '@/components/task-card'
 import { TaskEditModal } from '@/components/task-edit-modal'
 import { BatchEditModal } from '@/components/batch-edit-modal'
-import { DepartmentHeader, LabelHeader } from '@/components/section-header'
+import { DepartmentHeader, LabelHeader, TimeHeader } from '@/components/section-header'
 import { groupTasksByDepartmentAndLabel, TaskWithGroupingInfo } from '@/lib/task-grouping'
 import { Switch } from '@/components/ui/switch'
 import { Clock, ChevronDown, X, Check, Eye, Loader2, Plus, ToggleLeft, ListChecks } from 'lucide-react'
@@ -1332,9 +1332,17 @@ export default function TasksPage() {
                   {!labelGroup.labelName && deptGroup.labelGroups.length > 1 && (
                     <LabelHeader name="(No label)" />
                   )}
-                  <div className="space-y-3">
-                    {labelGroup.tasks.map((task) => renderTaskCard(task as Task))}
-                  </div>
+                  {labelGroup.timeGroups.map((timeGroup) => (
+                    <div key={timeGroup.time || 'anytime'}>
+                      {/* Only show time header if there are multiple time groups or if there's a specific time */}
+                      {(labelGroup.timeGroups.length > 1 || timeGroup.time !== null) && (
+                        <TimeHeader time={timeGroup.formattedTime} />
+                      )}
+                      <div className="space-y-3">
+                        {timeGroup.tasks.map((task) => renderTaskCard(task as Task))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
