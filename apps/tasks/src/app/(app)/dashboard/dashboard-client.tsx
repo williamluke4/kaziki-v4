@@ -283,11 +283,11 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-white dark:bg-white flex items-center justify-center shrink-0">
                     {adminStats.weekComparison.trend === 'up' ? (
-                      <TrendingUp className="w-3.5 h-3.5 text-green-600" strokeWidth={2.5} />
+                      <TrendingUp className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                     ) : adminStats.weekComparison.trend === 'down' ? (
-                      <TrendingDown className="w-3.5 h-3.5 text-red-600" strokeWidth={2.5} />
+                      <TrendingDown className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                     ) : (
-                      <Minus className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={2.5} />
+                      <Minus className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                     )}
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Week-over-Week</h3>
@@ -327,7 +327,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                     <div className="flex items-center justify-between mb-3 gap-3">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 rounded-full bg-white dark:bg-white flex items-center justify-center shrink-0">
-                          <AlertTriangle className="w-3.5 h-3.5 text-amber-600" strokeWidth={2.5} />
+                          <AlertTriangle className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                         </div>
                         <h3 className="text-sm font-semibold text-foreground truncate">
                           {adminStats.missedTasksYesterday.length} missed yesterday
@@ -356,7 +356,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                 ) : (
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-white dark:bg-white flex items-center justify-center shrink-0">
-                      <Check className="w-4 h-4 text-green-600" strokeWidth={2.5} />
+                      <Check className="w-4 h-4 text-card" strokeWidth={2.5} />
                     </div>
                     <span className="text-sm font-medium text-foreground">All tasks yesterday complete</span>
                   </div>
@@ -369,7 +369,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-white dark:bg-white flex items-center justify-center shrink-0">
-                    <Trophy className="w-3.5 h-3.5 text-amber-600" strokeWidth={2.5} />
+                    <Trophy className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Top Staff (30 days)</h3>
                 </div>
@@ -404,7 +404,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-white dark:bg-white flex items-center justify-center shrink-0">
-                    <Building2 className="w-3.5 h-3.5 text-blue-600" strokeWidth={2.5} />
+                    <Building2 className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Department Performance (30 days)</h3>
                 </div>
@@ -434,7 +434,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-white dark:bg-white flex items-center justify-center shrink-0">
-                    <XCircle className="w-3.5 h-3.5 text-red-600" strokeWidth={2.5} />
+                    <XCircle className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Most Missed Tasks (30 days)</h3>
                 </div>
@@ -467,7 +467,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-white dark:bg-white flex items-center justify-center shrink-0">
-                    <Users className="w-3.5 h-3.5 text-purple-600" strokeWidth={2.5} />
+                    <Users className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Staff Workload (30 days)</h3>
                 </div>
@@ -504,7 +504,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-white dark:bg-white flex items-center justify-center shrink-0">
-                    <Calendar className="w-3.5 h-3.5 text-teal-600" strokeWidth={2.5} />
+                    <Calendar className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Activity (Last 7 Days)</h3>
                 </div>
