@@ -150,7 +150,7 @@ export default function InvitePage() {
         <div className="w-full max-w-md text-center">
           <div className="text-2xl font-bold text-foreground mb-4">Kaziki</div>
           <div className="bg-card rounded-lg border p-8">
-            <p className="text-red-500 mb-4">{error}</p>
+            <p className="text-red-500 dark:text-red-400 mb-4">{error}</p>
             <p className="text-muted-foreground mb-6">
               This invite may have expired or already been used.
             </p>
@@ -266,7 +266,7 @@ export default function InvitePage() {
               />
             </div>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
 
             <Button type="submit" className="w-full" size="lg">
               Continue

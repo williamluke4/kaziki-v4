@@ -135,9 +135,9 @@ interface WeeklyData extends WeeklyDistribution {
 
 // Helper to get color class based on completion rate
 function getRateColor(rate: number): string {
-  if (rate >= 80) return 'text-green-600'
-  if (rate >= 60) return 'text-amber-600'
-  return 'text-red-600'
+  if (rate >= 80) return 'text-green-600 dark:text-green-400'
+  if (rate >= 60) return 'text-amber-600 dark:text-amber-400'
+  return 'text-red-600 dark:text-red-400'
 }
 
 function getRateBgColor(rate: number): string {
@@ -283,11 +283,11 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-white flex items-center justify-center shrink-0">
                     {adminStats.weekComparison.trend === 'up' ? (
-                      <TrendingUp className="w-3.5 h-3.5 text-green-500" />
+                      <TrendingUp className="w-3.5 h-3.5 text-green-500 dark:text-green-400" />
                     ) : adminStats.weekComparison.trend === 'down' ? (
-                      <TrendingDown className="w-3.5 h-3.5 text-red-500" />
+                      <TrendingDown className="w-3.5 h-3.5 text-red-500 dark:text-red-400" />
                     ) : (
-                      <Minus className="w-3.5 h-3.5 text-gray-500" />
+                      <Minus className="w-3.5 h-3.5 text-muted-foreground" />
                     )}
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Week-over-Week</h3>
@@ -304,8 +304,8 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                   </div>
                   <div className="pt-2 border-t">
                     <div className={`text-lg font-bold flex items-center gap-1 ${
-                      adminStats.weekComparison.trend === 'up' ? 'text-green-600' :
-                      adminStats.weekComparison.trend === 'down' ? 'text-red-600' : 'text-muted-foreground'
+                      adminStats.weekComparison.trend === 'up' ? 'text-green-600 dark:text-green-400' :
+                      adminStats.weekComparison.trend === 'down' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'
                     }`}>
                       {adminStats.weekComparison.trend === 'up' && '+'}
                       {adminStats.weekComparison.trend === 'down' && '-'}
@@ -327,7 +327,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                     <div className="flex items-center justify-between mb-3 gap-3">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 rounded-full bg-amber-100 dark:bg-white flex items-center justify-center shrink-0">
-                          <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+                          <AlertTriangle className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
                         </div>
                         <h3 className="text-sm font-semibold text-foreground truncate">
                           {adminStats.missedTasksYesterday.length} missed yesterday
@@ -355,8 +355,8 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                   </>
                 ) : (
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-                      <Check className="w-4 h-4 text-green-600" />
+                    <div className="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center shrink-0">
+                      <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
                     </div>
                     <span className="text-sm font-medium text-foreground">All tasks yesterday complete</span>
                   </div>
@@ -369,7 +369,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-amber-100 dark:bg-white flex items-center justify-center shrink-0">
-                    <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                    <Trophy className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Top Staff (30 days)</h3>
                 </div>
@@ -388,7 +388,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                           <span className="text-muted-foreground">{index + 1}.</span>
                           <span className="font-medium text-foreground">{staff.userName}</span>
                         </span>
-                        <span className="text-green-600 font-medium">{staff.performanceScore}%</span>
+                        <span className="text-green-600 dark:text-green-400 font-medium">{staff.performanceScore}%</span>
                       </li>
                     ))}
                   </ul>
@@ -434,7 +434,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-red-100 dark:bg-white flex items-center justify-center shrink-0">
-                    <XCircle className="w-3.5 h-3.5 text-red-500" />
+                    <XCircle className="w-3.5 h-3.5 text-red-500 dark:text-red-400" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Most Missed Tasks (30 days)</h3>
                 </div>
@@ -484,7 +484,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                         </div>
                         <div className="h-2 bg-muted rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-blue-500 rounded-full"
+                            className="h-full bg-blue-500 dark:bg-blue-600 rounded-full"
                             style={{ width: `${(staff.totalAssigned / maxWorkload) * 100}%` }}
                           />
                         </div>
@@ -746,12 +746,12 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                   <div className="text-lg font-bold">{selectedDay.totalTasks}</div>
                   <div className="text-xs text-muted-foreground">Total</div>
                 </div>
-                <div className="bg-green-100 rounded-lg p-2">
-                  <div className="text-lg font-bold text-green-700">{selectedDay.completedTasks}</div>
+                <div className="bg-green-100 dark:bg-green-900/30 rounded-lg p-2">
+                  <div className="text-lg font-bold text-green-700 dark:text-green-400">{selectedDay.completedTasks}</div>
                   <div className="text-xs text-muted-foreground">Completed</div>
                 </div>
-                <div className="bg-blue-100 rounded-lg p-2">
-                  <div className="text-lg font-bold text-blue-700">{selectedDay.pendingTasks}</div>
+                <div className="bg-blue-100 dark:bg-blue-900/30 rounded-lg p-2">
+                  <div className="text-lg font-bold text-blue-700 dark:text-blue-400">{selectedDay.pendingTasks}</div>
                   <div className="text-xs text-muted-foreground">Pending</div>
                 </div>
               </div>
@@ -767,11 +767,11 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {task.status === 'completed' ? (
-                            <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0" />
                           ) : task.status === 'incomplete' ? (
-                            <XCircle className="w-4 h-4 text-red-600 shrink-0" />
+                            <XCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                           ) : (
-                            <Clock className="w-4 h-4 text-blue-600 shrink-0" />
+                            <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                           )}
                           <div className="min-w-0">
                             <div className="font-medium text-sm truncate">{task.name}</div>

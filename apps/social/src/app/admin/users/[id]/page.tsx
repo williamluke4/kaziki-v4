@@ -126,14 +126,14 @@ export default function AdminUserDetailPage() {
       case "failed":
         return <AlertCircle className="w-4 h-4 text-red-500" />;
       default:
-        return <Clock className="w-4 h-4 text-gray-400" />;
+        return <Clock className="w-4 h-4 text-muted-foreground" />;
     }
   };
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -152,7 +152,7 @@ export default function AdminUserDetailPage() {
         </Button>
         <div>
           <h1 className="text-2xl font-bold">{user.name || "Unnamed User"}</h1>
-          <p className="text-gray-500">{user.email}</p>
+          <p className="text-muted-foreground">{user.email}</p>
         </div>
       </div>
 
@@ -168,14 +168,14 @@ export default function AdminUserDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label className="text-gray-500">Email</Label>
+                <Label className="text-muted-foreground">Email</Label>
                 <p className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-gray-400" />
+                  <Mail className="w-4 h-4 text-muted-foreground" />
                   {user.email}
                 </p>
               </div>
               <div>
-                <Label className="text-gray-500">Role</Label>
+                <Label className="text-muted-foreground">Role</Label>
                 <p>
                   <Badge variant={user.role === "admin" ? "default" : "secondary"}>
                     {user.role}
@@ -183,7 +183,7 @@ export default function AdminUserDetailPage() {
                 </p>
               </div>
               <div>
-                <Label className="text-gray-500">Onboarding</Label>
+                <Label className="text-muted-foreground">Onboarding</Label>
                 <p>
                   <Badge variant={user.onboardingComplete ? "default" : "outline"}>
                     {user.onboardingComplete ? "Complete" : "Incomplete"}
@@ -191,7 +191,7 @@ export default function AdminUserDetailPage() {
                 </p>
               </div>
               <div>
-                <Label className="text-gray-500">WhatsApp</Label>
+                <Label className="text-muted-foreground">WhatsApp</Label>
                 <p className="text-sm">
                   {user.whatsappNumber || "Not connected"}
                   {user.whatsappVerified && (
@@ -202,9 +202,9 @@ export default function AdminUserDetailPage() {
                 </p>
               </div>
               <div>
-                <Label className="text-gray-500">Joined</Label>
+                <Label className="text-muted-foreground">Joined</Label>
                 <p className="flex items-center gap-2 text-sm">
-                  <Calendar className="w-4 h-4 text-gray-400" />
+                  <Calendar className="w-4 h-4 text-muted-foreground" />
                   {new Date(user.createdAt).toLocaleDateString()}
                 </p>
               </div>
@@ -222,7 +222,7 @@ export default function AdminUserDetailPage() {
             <CardContent className="space-y-4">
               <div className="text-center">
                 <p className="text-4xl font-bold">${user.creditBalance.toFixed(2)}</p>
-                <p className="text-sm text-gray-500">Current Balance</p>
+                <p className="text-sm text-muted-foreground">Current Balance</p>
               </div>
               <div className="flex gap-2">
                 <Input
@@ -236,7 +236,7 @@ export default function AdminUserDetailPage() {
                   {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Adjust"}
                 </Button>
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Enter positive to add credits, negative to remove
               </p>
             </CardContent>
@@ -251,25 +251,25 @@ export default function AdminUserDetailPage() {
               <CardContent className="space-y-2 text-sm">
                 {user.brandProfile.businessName && (
                   <div>
-                    <span className="text-gray-500">Business: </span>
+                    <span className="text-muted-foreground">Business: </span>
                     {user.brandProfile.businessName}
                   </div>
                 )}
                 {user.brandProfile.industry && (
                   <div>
-                    <span className="text-gray-500">Industry: </span>
+                    <span className="text-muted-foreground">Industry: </span>
                     {user.brandProfile.industry}
                   </div>
                 )}
                 {user.brandProfile.location && (
                   <div>
-                    <span className="text-gray-500">Location: </span>
+                    <span className="text-muted-foreground">Location: </span>
                     {user.brandProfile.location}
                   </div>
                 )}
                 {user.brandProfile.primaryTone && (
                   <div>
-                    <span className="text-gray-500">Tone: </span>
+                    <span className="text-muted-foreground">Tone: </span>
                     {user.brandProfile.primaryTone}
                   </div>
                 )}
@@ -291,19 +291,19 @@ export default function AdminUserDetailPage() {
             </CardHeader>
             <CardContent>
               {user.posts.length === 0 ? (
-                <p className="text-center text-gray-500 py-4">No posts yet</p>
+                <p className="text-center text-muted-foreground py-4">No posts yet</p>
               ) : (
                 <div className="space-y-2">
                   {user.posts.slice(0, 10).map((post) => (
                     <div
                       key={post.id}
-                      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                      className="flex items-center justify-between p-3 bg-background rounded-lg"
                     >
                       <div className="flex items-center gap-3">
                         {getStatusIcon(post.status)}
                         <div>
                           <p className="text-sm font-medium capitalize">{post.status}</p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-muted-foreground">
                             {post.mediaType} - {new Date(post.createdAt).toLocaleDateString()}
                           </p>
                         </div>
@@ -334,17 +334,17 @@ export default function AdminUserDetailPage() {
             </CardHeader>
             <CardContent>
               {user.transactions.length === 0 ? (
-                <p className="text-center text-gray-500 py-4">No transactions yet</p>
+                <p className="text-center text-muted-foreground py-4">No transactions yet</p>
               ) : (
                 <div className="space-y-2">
                   {user.transactions.map((tx) => (
                     <div
                       key={tx.id}
-                      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                      className="flex items-center justify-between p-3 bg-background rounded-lg"
                     >
                       <div>
                         <p className="text-sm font-medium capitalize">{tx.type}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-muted-foreground">
                           {tx.description || "No description"} -{" "}
                           {new Date(tx.createdAt).toLocaleDateString()}
                         </p>

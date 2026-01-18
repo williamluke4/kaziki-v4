@@ -379,7 +379,7 @@ export default function LoginPage() {
                 />
               </div>
 
-              {error && <p className="text-red-500 text-sm">{error}</p>}
+              {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
 
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? 'Signing in...' : 'Sign in'}
@@ -435,7 +435,7 @@ export default function LoginPage() {
                 />
               </div>
 
-              {error && <p className="text-red-500 text-sm">{error}</p>}
+              {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
 
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? 'Logging in...' : 'Log in'}
@@ -481,7 +481,7 @@ export default function LoginPage() {
               ))}
             </div>
 
-            {error && <p className="text-red-500 text-sm mt-4">{error}</p>}
+            {error && <p className="text-red-500 dark:text-red-400 text-sm mt-4">{error}</p>}
 
             <Button
               variant="ghost"
@@ -526,7 +526,7 @@ export default function LoginPage() {
                 />
               </div>
 
-              {error && <p className="text-red-500 text-sm">{error}</p>}
+              {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
 
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? 'Logging in...' : 'Log in'}

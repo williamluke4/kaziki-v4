@@ -108,7 +108,7 @@ export default function SettingsPage() {
       </div>
 
       {message && (
-        <div className="p-3 bg-green-500/10 text-green-600 dark:text-green-400 rounded-lg text-sm">
+        <div className="p-3 bg-green-500/10 text-green-600 dark:text-green-400 dark:text-green-400 rounded-lg text-sm">
           {message}
         </div>
       )}
@@ -118,7 +118,7 @@ export default function SettingsPage() {
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-white flex items-center justify-center">
-                <Building2 className="w-5 h-5 text-blue-600" />
+                <Building2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               </div>
               <CardTitle className="text-lg">Organisation</CardTitle>
             </div>
@@ -143,7 +143,7 @@ export default function SettingsPage() {
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-white flex items-center justify-center">
-                <CreditCard className="w-5 h-5 text-green-600" />
+                <CreditCard className="w-5 h-5 text-green-600 dark:text-green-400" />
               </div>
               <CardTitle className="text-lg">Billing</CardTitle>
             </div>
@@ -203,17 +203,17 @@ export default function SettingsPage() {
               <div className="p-4 bg-card rounded-xl border">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="font-semibold text-foreground">Kaziki</span>
-                  <span className="font-semibold text-blue-600 dark:text-accent">Tasks</span>
+                  <span className="font-semibold text-blue-600 dark:text-blue-400 dark:text-accent">Tasks</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   {org?.billingStatus === 'active' ? (
                     <>
-                      <CheckCircle className="w-4 h-4 text-green-500" />
-                      <span className="text-green-600 dark:text-green-400">Active subscription</span>
+                      <CheckCircle className="w-4 h-4 text-green-500 dark:text-green-400" />
+                      <span className="text-green-600 dark:text-green-400 dark:text-green-400">Active subscription</span>
                     </>
                   ) : org?.billingStatus === 'trial' ? (
                     <>
-                      <Clock className="w-4 h-4 text-amber-500" />
+                      <Clock className="w-4 h-4 text-amber-500 dark:text-amber-400" />
                       <span className="text-amber-600 dark:text-amber-400">
                         Trial ends {new Date(org.trialEndDate).toLocaleDateString()}
                       </span>

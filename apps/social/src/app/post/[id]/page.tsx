@@ -605,7 +605,7 @@ export default function PostPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600 dark:text-blue-400" />
       </div>
     );
   }
@@ -630,9 +630,9 @@ export default function PostPage() {
   ].filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="bg-white border-b sticky top-0 z-10">
+      <div className="bg-background border-b sticky top-0 z-10">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <Button variant="ghost" size="sm" onClick={() => router.back()}>
@@ -678,8 +678,8 @@ export default function PostPage() {
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Left: Media Preview */}
           <div>
-            <div className="rounded-xl overflow-hidden border bg-white shadow-sm">
-              <div className="aspect-square bg-gray-100">
+            <div className="rounded-xl overflow-hidden border bg-background shadow-sm">
+              <div className="aspect-square bg-muted">
                 {post.mediaType === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -694,7 +694,7 @@ export default function PostPage() {
                         return;
                       }
                       target.style.display = 'none';
-                      target.parentElement!.innerHTML = '<p class="text-gray-500 flex items-center justify-center h-full">Image unavailable</p>';
+                      target.parentElement!.innerHTML = '<p class="text-muted-foreground flex items-center justify-center h-full">Image unavailable</p>';
                     }}
                   />
                 ) : (
@@ -718,11 +718,11 @@ export default function PostPage() {
                   )}
                   {post.imageAnalysis && (
                     <div className="p-3 bg-blue-50 rounded-lg">
-                      <div className="flex items-center gap-2 text-blue-600 mb-1">
+                      <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 mb-1">
                         <Sparkles className="w-4 h-4" />
                         <span className="text-sm font-medium">AI Analysis</span>
                       </div>
-                      <p className="text-sm text-gray-700">{post.imageAnalysis}</p>
+                      <p className="text-sm text-foreground">{post.imageAnalysis}</p>
                     </div>
                   )}
                 </div>
@@ -737,7 +737,7 @@ export default function PostPage() {
             <Card className={`relative overflow-hidden ${!instagramIncluded ? "opacity-50" : ""}`}>
               {regeneratingPlatform === "instagram" && (
                 <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-blue-600">
+                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="font-medium">Regenerating...</span>
                   </div>
@@ -817,7 +817,7 @@ export default function PostPage() {
             <Card className={`relative overflow-hidden ${!facebookIncluded ? "opacity-50" : ""}`}>
               {regeneratingPlatform === "facebook" && (
                 <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-blue-600">
+                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="font-medium">Regenerating...</span>
                   </div>
@@ -897,7 +897,7 @@ export default function PostPage() {
             <Card className={`relative overflow-hidden ${!tiktokIncluded ? "opacity-50" : ""}`}>
               {regeneratingPlatform === "tiktok" && (
                 <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-blue-600">
+                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="font-medium">Regenerating...</span>
                   </div>
@@ -975,7 +975,7 @@ export default function PostPage() {
             <Card className={`relative overflow-hidden ${!linkedinIncluded ? "opacity-50" : ""}`}>
               {regeneratingPlatform === "linkedin" && (
                 <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-blue-600">
+                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="font-medium">Regenerating...</span>
                   </div>
@@ -1053,7 +1053,7 @@ export default function PostPage() {
             <Card className={`relative overflow-hidden ${!whatsappIncluded ? "opacity-50" : ""}`}>
               {regeneratingPlatform === "whatsapp" && (
                 <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-blue-600">
+                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="font-medium">Regenerating...</span>
                   </div>
@@ -1112,7 +1112,7 @@ export default function PostPage() {
                   disabled={!whatsappIncluded}
                   placeholder="Casual message for WhatsApp sharing..."
                 />
-                <p className="text-xs text-gray-500">WhatsApp messages are casual and don&apos;t use hashtags</p>
+                <p className="text-xs text-muted-foreground">WhatsApp messages are casual and don&apos;t use hashtags</p>
               </CardContent>
             </Card>
 
@@ -1120,7 +1120,7 @@ export default function PostPage() {
             <Card className={`relative overflow-hidden ${!xIncluded ? "opacity-50" : ""}`}>
               {regeneratingPlatform === "x" && (
                 <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-blue-600">
+                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="font-medium">Regenerating...</span>
                   </div>
@@ -1181,7 +1181,7 @@ export default function PostPage() {
                   maxLength={280}
                   placeholder="Punchy tweet under 280 characters..."
                 />
-                <p className="text-xs text-gray-500">{xCaption.length}/280 characters</p>
+                <p className="text-xs text-muted-foreground">{xCaption.length}/280 characters</p>
               </CardContent>
             </Card>
 
@@ -1189,7 +1189,7 @@ export default function PostPage() {
             <Card className={`relative overflow-hidden ${!blueskyIncluded ? "opacity-50" : ""}`}>
               {regeneratingPlatform === "bluesky" && (
                 <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-blue-600">
+                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="font-medium">Regenerating...</span>
                   </div>
@@ -1252,7 +1252,7 @@ export default function PostPage() {
                   maxLength={300}
                   placeholder="Authentic post under 300 characters..."
                 />
-                <p className="text-xs text-gray-500">{blueskyCaption.length}/300 characters</p>
+                <p className="text-xs text-muted-foreground">{blueskyCaption.length}/300 characters</p>
               </CardContent>
             </Card>
 
@@ -1260,7 +1260,7 @@ export default function PostPage() {
             <Card className={`relative overflow-hidden ${!threadsIncluded ? "opacity-50" : ""}`}>
               {regeneratingPlatform === "threads" && (
                 <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-blue-600">
+                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="font-medium">Regenerating...</span>
                   </div>
@@ -1323,7 +1323,7 @@ export default function PostPage() {
                   maxLength={500}
                   placeholder="Conversational post under 500 characters..."
                 />
-                <p className="text-xs text-gray-500">{threadsCaption.length}/500 characters</p>
+                <p className="text-xs text-muted-foreground">{threadsCaption.length}/500 characters</p>
               </CardContent>
             </Card>
 
@@ -1335,10 +1335,10 @@ export default function PostPage() {
                 {/* Processing Status */}
                 {post.status === "processing" && (
                   <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-center gap-3">
-                    <Loader2 className="w-5 h-5 animate-spin text-amber-600" />
+                    <Loader2 className="w-5 h-5 animate-spin text-amber-600 dark:text-amber-400" />
                     <div>
                       <p className="font-medium text-amber-800">Regenerating content...</p>
-                      <p className="text-sm text-amber-600">This usually takes 10-30 seconds</p>
+                      <p className="text-sm text-amber-600 dark:text-amber-400">This usually takes 10-30 seconds</p>
                     </div>
                   </div>
                 )}
@@ -1346,20 +1346,20 @@ export default function PostPage() {
                 {/* Ready Status */}
                 {(post.status === "ready" || post.status === "pending") && (
                   <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
-                    <Check className="w-5 h-5 text-green-600" />
+                    <Check className="w-5 h-5 text-green-600 dark:text-green-400" />
                     <div>
                       <p className="font-medium text-green-800">Ready to copy</p>
-                      <p className="text-sm text-green-600">Your posts are ready to copy and paste manually</p>
+                      <p className="text-sm text-green-600 dark:text-green-400">Your posts are ready to copy and paste manually</p>
                     </div>
                   </div>
                 )}
 
                 <div className="flex items-center gap-2 mb-4">
-                  <Copy className="w-5 h-5 text-green-600" />
+                  <Copy className="w-5 h-5 text-green-600 dark:text-green-400" />
                   <span className="text-lg font-semibold">Copy Your Posts</span>
                 </div>
 
-                <p className="text-gray-600 mb-4">
+                <p className="text-muted-foreground mb-4">
                   Use the copy buttons on each platform above, or copy all posts at once:
                 </p>
 
@@ -1384,7 +1384,7 @@ export default function PostPage() {
                   )}
                 </Button>
 
-                <p className="text-sm text-center text-gray-500 mt-3">
+                <p className="text-sm text-center text-muted-foreground mt-3">
                   Copy all {includedPlatforms.length} platform{includedPlatforms.length !== 1 ? 's' : ''} to clipboard
                 </p>
               </CardContent>
@@ -1399,10 +1399,10 @@ export default function PostPage() {
                     <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <Clock className="w-5 h-5 text-blue-600" />
+                          <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                           <div>
                             <p className="font-medium text-blue-800">Scheduled to publish</p>
-                            <p className="text-sm text-blue-600">
+                            <p className="text-sm text-blue-600 dark:text-blue-400">
                               {new Date(post.scheduledFor).toLocaleString()} ({countdown})
                             </p>
                           </div>
@@ -1412,7 +1412,7 @@ export default function PostPage() {
                           size="sm"
                           onClick={cancelSchedule}
                           disabled={isCancelling}
-                          className="text-red-600 hover:text-red-700"
+                          className="text-red-600 dark:text-red-400 hover:text-red-700"
                         >
                           {isCancelling ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -1430,10 +1430,10 @@ export default function PostPage() {
                   {/* Published Status */}
                   {post.status === "published" && (
                     <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
-                      <Check className="w-5 h-5 text-green-600" />
+                      <Check className="w-5 h-5 text-green-600 dark:text-green-400" />
                       <div>
                         <p className="font-medium text-green-800">Published</p>
-                        <p className="text-sm text-green-600">This post has been published to your accounts</p>
+                        <p className="text-sm text-green-600 dark:text-green-400">This post has been published to your accounts</p>
                       </div>
                     </div>
                   )}
@@ -1442,7 +1442,7 @@ export default function PostPage() {
                   {(post.status === "ready" || post.status === "pending") && (
                     <>
                       <div className="flex items-center gap-2 mb-4">
-                        <Send className="w-5 h-5 text-blue-600" />
+                        <Send className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                         <span className="text-lg font-semibold">Publish to Your Accounts</span>
                       </div>
 
@@ -1456,10 +1456,10 @@ export default function PostPage() {
                               : "border-gray-200 hover:border-gray-300"
                           }`}
                         >
-                          <Zap className="w-5 h-5 text-blue-600" />
+                          <Zap className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                           <div>
                             <p className="font-medium">Publish Now</p>
-                            <p className="text-xs text-gray-500">Post immediately to selected platforms</p>
+                            <p className="text-xs text-muted-foreground">Post immediately to selected platforms</p>
                           </div>
                         </button>
 
@@ -1471,10 +1471,10 @@ export default function PostPage() {
                               : "border-gray-200 hover:border-gray-300"
                           }`}
                         >
-                          <Sparkles className="w-5 h-5 text-purple-600" />
+                          <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                           <div>
                             <p className="font-medium">Best Time</p>
-                            <p className="text-xs text-gray-500">Schedule for optimal engagement</p>
+                            <p className="text-xs text-muted-foreground">Schedule for optimal engagement</p>
                           </div>
                         </button>
 
@@ -1486,10 +1486,10 @@ export default function PostPage() {
                               : "border-gray-200 hover:border-gray-300"
                           }`}
                         >
-                          <Calendar className="w-5 h-5 text-green-600" />
+                          <Calendar className="w-5 h-5 text-green-600 dark:text-green-400" />
                           <div>
                             <p className="font-medium">Schedule</p>
-                            <p className="text-xs text-gray-500">Choose a specific date and time</p>
+                            <p className="text-xs text-muted-foreground">Choose a specific date and time</p>
                           </div>
                         </button>
                       </div>
@@ -1534,7 +1534,7 @@ export default function PostPage() {
                         )}
                       </Button>
 
-                      <p className="text-sm text-center text-gray-500 mt-3">
+                      <p className="text-sm text-center text-muted-foreground mt-3">
                         Publishing to {includedPlatforms.length} platform{includedPlatforms.length !== 1 ? "s" : ""}
                       </p>
                     </>
@@ -1548,7 +1548,7 @@ export default function PostPage() {
               <Card className="border border-amber-200 bg-amber-50/50">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-2 mb-2">
-                    <Send className="w-5 h-5 text-amber-600" />
+                    <Send className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                     <span className="text-lg font-semibold text-amber-800">Auto-Publish</span>
                   </div>
                   <p className="text-sm text-amber-700 mb-4">
@@ -1595,7 +1595,7 @@ export default function PostPage() {
                   }`}
                 >
                   <p className="font-medium text-sm">{tone.label}</p>
-                  <p className="text-xs text-gray-500">{tone.desc}</p>
+                  <p className="text-xs text-muted-foreground">{tone.desc}</p>
                 </button>
               ))}
             </div>

@@ -2,14 +2,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
+    <div className="min-h-screen bg-background py-12 px-4">
       <div className="max-w-3xl mx-auto">
         <Card>
           <CardHeader>
             <CardTitle className="text-2xl">Terms of Service</CardTitle>
           </CardHeader>
           <CardContent className="prose prose-sm max-w-none">
-            <p className="text-gray-600">Last updated: January 2026</p>
+            <p className="text-muted-foreground">Last updated: January 2026</p>
 
             <h2 className="text-lg font-semibold mt-6">1. Acceptance of Terms</h2>
             <p>

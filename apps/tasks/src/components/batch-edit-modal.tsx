@@ -398,7 +398,7 @@ export function BatchEditModal({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">
-                      <span className="text-slate-500">(Clear label)</span>
+                      <span className="text-muted-foreground">(Clear label)</span>
                     </SelectItem>
                     {availableLabels.map(l => (
                       <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>
@@ -435,7 +435,7 @@ export function BatchEditModal({
                   {/* Days of week for weekly */}
                   {recurrenceType === 'weekly' && (
                     <div>
-                      <Label className="text-xs text-slate-500">Days</Label>
+                      <Label className="text-xs text-muted-foreground">Days</Label>
                       <div className="flex flex-wrap gap-2 mt-1">
                         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, index) => (
                           <label key={day} className="flex items-center gap-1.5 cursor-pointer">
@@ -453,7 +453,7 @@ export function BatchEditModal({
                   {/* Day of month for monthly */}
                   {recurrenceType === 'monthly' && (
                     <div>
-                      <Label className="text-xs text-slate-500">Day of month</Label>
+                      <Label className="text-xs text-muted-foreground">Day of month</Label>
                       <Select value={dayOfMonth.toString()} onValueChange={(v) => setDayOfMonth(parseInt(v))}>
                         <SelectTrigger className="mt-1">
                           <SelectValue />
@@ -471,7 +471,7 @@ export function BatchEditModal({
                   {recurrenceType === 'custom' && (
                     <div className="flex items-end gap-2">
                       <div className="flex-1">
-                        <Label className="text-xs text-slate-500">Every</Label>
+                        <Label className="text-xs text-muted-foreground">Every</Label>
                         <Input
                           type="number"
                           min={1}
@@ -516,7 +516,7 @@ export function BatchEditModal({
                       className="w-32"
                       disabled={clearTime}
                     />
-                    <label className="flex items-center gap-1.5 cursor-pointer text-sm text-slate-500">
+                    <label className="flex items-center gap-1.5 cursor-pointer text-sm text-muted-foreground">
                       <Checkbox
                         checked={clearTime}
                         onCheckedChange={(checked) => setClearTime(checked === true)}
@@ -528,7 +528,7 @@ export function BatchEditModal({
               )}
             </div>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
           </div>
 
           <DialogFooter className="mt-4 flex-col sm:flex-row gap-2">

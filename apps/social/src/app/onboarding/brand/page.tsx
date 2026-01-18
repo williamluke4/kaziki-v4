@@ -64,11 +64,11 @@ export default function OnboardingStep3() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
+    <div className="min-h-screen bg-background py-12 px-4">
       <div className="max-w-xl mx-auto">
         {/* Progress */}
         <div className="mb-8">
-          <div className="flex items-center justify-between text-sm text-gray-500 mb-2">
+          <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
             <span>Step 3 of 3</span>
             <span>Brand Voice</span>
           </div>
@@ -80,7 +80,7 @@ export default function OnboardingStep3() {
         <Card>
           <CardHeader className="text-center">
             <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Palette className="w-6 h-6 text-amber-600" />
+              <Palette className="w-6 h-6 text-amber-600 dark:text-amber-400" />
             </div>
             <CardTitle>Define your brand voice</CardTitle>
             <CardDescription>
@@ -112,12 +112,12 @@ export default function OnboardingStep3() {
                         style={{ minWidth: "20px", minHeight: "20px" }}
                       >
                         {primaryTone === tone.id && (
-                          <div className="w-2 h-2 bg-white rounded-full" />
+                          <div className="w-2 h-2 bg-background rounded-full" />
                         )}
                       </div>
                       <div>
                         <p className="font-medium">{tone.name}</p>
-                        <p className="text-sm text-gray-500">{tone.description}</p>
+                        <p className="text-sm text-muted-foreground">{tone.description}</p>
                       </div>
                     </div>
                   </div>
@@ -149,7 +149,7 @@ export default function OnboardingStep3() {
                         />
                         <div>
                           <p className="font-medium text-sm">{modifier.name}</p>
-                          <p className="text-xs text-gray-500">{modifier.description}</p>
+                          <p className="text-xs text-muted-foreground">{modifier.description}</p>
                         </div>
                       </div>
                     </div>
@@ -169,7 +169,7 @@ export default function OnboardingStep3() {
                   onChange={(e) => setNoGoTopics(e.target.value)}
                   rows={2}
                 />
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted-foreground">
                   Comma-separated list of topics we should never mention
                 </p>
               </div>

@@ -73,7 +73,7 @@ export function DemoCalendar() {
       {/* Event Detail Popup */}
       {selectedEvent && (
         <div className="absolute inset-0 bg-black/20 z-10 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-[240px] overflow-hidden">
+          <div className="bg-card rounded-lg shadow-lg w-full max-w-[240px] overflow-hidden">
             <div
               className="px-3 py-2 flex items-center justify-between"
               style={{ backgroundColor: selectedEvent.eventType.color }}
@@ -87,12 +87,12 @@ export function DemoCalendar() {
               </button>
             </div>
             <div className="p-3">
-              <h3 className="font-medium text-slate-900 text-sm">{selectedEvent.title}</h3>
-              <p className="text-xs text-slate-500 mt-1">
+              <h3 className="font-medium text-foreground text-sm">{selectedEvent.title}</h3>
+              <p className="text-xs text-muted-foreground mt-1">
                 {formatDateRange(selectedEvent.startDate, selectedEvent.endDate)}
               </p>
               {selectedEvent.description && (
-                <p className="text-xs text-slate-600 mt-2">{selectedEvent.description}</p>
+                <p className="text-xs text-muted-foreground mt-2">{selectedEvent.description}</p>
               )}
             </div>
           </div>
@@ -105,21 +105,21 @@ export function DemoCalendar() {
           onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
           className="p-1 hover:bg-gray-100 rounded-full transition-colors"
         >
-          <ChevronLeft className="w-4 h-4 text-gray-600" />
+          <ChevronLeft className="w-4 h-4 text-muted-foreground" />
         </button>
-        <h2 className="text-sm font-semibold text-gray-900">{format(currentMonth, 'MMMM yyyy')}</h2>
+        <h2 className="text-sm font-semibold text-foreground">{format(currentMonth, 'MMMM yyyy')}</h2>
         <button
           onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
           className="p-1 hover:bg-gray-100 rounded-full transition-colors"
         >
-          <ChevronRight className="w-4 h-4 text-gray-600" />
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
         </button>
       </div>
 
       {/* Day headers */}
       <div className="grid grid-cols-7 mb-1">
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, i) => (
-          <div key={i} className="text-center text-[10px] text-gray-500 font-medium py-1">
+          <div key={i} className="text-center text-[10px] text-muted-foreground font-medium py-1">
             {day}
           </div>
         ))}
@@ -140,7 +140,7 @@ export function DemoCalendar() {
                   className={`
                     min-h-[44px] p-0.5 text-xs relative
                     ${dayIdx > 0 ? 'border-l border-gray-200' : ''}
-                    ${!isCurrentMonth ? 'bg-gray-50' : 'bg-white'}
+                    ${!isCurrentMonth ? 'bg-muted' : 'bg-card'}
                   `}
                 >
                   {/* Day number */}
@@ -148,7 +148,7 @@ export function DemoCalendar() {
                     <span
                       className={`
                       w-4 h-4 flex items-center justify-center rounded-full text-[10px]
-                      ${isToday ? 'bg-blue-500 text-white font-semibold' : ''}
+                      ${isToday ? 'bg-blue-500 dark:bg-blue-600 text-white font-semibold' : ''}
                       ${!isCurrentMonth && !isToday ? 'text-gray-300' : ''}
                     `}
                     >
@@ -174,7 +174,7 @@ export function DemoCalendar() {
                       </button>
                     ))}
                     {dayEvents.length > 2 && (
-                      <div className="text-[8px] text-gray-500 px-0.5">+{dayEvents.length - 2}</div>
+                      <div className="text-[8px] text-muted-foreground px-0.5">+{dayEvents.length - 2}</div>
                     )}
                   </div>
                 </div>
@@ -189,7 +189,7 @@ export function DemoCalendar() {
         {demoEventTypes.map((et) => (
           <div key={et.id} className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: et.color }} />
-            <span className="text-[10px] text-gray-600">{et.name}</span>
+            <span className="text-[10px] text-muted-foreground">{et.name}</span>
           </div>
         ))}
       </div>

@@ -174,7 +174,7 @@ function UnifiedLoginContent() {
             </div>
 
             {error && (
-              <p className="text-red-600 text-sm">{error}</p>
+              <p className="text-red-600 dark:text-red-400 text-sm">{error}</p>
             )}
 
             <Button type="submit" className="w-full" disabled={isLoading}>

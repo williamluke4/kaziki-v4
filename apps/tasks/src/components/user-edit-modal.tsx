@@ -212,7 +212,7 @@ export function UserEditModal({
                 </SelectContent>
               </Select>
               {!canChangeRole && (
-                <p className="text-xs text-slate-500">You cannot change your own admin role</p>
+                <p className="text-xs text-muted-foreground">You cannot change your own admin role</p>
               )}
             </div>
 
@@ -258,7 +258,7 @@ export function UserEditModal({
               </div>
 
               {/* Role defaults indicator */}
-              <div className="text-xs text-slate-500 flex items-center gap-2">
+              <div className="text-xs text-muted-foreground flex items-center gap-2">
                 <span>Role defaults:</span>
                 <Badge variant="outline" className="text-xs font-normal">
                   {role === 'admin' ? 'All permissions' :
@@ -267,7 +267,7 @@ export function UserEditModal({
                 </Badge>
               </div>
 
-              <div className="space-y-2 p-3 border rounded-md bg-slate-50">
+              <div className="space-y-2 p-3 border rounded-md bg-background">
                 {(Object.keys(permissionLabels) as Array<keyof Permissions>).map(key => {
                   const isDefault = roleDefaultPermissions[role][key]
                   const isEnabled = permissions[key]
@@ -296,7 +296,7 @@ export function UserEditModal({
                             </Badge>
                           )}
                         </span>
-                        <p className="text-xs text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <p className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
                           {permissionDescriptions[key]}
                         </p>
                       </div>
@@ -311,7 +311,7 @@ export function UserEditModal({
             {canDelete && (
               <Button
                 variant="ghost"
-                className="text-red-600 hover:text-red-700 hover:bg-red-50 mr-auto"
+                className="text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50 mr-auto"
                 onClick={() => setShowDeleteConfirm(true)}
               >
                 <Trash2 className="h-4 w-4 mr-1" />

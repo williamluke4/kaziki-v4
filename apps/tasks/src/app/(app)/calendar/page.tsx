@@ -471,9 +471,9 @@ export default function CalendarPage() {
       return <Clock className="w-4 h-4 text-muted-foreground" />
     }
     if (feed.lastSyncStatus === 'success') {
-      return <CheckCircle className="w-4 h-4 text-green-500" />
+      return <CheckCircle className="w-4 h-4 text-green-500 dark:text-green-400" />
     }
-    return <AlertCircle className="w-4 h-4 text-red-500" />
+    return <AlertCircle className="w-4 h-4 text-red-500 dark:text-red-400" />
   }
 
   const getLastSyncText = (feed: CalendarFeed) => {
@@ -538,7 +538,7 @@ export default function CalendarPage() {
               ) : (
                 <div className="space-y-2">
                   {eventTypes.map(et => (
-                    <div key={et.id} className="flex items-center justify-between py-2 px-3 bg-slate-50 rounded-lg">
+                    <div key={et.id} className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
                       <div className="flex items-center gap-2">
                         <span
                           className="w-4 h-4 rounded-full"
@@ -549,7 +549,7 @@ export default function CalendarPage() {
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button variant="ghost" size="sm">
-                            <Trash2 className="w-4 h-4 text-red-500" />
+                            <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
@@ -587,7 +587,7 @@ export default function CalendarPage() {
               </div>
 
               {feeds.length === 0 ? (
-                <div className="text-center py-6 bg-slate-50 rounded-lg">
+                <div className="text-center py-6 bg-muted rounded-lg">
                   <Rss className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
                   <p className="text-sm text-muted-foreground">
                     No external feeds. Add an iCal feed to sync events.
@@ -622,7 +622,7 @@ export default function CalendarPage() {
                               </span>
                             </div>
                             {feed.lastSyncStatus === 'failed' && feed.lastSyncError && (
-                              <p className="text-sm text-red-500 mt-1">
+                              <p className="text-sm text-red-500 dark:text-red-400 mt-1">
                                 Error: {feed.lastSyncError}
                               </p>
                             )}
@@ -647,7 +647,7 @@ export default function CalendarPage() {
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
                                 <Button variant="ghost" size="sm">
-                                  <Trash2 className="w-4 h-4 text-red-500" />
+                                  <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />
                                 </Button>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
@@ -811,7 +811,7 @@ export default function CalendarPage() {
               </Select>
             </div>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
 
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setAddFeedOpen(false)}>
@@ -996,7 +996,7 @@ export default function CalendarPage() {
               </div>
             </div>
 
-            {eventError && <p className="text-red-500 text-sm">{eventError}</p>}
+            {eventError && <p className="text-red-500 dark:text-red-400 text-sm">{eventError}</p>}
 
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setAddEventOpen(false)}>
@@ -1057,7 +1057,7 @@ export default function CalendarPage() {
               <div className="flex justify-end gap-2 pt-2">
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="outline" className="text-red-500">
+                    <Button variant="outline" className="text-red-500 dark:text-red-400">
                       <Trash2 className="w-4 h-4 mr-2" />
                       Delete
                     </Button>

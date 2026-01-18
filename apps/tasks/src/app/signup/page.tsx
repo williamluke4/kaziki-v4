@@ -242,7 +242,7 @@ export default function SignupPage() {
                 />
               </div>
 
-              {error && <p className="text-red-500 text-sm">{error}</p>}
+              {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
 
               <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
                 {isLoading ? 'Signing in...' : 'Sign in'}
@@ -298,7 +298,7 @@ export default function SignupPage() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     ) : orgNameAvailable === false ? (
-                      <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-red-500 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
                     ) : null}
@@ -306,7 +306,7 @@ export default function SignupPage() {
                 )}
               </div>
               {orgNameAvailable === false && (
-                <p className="text-red-500 text-sm mt-1">This name is already taken</p>
+                <p className="text-red-500 dark:text-red-400 text-sm mt-1">This name is already taken</p>
               )}
               {orgNameAvailable === true && (
                 <p className="text-green-600 dark:text-green-400 text-sm mt-1">Available</p>
@@ -362,7 +362,7 @@ export default function SignupPage() {
             </div>
 
             {error && (
-              <p className="text-red-500 text-sm">{error}</p>
+              <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>
             )}
 
             <Button type="submit" className="w-full" size="lg" disabled={isLoading}>

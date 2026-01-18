@@ -71,9 +71,9 @@ export function PinPad({
 
   return (
     <div className="flex flex-col items-center">
-      <h2 className="text-xl font-semibold text-slate-900 mb-2">{displayTitle}</h2>
+      <h2 className="text-xl font-semibold text-foreground mb-2">{displayTitle}</h2>
       {displaySubtitle && (
-        <p className="text-slate-500 mb-6">{displaySubtitle}</p>
+        <p className="text-muted-foreground mb-6">{displaySubtitle}</p>
       )}
 
       {/* PIN dots */}
@@ -91,7 +91,7 @@ export function PinPad({
       </div>
 
       {displayError && (
-        <p className="text-red-500 text-sm mb-4">{displayError}</p>
+        <p className="text-red-500 dark:text-red-400 text-sm mb-4">{displayError}</p>
       )}
 
       {/* Number pad */}

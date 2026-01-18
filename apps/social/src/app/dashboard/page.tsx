@@ -501,7 +501,7 @@ export default function DashboardPage() {
     switch (status) {
       case "processing":
         return (
-          <Badge variant="outline" className="text-blue-600 border-blue-300">
+          <Badge variant="outline" className="text-blue-600 dark:text-blue-400 border-blue-300">
             <Loader2 className="w-3 h-3 mr-1 animate-spin" />
             Processing
           </Badge>
@@ -509,21 +509,21 @@ export default function DashboardPage() {
       case "ready":
       case "pending":
         return (
-          <Badge variant="outline" className="text-blue-600 border-blue-300">
+          <Badge variant="outline" className="text-blue-600 dark:text-blue-400 border-blue-300">
             <Clock className="w-3 h-3 mr-1" />
             Ready to Review
           </Badge>
         );
       case "published":
         return (
-          <Badge variant="outline" className="text-green-600 border-green-300">
+          <Badge variant="outline" className="text-green-600 dark:text-green-400 border-green-300">
             <CheckCircle className="w-3 h-3 mr-1" />
             Published
           </Badge>
         );
       case "failed":
         return (
-          <Badge variant="outline" className="text-red-600 border-red-300">
+          <Badge variant="outline" className="text-red-600 dark:text-red-400 border-red-300">
             <AlertCircle className="w-3 h-3 mr-1" />
             Failed
           </Badge>
@@ -559,13 +559,13 @@ export default function DashboardPage() {
             <input {...getInputProps()} />
             {isConverting ? (
               <div className="space-y-4">
-                <Loader2 className="w-12 h-12 mx-auto text-blue-600 animate-spin" />
+                <Loader2 className="w-12 h-12 mx-auto text-blue-600 dark:text-blue-400 animate-spin" />
                 <p className="text-lg font-medium">Converting image...</p>
-                <p className="text-gray-500 text-sm">This may take a moment</p>
+                <p className="text-muted-foreground text-sm">This may take a moment</p>
               </div>
             ) : isUploading ? (
               <div className="space-y-4">
-                <Loader2 className="w-12 h-12 mx-auto text-blue-600 animate-spin" />
+                <Loader2 className="w-12 h-12 mx-auto text-blue-600 dark:text-blue-400 animate-spin" />
                 <p className="text-lg font-medium">Uploading...</p>
               </div>
             ) : (
@@ -583,7 +583,7 @@ export default function DashboardPage() {
                 </p>
                 <a
                   href="/settings/brand"
-                  className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-blue-600 mt-2"
+                  className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-blue-600 dark:text-blue-400 mt-2"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Pencil className="w-3 h-3" />
@@ -604,10 +604,10 @@ export default function DashboardPage() {
         <CardContent>
           {isLoadingPosts ? (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
             </div>
           ) : recentPosts.length === 0 ? (
-            <p className="text-center text-gray-500 py-8">
+            <p className="text-center text-muted-foreground py-8">
               No posts yet. Upload a photo to get started!
             </p>
           ) : (
@@ -615,7 +615,7 @@ export default function DashboardPage() {
               {recentPosts.map((post) => (
                 <div
                   key={post.id}
-                  className="flex gap-3 p-3 border rounded-lg hover:bg-gray-50 group cursor-pointer"
+                  className="flex gap-3 p-3 border rounded-lg hover:bg-background group cursor-pointer"
                   onClick={() => router.push(`/post/${post.id}`)}
                 >
                   {/* Thumbnail */}
@@ -653,7 +653,7 @@ export default function DashboardPage() {
                       )}
                     </div>
                     {/* Platforms and date */}
-                    <p className="text-xs sm:text-sm text-gray-500 mt-1 truncate">
+                    <p className="text-xs sm:text-sm text-muted-foreground mt-1 truncate">
                       {post.status === "processing" ? (
                         "Processing may take 1-2 minutes"
                       ) : (
@@ -667,7 +667,7 @@ export default function DashboardPage() {
                     <Button
                       variant={post.status === "processing" ? "outline" : "default"}
                       size="sm"
-                      className={`text-xs sm:text-sm px-3 sm:px-4 ${post.status === "processing" ? "text-gray-400" : ""}`}
+                      className={`text-xs sm:text-sm px-3 sm:px-4 ${post.status === "processing" ? "text-muted-foreground" : ""}`}
                       onClick={() => post.status !== "processing" && router.push(`/post/${post.id}`)}
                       disabled={post.status === "processing"}
                     >
@@ -694,7 +694,7 @@ export default function DashboardPage() {
           <div className="space-y-5 mt-4">
             {/* Media Preview */}
             {previewUrl && selectedFile && (
-              <div className="relative w-full aspect-video overflow-hidden rounded-lg bg-gray-100 flex items-center justify-center">
+              <div className="relative w-full aspect-video overflow-hidden rounded-lg bg-muted flex items-center justify-center">
                 {selectedFile.type.startsWith("video/") ? (
                   <video
                     src={previewUrl}

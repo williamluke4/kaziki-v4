@@ -12,8 +12,8 @@ export default function OnboardingWhatsAppRedirect() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <p className="text-gray-500">Redirecting...</p>
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <p className="text-muted-foreground">Redirecting...</p>
     </div>
   );
 }

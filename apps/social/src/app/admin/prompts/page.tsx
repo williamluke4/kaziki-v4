@@ -75,7 +75,7 @@ export default function AdminPromptsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -84,7 +84,7 @@ export default function AdminPromptsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">System Prompts</h1>
-        <p className="text-gray-500">Configure AI prompts for content generation</p>
+        <p className="text-muted-foreground">Configure AI prompts for content generation</p>
       </div>
 
       <Tabs defaultValue="generator" className="space-y-4">

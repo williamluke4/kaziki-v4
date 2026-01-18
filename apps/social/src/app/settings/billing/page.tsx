@@ -57,7 +57,7 @@ export default function BillingSettingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -72,7 +72,7 @@ export default function BillingSettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Billing & Credits</h1>
-        <p className="text-gray-500">Manage your subscription and credits</p>
+        <p className="text-muted-foreground">Manage your subscription and credits</p>
       </div>
 
       {/* Balance Card */}
@@ -89,11 +89,11 @@ export default function BillingSettingsPage() {
         <CardContent>
           <div className="flex items-baseline gap-2">
             <span className="text-4xl font-bold">${billing.creditBalance.toFixed(2)}</span>
-            <span className="text-gray-500">
+            <span className="text-muted-foreground">
               ({Math.floor(billing.creditBalance / PRICING.POST_PRICE)} posts remaining)
             </span>
           </div>
-          <p className="text-sm text-gray-500 mt-2">
+          <p className="text-sm text-muted-foreground mt-2">
             {billing.postsThisMonth} posts created this month
           </p>
         </CardContent>
@@ -109,7 +109,7 @@ export default function BillingSettingsPage() {
             onClick={() => handleTopUp(amount)}
           >
             <span className="text-2xl font-bold">${amount}</span>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-muted-foreground">
               ~{Math.floor(amount / PRICING.POST_PRICE)} posts
             </span>
           </Button>
@@ -138,7 +138,7 @@ export default function BillingSettingsPage() {
                   ) : (
                     <>
                       <span className="text-2xl font-bold">${tier.price}</span>
-                      <span className="text-gray-500">/month</span>
+                      <span className="text-muted-foreground">/month</span>
                     </>
                   )}
                 </CardDescription>
@@ -146,11 +146,11 @@ export default function BillingSettingsPage() {
               <CardContent>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-600" />
+                    <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
                     {tier.monthlyPosts} posts/month
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-600" />
+                    <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
                     ${tier.pricePerExtra}/extra post
                   </li>
                 </ul>
@@ -177,20 +177,20 @@ export default function BillingSettingsPage() {
         <Card>
           <CardContent className="p-0">
             {billing.transactions.length === 0 ? (
-              <p className="text-center text-gray-500 py-8">No transactions yet</p>
+              <p className="text-center text-muted-foreground py-8">No transactions yet</p>
             ) : (
               <div className="divide-y">
                 {billing.transactions.map((tx) => (
                   <div key={tx.id} className="flex items-center justify-between p-4">
                     <div>
                       <p className="font-medium">{tx.description}</p>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-muted-foreground">
                         {new Date(tx.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                     <span
                       className={`font-medium ${
-                        tx.amount > 0 ? "text-green-600" : "text-gray-900"
+                        tx.amount > 0 ? "text-green-600 dark:text-green-400" : "text-foreground"
                       }`}
                     >
                       {tx.amount > 0 ? "+" : ""}${Math.abs(tx.amount).toFixed(2)}

@@ -25,7 +25,7 @@ interface TimeHeaderProps {
 export function DepartmentHeader({ name }: DepartmentHeaderProps) {
   return (
     <div className="flex items-center gap-3 py-4 mt-8 first:mt-0">
-      <h3 className="text-base font-bold text-slate-900 dark:text-white uppercase tracking-wide whitespace-nowrap">
+      <h3 className="text-base font-bold text-foreground dark:text-white uppercase tracking-wide whitespace-nowrap">
         {name}
       </h3>
       <div className="flex-1 h-px bg-slate-400 dark:bg-white/50" />
@@ -39,7 +39,7 @@ export function DepartmentHeader({ name }: DepartmentHeaderProps) {
 export function LabelHeader({ name }: LabelHeaderProps) {
   return (
     <div className="flex items-center gap-3 py-3 mt-4 first:mt-0">
-      <span className="text-sm font-semibold text-slate-700 dark:text-white/90 whitespace-nowrap">{name}</span>
+      <span className="text-sm font-semibold text-foreground dark:text-white/90 whitespace-nowrap">{name}</span>
       <div className="flex-1 h-px bg-slate-300 dark:bg-white/40" />
     </div>
   )
@@ -51,7 +51,7 @@ export function LabelHeader({ name }: LabelHeaderProps) {
 export function TimeHeader({ time }: TimeHeaderProps) {
   return (
     <div className="flex items-center gap-2 py-3 mt-2 first:mt-0">
-      <span className="text-xs font-medium text-slate-500 dark:text-white/70 whitespace-nowrap">{time}</span>
+      <span className="text-xs font-medium text-muted-foreground dark:text-white/70 whitespace-nowrap">{time}</span>
       <div className="flex-1 h-px bg-slate-200 dark:bg-white/30" />
     </div>
   )
@@ -68,8 +68,8 @@ interface TimeSectionHeaderProps {
 
 export function TimeSectionHeader({ title, count, variant }: TimeSectionHeaderProps) {
   const colorClasses = {
-    overdue: 'text-red-600 dark:text-red-400',
-    today: 'text-slate-600 dark:text-white/90',
+    overdue: 'text-red-600 dark:text-red-400 dark:text-red-400',
+    today: 'text-muted-foreground dark:text-white/90',
     completed: 'text-slate-400 dark:text-white/60'
   }
 

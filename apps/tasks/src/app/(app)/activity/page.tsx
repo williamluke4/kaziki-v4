@@ -61,14 +61,14 @@ interface FilterOption {
 }
 
 const ACTION_ICONS: Record<string, React.ReactNode> = {
-  task_completed: <CheckCircle className="w-4 h-4 text-green-500" />,
-  task_created: <Plus className="w-4 h-4 text-blue-500" />,
-  task_deleted: <Trash2 className="w-4 h-4 text-red-500" />,
-  routine_created: <Plus className="w-4 h-4 text-blue-500" />,
-  routine_deleted: <Trash2 className="w-4 h-4 text-red-500" />,
+  task_completed: <CheckCircle className="w-4 h-4 text-green-500 dark:text-green-400" />,
+  task_created: <Plus className="w-4 h-4 text-blue-500 dark:text-blue-400" />,
+  task_deleted: <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />,
+  routine_created: <Plus className="w-4 h-4 text-blue-500 dark:text-blue-400" />,
+  routine_deleted: <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />,
   routine_toggled: <ToggleLeft className="w-4 h-4 text-amber-500" />,
   user_invited: <UserPlus className="w-4 h-4 text-purple-500" />,
-  user_joined: <UserPlus className="w-4 h-4 text-green-500" />
+  user_joined: <UserPlus className="w-4 h-4 text-green-500 dark:text-green-400" />
 }
 
 const ACTION_LABELS: Record<string, string> = {

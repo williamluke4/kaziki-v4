@@ -183,7 +183,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
 
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="cursor-pointer text-red-600"
+                className="cursor-pointer text-red-600 dark:text-red-400"
                 onClick={handleLogout}
               >
                 <LogOut className="w-4 h-4 mr-2" />
@@ -236,7 +236,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
               )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="cursor-pointer text-red-600"
+                className="cursor-pointer text-red-600 dark:text-red-400"
                 onClick={handleLogout}
               >
                 <LogOut className="w-4 h-4 mr-2" />

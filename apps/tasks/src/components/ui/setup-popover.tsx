@@ -159,7 +159,7 @@ export function SetupPopover({
 
           <button
             onClick={dismiss}
-            className="absolute top-2 right-2 p-1 hover:bg-blue-500 rounded transition-colors"
+            className="absolute top-2 right-2 p-1 hover:bg-blue-500 dark:hover:bg-blue-600 rounded transition-colors"
             aria-label="Dismiss"
           >
             <X className="w-4 h-4" />

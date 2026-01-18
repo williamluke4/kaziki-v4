@@ -383,7 +383,7 @@ export function MyTasksClient({ user, departments, routines, users }: MyTasksCli
             <p className="text-muted-foreground mb-4">No personal tasks yet.</p>
             {(user.role === 'admin' || user.permissions.canManageTasks) && (
               <p className="text-muted-foreground text-sm mb-4">
-                Visit the <Link href="/tasks" className="text-blue-600 hover:underline">Manage Tasks</Link> area to see tasks for your whole organization or create a personal task.
+                Visit the <Link href="/tasks" className="text-blue-600 dark:text-blue-400 hover:underline">Manage Tasks</Link> area to see tasks for your whole organization or create a personal task.
               </p>
             )}
           </CardContent>
@@ -393,7 +393,7 @@ export function MyTasksClient({ user, departments, routines, users }: MyTasksCli
       {/* Overdue */}
       {actualOverdue.length > 0 && (
         <div>
-          <h2 className="text-sm font-medium text-red-600 mb-3">
+          <h2 className="text-sm font-medium text-red-600 dark:text-red-400 mb-3">
             OVERDUE ({actualOverdue.length})
           </h2>
           <div className="space-y-1">

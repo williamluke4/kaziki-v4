@@ -51,17 +51,17 @@ export function MonthlyCalendarHeatmap({
     }
 
     if (day.isOverloaded) {
-      return 'bg-red-500 text-white'
+      return 'bg-red-500 dark:bg-red-600 text-white'
     }
 
     const intensity = getHeatmapIntensity(day.totalTasks, maxTaskCount)
 
     const colors = [
       'bg-card text-foreground',                    // 0 tasks
-      'bg-blue-500/20 text-foreground',             // low
-      'bg-blue-500/40 text-foreground',             // medium-low
-      'bg-blue-500/60 text-foreground',             // medium-high
-      'bg-blue-500 text-white',                     // high
+      'bg-blue-500/20 dark:bg-blue-600/20 text-foreground',             // low
+      'bg-blue-500/40 dark:bg-blue-600/40 text-foreground',             // medium-low
+      'bg-blue-500/60 dark:bg-blue-600/60 text-foreground',             // medium-high
+      'bg-blue-500 dark:bg-blue-600 text-white',                        // high
     ]
 
     return colors[intensity] || colors[0]
@@ -124,15 +124,15 @@ export function MonthlyCalendarHeatmap({
           <span>0 tasks</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded bg-blue-500/40"></div>
+          <div className="w-4 h-4 rounded bg-blue-500/40 dark:bg-blue-600/40"></div>
           <span>Low</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded bg-blue-500"></div>
+          <div className="w-4 h-4 rounded bg-blue-500 dark:bg-blue-600"></div>
           <span>High</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded bg-red-500"></div>
+          <div className="w-4 h-4 rounded bg-red-500 dark:bg-red-600"></div>
           <span>Overloaded</span>
         </div>
       </div>

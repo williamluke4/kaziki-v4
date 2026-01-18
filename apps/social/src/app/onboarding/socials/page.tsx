@@ -182,11 +182,11 @@ export default function OnboardingStep2() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
+    <div className="min-h-screen bg-background py-12 px-4">
       <div className="max-w-xl mx-auto">
         {/* Progress */}
         <div className="mb-8">
-          <div className="flex items-center justify-between text-sm text-gray-500 mb-2">
+          <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
             <span>Step 2 of 3</span>
             <span>Connect Socials</span>
           </div>
@@ -198,7 +198,7 @@ export default function OnboardingStep2() {
         <Card>
           <CardHeader className="text-center">
             <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Share2 className="w-6 h-6 text-purple-600" />
+              <Share2 className="w-6 h-6 text-purple-600 dark:text-purple-400" />
             </div>
             <CardTitle>Connect your social accounts</CardTitle>
             <CardDescription>
@@ -208,7 +208,7 @@ export default function OnboardingStep2() {
           <CardContent className="space-y-4">
             {isFetching ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+                <Loader2 className="w-6 h-6 animate-spin text-blue-600 dark:text-blue-400" />
               </div>
             ) : (
               <>
@@ -234,7 +234,7 @@ export default function OnboardingStep2() {
                           <div>
                             <p className="font-medium text-sm">{platform.name}</p>
                             {connected && connectedAccount && (
-                              <p className="text-xs text-green-600 flex items-center gap-1">
+                              <p className="text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
                                 <Check className="w-3 h-3" />
                                 @{connectedAccount.username}
                               </p>
@@ -242,7 +242,7 @@ export default function OnboardingStep2() {
                           </div>
                         </div>
                         {connected ? (
-                          <span className="text-sm text-green-600 flex items-center gap-1">
+                          <span className="text-sm text-green-600 dark:text-green-400 flex items-center gap-1">
                             <Check className="w-4 h-4" />
                             Connected
                           </span>
@@ -269,7 +269,7 @@ export default function OnboardingStep2() {
                 </div>
 
                 {accounts.length === 0 && (
-                  <p className="text-sm text-gray-500 text-center">
+                  <p className="text-sm text-muted-foreground text-center">
                     You can skip this step and connect accounts later in Settings.
                   </p>
                 )}

@@ -130,10 +130,10 @@ export default function SignupPage() {
   // Choose mode - two options
   if (signupMode === "choose") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <Link href="/" className="text-2xl font-bold text-gray-900 mb-2 block">
+            <Link href="/" className="text-2xl font-bold text-foreground mb-2 block">
               Kaziki<span className="text-blue-600">Social</span>
             </Link>
             <div className="mt-2 p-3 bg-green-50 rounded-lg border border-green-200">
@@ -169,7 +169,7 @@ export default function SignupPage() {
             </Button>
 
             <div className="text-center text-sm">
-              <span className="text-gray-600">Already have an account? </span>
+              <span className="text-muted-foreground">Already have an account? </span>
               <Link href="/login" className="text-blue-600 hover:underline font-medium">
                 Sign in
               </Link>
@@ -183,10 +183,10 @@ export default function SignupPage() {
   // Tasks login mode
   if (signupMode === "tasks") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <Link href="/" className="text-2xl font-bold text-gray-900 mb-2 block">
+            <Link href="/" className="text-2xl font-bold text-foreground mb-2 block">
               Kaziki<span className="text-blue-600">Social</span>
             </Link>
             <CardTitle>Sign in with Kaziki Tasks</CardTitle>
@@ -243,10 +243,10 @@ export default function SignupPage() {
 
   // Email signup mode
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <Link href="/" className="text-2xl font-bold text-gray-900 mb-2 block">
+          <Link href="/" className="text-2xl font-bold text-foreground mb-2 block">
             Kaziki<span className="text-blue-600">Social</span>
           </Link>
           <CardTitle>Create your account</CardTitle>

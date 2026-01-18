@@ -55,13 +55,13 @@ export function DemoTaskItem({
       <Card className="opacity-60">
         <CardContent className="py-2.5 px-3 flex items-center gap-2">
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-slate-500">{name}</p>
-            <p className="text-[10px] text-green-600">Completed by {completedBy} · {completedAt}</p>
+            <p className="text-sm font-medium text-muted-foreground">{name}</p>
+            <p className="text-[10px] text-green-600 dark:text-green-400">Completed by {completedBy} · {completedAt}</p>
           </div>
           {/* Green filled circle on right */}
           <button
             onClick={handleClick}
-            className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-green-500 text-white"
+            className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-green-500 dark:bg-green-600 text-white"
           >
             <Check className="w-3.5 h-3.5" />
           </button>
@@ -76,16 +76,16 @@ export function DemoTaskItem({
       <CardContent className="py-2.5 px-3 flex items-center gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            <p className="text-sm font-medium text-slate-900">{name}</p>
+            <p className="text-sm font-medium text-foreground">{name}</p>
             {isOverdue && (
               <Badge variant="destructive" className="text-[9px] px-1 py-0 h-4">Overdue</Badge>
             )}
           </div>
           {description && (
-            <p className="text-[10px] text-slate-500 truncate">{description}</p>
+            <p className="text-[10px] text-muted-foreground truncate">{description}</p>
           )}
           {secondaryText && (
-            <p className="text-[10px] text-slate-500">{secondaryText}</p>
+            <p className="text-[10px] text-muted-foreground">{secondaryText}</p>
           )}
         </div>
         {/* Complete button on right - green outline circle */}
@@ -94,8 +94,8 @@ export function DemoTaskItem({
           disabled={isAnimating}
           className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
             isAnimating
-              ? 'border-2 border-green-500 text-green-500'
-              : 'border-2 border-green-500 hover:bg-green-500 hover:text-white text-green-500'
+              ? 'border-2 border-green-500 text-green-500 dark:text-green-400'
+              : 'border-2 border-green-500 hover:bg-green-500 hover:text-white text-green-500 dark:text-green-400'
           }`}
         >
           {isAnimating ? (

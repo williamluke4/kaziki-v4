@@ -45,7 +45,7 @@ export default function AdminDashboard() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -54,7 +54,7 @@ export default function AdminDashboard() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-        <p className="text-gray-500">Overview of Kaziki Social</p>
+        <p className="text-muted-foreground">Overview of Kaziki Social</p>
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -67,7 +67,7 @@ export default function AdminDashboard() {
             <CardTitle className="text-3xl">{stats.totalUsers}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               {stats.activeUsers} active this month
             </p>
           </CardContent>
@@ -82,7 +82,7 @@ export default function AdminDashboard() {
             <CardTitle className="text-3xl">{stats.totalPosts}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-gray-500">{stats.postsToday} today</p>
+            <p className="text-sm text-muted-foreground">{stats.postsToday} today</p>
           </CardContent>
         </Card>
 
@@ -95,7 +95,7 @@ export default function AdminDashboard() {
             <CardTitle className="text-3xl">${stats.revenue.toFixed(2)}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-gray-500">From post credits</p>
+            <p className="text-sm text-muted-foreground">From post credits</p>
           </CardContent>
         </Card>
 
@@ -108,7 +108,7 @@ export default function AdminDashboard() {
             <CardTitle className="text-3xl">${stats.apiCosts.toFixed(2)}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-green-600">
+            <p className="text-sm text-green-600 dark:text-green-400">
               Margin: ${(stats.revenue - stats.apiCosts).toFixed(2)}
             </p>
           </CardContent>
@@ -122,7 +122,7 @@ export default function AdminDashboard() {
           <CardDescription>Latest posts and user signups</CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-center text-gray-500 py-8">Activity feed coming soon</p>
+          <p className="text-center text-muted-foreground py-8">Activity feed coming soon</p>
         </CardContent>
       </Card>
     </div>

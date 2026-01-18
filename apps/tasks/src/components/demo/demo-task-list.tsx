@@ -51,16 +51,16 @@ export function DemoTaskList() {
       {/* Welcome */}
       <div>
         <h1 className="text-base font-bold">
-          <span className="text-gray-900">Hi </span>
-          <span className="text-blue-600">Mary</span>
+          <span className="text-foreground">Hi </span>
+          <span className="text-blue-600 dark:text-blue-400">Mary</span>
         </h1>
-        <p className="text-xs text-slate-500">Here&apos;s what needs doing today</p>
+        <p className="text-xs text-muted-foreground">Here&apos;s what needs doing today</p>
       </div>
 
       {/* Overdue Section */}
       {overdueTasks.length > 0 && (
         <div>
-          <h2 className="text-[10px] font-medium text-red-600 mb-1.5 uppercase tracking-wide">Overdue ({overdueTasks.length})</h2>
+          <h2 className="text-[10px] font-medium text-red-600 dark:text-red-400 mb-1.5 uppercase tracking-wide">Overdue ({overdueTasks.length})</h2>
           <div className="space-y-1.5">
             {overdueTasks.map((task) => (
               <DemoTaskItem
@@ -82,7 +82,7 @@ export function DemoTaskList() {
       {/* Pending Tasks - Grouped by Label */}
       {orderedLabels.map((label) => (
         <div key={label.id}>
-          <h2 className="text-[10px] font-medium text-slate-600 mb-1.5 uppercase tracking-wide">
+          <h2 className="text-[10px] font-medium text-muted-foreground mb-1.5 uppercase tracking-wide">
             {label.name} ({pendingByLabel[label.id].length})
           </h2>
           <div className="space-y-1.5">

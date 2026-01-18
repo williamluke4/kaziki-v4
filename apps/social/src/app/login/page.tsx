@@ -35,7 +35,7 @@ export default function LoginPage() {
   // Show loading while checking session
   if (status === "loading") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
       </div>
     );
@@ -44,7 +44,7 @@ export default function LoginPage() {
   // If authenticated, don't render the form (redirect is happening)
   if (status === "authenticated") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
       </div>
     );
@@ -118,10 +118,10 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <Link href="/" className="text-2xl font-bold text-gray-900 mb-2 block">
+          <Link href="/" className="text-2xl font-bold text-foreground mb-2 block">
             Kaziki<span className="text-blue-600">Social</span>
           </Link>
           <CardTitle>Welcome back</CardTitle>
@@ -225,7 +225,7 @@ export default function LoginPage() {
           )}
 
           <div className="mt-6 text-center text-sm">
-            <span className="text-gray-600">Don&apos;t have an account? </span>
+            <span className="text-muted-foreground">Don&apos;t have an account? </span>
             <Link href="/signup" className="text-blue-600 hover:underline font-medium">
               Sign up
             </Link>

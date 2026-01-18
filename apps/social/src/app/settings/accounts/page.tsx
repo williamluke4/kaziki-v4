@@ -233,7 +233,7 @@ export default function AccountsSettingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600 dark:text-blue-400" />
       </div>
     );
   }
@@ -243,7 +243,7 @@ export default function AccountsSettingsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Connected Accounts</h1>
-          <p className="text-gray-500">Manage social media connections for your brand profiles</p>
+          <p className="text-muted-foreground">Manage social media connections for your brand profiles</p>
         </div>
       </div>
 
@@ -293,12 +293,12 @@ export default function AccountsSettingsPage() {
                     <div>
                       <p className="font-medium">{platform.name}</p>
                       {connected && connectedAccount ? (
-                        <p className="text-sm text-green-600 flex items-center gap-1">
+                        <p className="text-sm text-green-600 dark:text-green-400 flex items-center gap-1">
                           <Check className="w-3 h-3" />
                           Connected as @{connectedAccount.username}
                         </p>
                       ) : (
-                        <p className="text-sm text-gray-500">Not connected</p>
+                        <p className="text-sm text-muted-foreground">Not connected</p>
                       )}
                     </div>
                   </div>
@@ -310,7 +310,7 @@ export default function AccountsSettingsPage() {
                         size="sm"
                         onClick={() => connectedAccount && disconnectAccount(connectedAccount.id)}
                         disabled={isDisconnecting}
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        className="text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50"
                       >
                         {isDisconnecting ? (
                           <Loader2 className="w-4 h-4 animate-spin" />

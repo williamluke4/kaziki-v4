@@ -253,7 +253,7 @@ export default function BrandSettingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -264,7 +264,7 @@ export default function BrandSettingsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Brand Profiles</h1>
-          <p className="text-gray-500">
+          <p className="text-muted-foreground">
             Manage your brand profiles ({profiles.length} of {maxProfiles})
           </p>
         </div>
@@ -300,8 +300,8 @@ export default function BrandSettingsPage() {
             <CardContent className="pt-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                    <Building2 className="w-5 h-5 text-gray-500" />
+                  <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                    <Building2 className="w-5 h-5 text-muted-foreground" />
                   </div>
                   <div>
                     <p className="font-medium flex items-center gap-2">
@@ -310,13 +310,13 @@ export default function BrandSettingsPage() {
                         <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                       )}
                     </p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                       {profile.industry || "No industry set"}
                     </p>
                   </div>
                 </div>
               </div>
-              <div className="mt-3 flex items-center gap-4 text-sm text-gray-500">
+              <div className="mt-3 flex items-center gap-4 text-sm text-muted-foreground">
                 <span>{profile._count?.connectedAccounts || 0} accounts</span>
                 <span>{profile._count?.posts || 0} posts</span>
               </div>
@@ -330,7 +330,7 @@ export default function BrandSettingsPage() {
             className="cursor-pointer border-dashed hover:border-gray-400 transition-all"
             onClick={() => setShowNewProfileDialog(true)}
           >
-            <CardContent className="pt-4 flex flex-col items-center justify-center h-full min-h-[100px] text-gray-500">
+            <CardContent className="pt-4 flex flex-col items-center justify-center h-full min-h-[100px] text-muted-foreground">
               <Plus className="w-8 h-8 mb-2" />
               <p>Add Profile</p>
             </CardContent>
@@ -399,7 +399,7 @@ export default function BrandSettingsPage() {
                         onChange={(e) => updateProfile({ name: e.target.value })}
                         placeholder="e.g., My Coffee Shop"
                       />
-                      <p className="text-xs text-gray-500">Internal name to identify this profile</p>
+                      <p className="text-xs text-muted-foreground">Internal name to identify this profile</p>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="businessName">Business Name</Label>
@@ -409,7 +409,7 @@ export default function BrandSettingsPage() {
                         onChange={(e) => updateProfile({ businessName: e.target.value })}
                         placeholder="e.g., The Coffee House"
                       />
-                      <p className="text-xs text-gray-500">Public name used in posts</p>
+                      <p className="text-xs text-muted-foreground">Public name used in posts</p>
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -503,7 +503,7 @@ export default function BrandSettingsPage() {
                           onClick={() => updateProfile({ primaryTone: tone.id })}
                         >
                           <p className="font-medium">{tone.name}</p>
-                          <p className="text-sm text-gray-500 mt-1">{tone.desc}</p>
+                          <p className="text-sm text-muted-foreground mt-1">{tone.desc}</p>
                         </div>
                       ))}
                     </div>
@@ -552,7 +552,7 @@ export default function BrandSettingsPage() {
                       {selectedProfile.brandColors.map((color, index) => (
                         <div
                           key={index}
-                          className="flex items-center gap-2 bg-gray-100 rounded px-2 py-1"
+                          className="flex items-center gap-2 bg-muted rounded px-2 py-1"
                         >
                           <div
                             className="w-4 h-4 rounded"
@@ -725,7 +725,7 @@ export default function BrandSettingsPage() {
                   }
                 }}
               />
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 Give this profile a name to help you identify it.
               </p>
             </div>
@@ -749,7 +749,7 @@ export default function BrandSettingsPage() {
             <AlertDialogDescription>
               Are you sure you want to delete &quot;{deleteDialogProfile?.name || deleteDialogProfile?.businessName}&quot;?
               {(deleteDialogProfile?._count?.posts || 0) > 0 && (
-                <span className="block mt-2 text-red-600">
+                <span className="block mt-2 text-red-600 dark:text-red-400">
                   Warning: This profile has {deleteDialogProfile?._count?.posts} posts associated with it.
                 </span>
               )}

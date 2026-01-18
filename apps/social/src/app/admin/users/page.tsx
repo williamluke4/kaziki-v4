@@ -61,7 +61,7 @@ export default function AdminUsersPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -70,7 +70,7 @@ export default function AdminUsersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">User Management</h1>
-        <p className="text-gray-500">View and manage all users</p>
+        <p className="text-muted-foreground">View and manage all users</p>
       </div>
 
       {/* Stats */}
@@ -110,7 +110,7 @@ export default function AdminUsersPage() {
         <CardContent>
           <div className="mb-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Search by email or name..."
                 value={searchQuery}
@@ -135,7 +135,7 @@ export default function AdminUsersPage() {
               <TableBody>
                 {filteredUsers.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                       {searchQuery ? "No users match your search" : "No users found"}
                     </TableCell>
                   </TableRow>
@@ -144,12 +144,12 @@ export default function AdminUsersPage() {
                     <TableRow key={user.id}>
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
-                            <User className="w-4 h-4 text-gray-500" />
+                          <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
+                            <User className="w-4 h-4 text-muted-foreground" />
                           </div>
                           <div>
                             <p className="font-medium">{user.name || "No name"}</p>
-                            <p className="text-sm text-gray-500">{user.email}</p>
+                            <p className="text-sm text-muted-foreground">{user.email}</p>
                           </div>
                         </div>
                       </TableCell>
@@ -162,7 +162,7 @@ export default function AdminUsersPage() {
                             {user.role}
                           </Badge>
                           {!user.onboardingComplete && (
-                            <Badge variant="outline" className="w-fit text-amber-600 border-amber-300">
+                            <Badge variant="outline" className="w-fit text-amber-600 dark:text-amber-400 border-amber-300">
                               Onboarding incomplete
                             </Badge>
                           )}
@@ -170,13 +170,13 @@ export default function AdminUsersPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
-                          <CreditCard className="w-4 h-4 text-gray-400" />
+                          <CreditCard className="w-4 h-4 text-muted-foreground" />
                           <span>${user.creditBalance.toFixed(2)}</span>
                         </div>
                       </TableCell>
                       <TableCell>{user._count.posts}</TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-1 text-sm text-gray-500">
+                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
                           <Calendar className="w-3 h-3" />
                           {new Date(user.createdAt).toLocaleDateString()}
                         </div>

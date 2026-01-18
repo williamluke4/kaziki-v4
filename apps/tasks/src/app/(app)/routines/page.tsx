@@ -124,7 +124,7 @@ export default function RoutinesPage() {
   }
 
   if (isLoading) {
-    return <div className="text-center py-12 text-slate-500">Loading...</div>
+    return <div className="text-center py-12 text-muted-foreground">Loading...</div>
   }
 
   return (
@@ -132,7 +132,7 @@ export default function RoutinesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-foreground">Routines</h1>
-          <p className="text-slate-500">Manage your task routines</p>
+          <p className="text-muted-foreground">Manage your task routines</p>
         </div>
         <SetupPopover
           id="routines-intro"
@@ -162,7 +162,7 @@ export default function RoutinesPage() {
                   className="mt-1"
                 />
               </div>
-              {error && <p className="text-red-500 text-sm">{error}</p>}
+              {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                   Cancel
@@ -180,7 +180,7 @@ export default function RoutinesPage() {
       {routines.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-slate-500 mb-4">
+            <p className="text-muted-foreground mb-4">
               No routines yet. Routines are groups of tasks that you can switch on and off.
             </p>
             <Button onClick={() => setDialogOpen(true)}>
@@ -198,7 +198,7 @@ export default function RoutinesPage() {
                     <CardTitle className="text-lg">{routine.name}</CardTitle>
                     {routine.isSystemLocked && (
                       <span title="System routine">
-                        <Lock className="w-3 h-3 text-slate-400" />
+                        <Lock className="w-3 h-3 text-muted-foreground" />
                       </span>
                     )}
                   </div>
@@ -210,7 +210,7 @@ export default function RoutinesPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-slate-500 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   {routine.taskCount} task{routine.taskCount !== 1 ? 's' : ''}
                 </p>
                 <div className="flex items-center gap-2">
@@ -223,7 +223,7 @@ export default function RoutinesPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                      className="text-red-500 dark:text-red-400 hover:text-red-700 hover:bg-red-50"
                       onClick={() => handleDelete(routine.id)}
                       title="Delete routine"
                     >

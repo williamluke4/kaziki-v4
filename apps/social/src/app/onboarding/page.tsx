@@ -68,11 +68,11 @@ export default function OnboardingStep1() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
+    <div className="min-h-screen bg-background py-12 px-4">
       <div className="max-w-xl mx-auto">
         {/* Progress */}
         <div className="mb-8">
-          <div className="flex items-center justify-between text-sm text-gray-500 mb-2">
+          <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
             <span>Step 1 of 3</span>
             <span>Business Basics</span>
           </div>
@@ -84,7 +84,7 @@ export default function OnboardingStep1() {
         <Card>
           <CardHeader className="text-center">
             <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Building2 className="w-6 h-6 text-blue-600" />
+              <Building2 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
             </div>
             <CardTitle>Tell us about your business</CardTitle>
             <CardDescription>

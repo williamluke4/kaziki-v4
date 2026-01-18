@@ -462,7 +462,7 @@ export function TaskEditModal({
 
             {/* Optional fields section */}
             <div className="space-y-3 pt-2 border-t">
-              <p className="text-sm font-medium text-slate-600">Optional:</p>
+              <p className="text-sm font-medium text-muted-foreground">Optional:</p>
 
               {/* Label toggle - only available for department assignments */}
               {assignedToType === 'department' && (
@@ -516,7 +516,7 @@ export function TaskEditModal({
                             <button
                               type="button"
                               onClick={() => removeTime(index)}
-                              className="text-slate-400 hover:text-slate-600 p-1"
+                              className="text-slate-400 hover:text-muted-foreground p-1"
                             >
                               <X className="w-4 h-4" />
                             </button>
@@ -551,7 +551,7 @@ export function TaskEditModal({
               </div>
             </div>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
           </div>
 
           <DialogFooter className="flex-col sm:flex-row gap-2 mt-4">

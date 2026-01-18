@@ -71,7 +71,7 @@ export function InlineCreateLabel({
         <DialogHeader>
           <DialogTitle>New Label</DialogTitle>
         </DialogHeader>
-        <p className="text-sm text-slate-500 -mt-2">
+        <p className="text-sm text-muted-foreground -mt-2">
           For department: {departmentName}
         </p>
         <form onSubmit={handleCreate} className="space-y-4">
@@ -87,7 +87,7 @@ export function InlineCreateLabel({
             />
           </div>
 
-          {error && <p className="text-red-500 text-sm">{error}</p>}
+          {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

@@ -8,7 +8,7 @@ export function PhoneFrame({ children }: PhoneFrameProps) {
       {/* Outer bezel - dark gray */}
       <div className="bg-gray-800 rounded-[2rem] p-2 shadow-2xl">
         {/* Inner screen area */}
-        <div className="bg-white rounded-[1.5rem] overflow-hidden">
+        <div className="bg-card rounded-[1.5rem] overflow-hidden">
           {/* Screen content */}
           <div className="h-[680px] w-[320px] overflow-hidden flex flex-col">
             {children}

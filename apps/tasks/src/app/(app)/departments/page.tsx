@@ -198,7 +198,7 @@ export default function DepartmentsPage() {
   }
 
   if (isLoading) {
-    return <div className="text-center py-12 text-slate-500">Loading...</div>
+    return <div className="text-center py-12 text-muted-foreground">Loading...</div>
   }
 
   return (
@@ -206,7 +206,7 @@ export default function DepartmentsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-foreground">Departments</h1>
-          <p className="text-slate-500">Organize your team into departments</p>
+          <p className="text-muted-foreground">Organize your team into departments</p>
         </div>
         <SetupPopover
           id="departments-intro"
@@ -236,7 +236,7 @@ export default function DepartmentsPage() {
                   className="mt-1"
                 />
               </div>
-              {error && <p className="text-red-500 text-sm">{error}</p>}
+              {error && <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>}
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                   Cancel
@@ -254,7 +254,7 @@ export default function DepartmentsPage() {
       {departments.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-slate-500 mb-4">
+            <p className="text-muted-foreground mb-4">
               No departments yet. Departments are teams or areas of responsibility.
             </p>
             <Button onClick={() => setDialogOpen(true)}>
@@ -275,7 +275,7 @@ export default function DepartmentsPage() {
                   {/* Department header */}
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-700">{dept.name}</span>
+                      <span className="text-sm font-semibold text-foreground">{dept.name}</span>
                       {dept.isSystemLocked && (
                         <span title="System department">
                           <Lock className="w-3 h-3 text-slate-400" />
@@ -298,7 +298,7 @@ export default function DepartmentsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                          className="text-red-500 dark:text-red-400 hover:text-red-700 hover:bg-red-50"
                           onClick={() => handleDelete(dept.id)}
                           title="Delete department"
                         >
@@ -364,7 +364,7 @@ export default function DepartmentsPage() {
               <div>
                 <Label className="text-sm font-medium">Labels</Label>
                 {selectedDeptForLabels?.labels.length === 0 ? (
-                  <p className="text-sm text-slate-500 mt-2">No labels yet</p>
+                  <p className="text-sm text-muted-foreground mt-2">No labels yet</p>
                 ) : (
                   <div className="flex flex-wrap gap-2 mt-2">
                     {selectedDeptForLabels?.labels.map(label => (
@@ -372,7 +372,7 @@ export default function DepartmentsPage() {
                         {label.name}
                         <button
                           onClick={() => handleDeleteLabel(label.id)}
-                          className="ml-2 text-red-500 hover:text-red-700"
+                          className="ml-2 text-red-500 dark:text-red-400 hover:text-red-700"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -398,7 +398,7 @@ export default function DepartmentsPage() {
                     </Button>
                   </div>
                 </div>
-                {labelError && <p className="text-red-500 text-sm">{labelError}</p>}
+                {labelError && <p className="text-red-500 dark:text-red-400 text-sm">{labelError}</p>}
               </form>
 
               <div className="flex justify-end">
