@@ -45,7 +45,6 @@ export function PWAUpdateNotifier() {
       };
 
       wb.addEventListener('waiting', promptNewVersionAvailable);
-      wb.addEventListener('externalwaiting', promptNewVersionAvailable);
 
       // Register the service worker after event listeners have been added.
       wb.register();
