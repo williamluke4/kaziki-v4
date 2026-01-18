@@ -101,9 +101,9 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
+    <div className="min-h-screen bg-gradient-to-b from-background to-secondary">
       {/* Header - matching Social's nav style */}
-      <header className="border-b bg-white sticky top-0 z-50">
+      <header className="border-b bg-background sticky top-0 z-50">
         <div className="container mx-auto px-4 h-16 flex items-center">
           {/* Left section - hamburger menu */}
           <div className="flex-1 flex justify-start">
@@ -117,28 +117,28 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
               {/* Admin sees Dashboard first */}
               {isAdmin && (
                 <DropdownMenuItem asChild>
-                  <Link href="/dashboard" className={`cursor-pointer ${pathname === '/dashboard' ? 'bg-slate-100' : ''}`}>
+                  <Link href="/dashboard" className={`cursor-pointer ${pathname === '/dashboard' ? 'bg-muted' : ''}`}>
                     {navIcons['/dashboard']}
                     Dashboard
                   </Link>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem asChild>
-                <Link href="/my-tasks" className={`cursor-pointer ${pathname === '/my-tasks' ? 'bg-slate-100' : ''}`}>
+                <Link href="/my-tasks" className={`cursor-pointer ${pathname === '/my-tasks' ? 'bg-muted' : ''}`}>
                   {navIcons['/my-tasks']}
                   My Tasks
                 </Link>
               </DropdownMenuItem>
               {isAdmin && (
                 <DropdownMenuItem asChild>
-                  <Link href="/tasks" className={`cursor-pointer ${pathname === '/tasks' ? 'bg-slate-100' : ''}`}>
+                  <Link href="/tasks" className={`cursor-pointer ${pathname === '/tasks' ? 'bg-muted' : ''}`}>
                     {navIcons['/tasks']}
                     Manage Tasks
                   </Link>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem asChild>
-                <Link href="/calendar" className={`cursor-pointer ${pathname === '/calendar' ? 'bg-slate-100' : ''}`}>
+                <Link href="/calendar" className={`cursor-pointer ${pathname === '/calendar' ? 'bg-muted' : ''}`}>
                   {navIcons['/calendar']}
                   Calendar
                 </Link>
@@ -149,31 +149,31 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href="/routines" className={`cursor-pointer ${pathname === '/routines' ? 'bg-slate-100' : ''}`}>
+                    <Link href="/routines" className={`cursor-pointer ${pathname === '/routines' ? 'bg-muted' : ''}`}>
                       {navIcons['/routines']}
                       Routines
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/team" className={`cursor-pointer ${pathname === '/team' ? 'bg-slate-100' : ''}`}>
+                    <Link href="/team" className={`cursor-pointer ${pathname === '/team' ? 'bg-muted' : ''}`}>
                       {navIcons['/team']}
                       Team
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/departments" className={`cursor-pointer ${pathname === '/departments' ? 'bg-slate-100' : ''}`}>
+                    <Link href="/departments" className={`cursor-pointer ${pathname === '/departments' ? 'bg-muted' : ''}`}>
                       {navIcons['/departments']}
                       Departments
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/activity" className={`cursor-pointer ${pathname === '/activity' ? 'bg-slate-100' : ''}`}>
+                    <Link href="/activity" className={`cursor-pointer ${pathname === '/activity' ? 'bg-muted' : ''}`}>
                       {navIcons['/activity']}
                       Activity
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/settings" className={`cursor-pointer ${pathname === '/settings' ? 'bg-slate-100' : ''}`}>
+                    <Link href="/settings" className={`cursor-pointer ${pathname === '/settings' ? 'bg-muted' : ''}`}>
                       {navIcons['/settings']}
                       Settings
                     </Link>
@@ -194,10 +194,10 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
           </div>
 
           {/* Center section - Logo */}
-          <Link href={isAdmin ? '/dashboard' : '/my-tasks'} className="flex items-center gap-2 text-xl font-bold text-gray-900">
+          <Link href={isAdmin ? '/dashboard' : '/my-tasks'} className="flex items-center gap-2 text-xl font-bold text-foreground">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-tasks.svg" alt="" className="w-6 h-6" />
-            <span>Kaziki<span className="text-blue-600">Tasks</span></span>
+            <span>Kaziki<span className="text-primary">Tasks</span></span>
           </Link>
 
           {/* Right section - Account dropdown */}
@@ -205,8 +205,8 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full">
-                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
-                  <span className="text-sm font-medium text-blue-600">
+                <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                  <span className="text-sm font-medium text-primary">
                     {user.name.charAt(0).toUpperCase()}
                   </span>
                 </div>
@@ -215,7 +215,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
             <DropdownMenuContent align="end" className="w-56">
               <div className="px-2 py-1.5">
                 <p className="text-sm font-medium">{organisation.name}</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted-foreground">
                   {user.name} · {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                 </p>
               </div>
@@ -223,7 +223,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                 <>
                   <DropdownMenuSeparator />
                   <div className="px-2 py-1.5">
-                    <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Switch App</p>
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Switch App</p>
                   </div>
                   <DropdownMenuItem asChild>
                     <a href="/api/auth/switch-to-social" className="cursor-pointer flex items-center">
