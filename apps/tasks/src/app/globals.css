@@ -42,22 +42,22 @@
     /* Deep Ocean Blue Dark Theme */
     --background: 222 47% 7%;
     --foreground: 0 0% 98%;
-    --card: 222 40% 18%;
+    --card: 222 30% 18%;
     --card-foreground: 0 0% 98%;
-    --popover: 222 40% 18%;
+    --popover: 222 30% 18%;
     --popover-foreground: 0 0% 98%;
     --primary: 0 0% 100%;
     --primary-foreground: 222 47% 8%;
-    --secondary: 222 40% 18%;
+    --secondary: 222 30% 18%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 222 40% 18%;
+    --muted: 222 30% 18%;
     --muted-foreground: 215 20% 65%;
     --accent: 222 60% 55%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 50%;
     --destructive-foreground: 0 0% 98%;
     --border: 222 30% 25%;
-    --input: 222 40% 18%;
+    --input: 222 30% 18%;
     --ring: 222 60% 55%;
     --chart-1: 210 100% 60%;
     --chart-2: 180 70% 45%;

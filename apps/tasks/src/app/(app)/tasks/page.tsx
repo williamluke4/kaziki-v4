@@ -49,7 +49,7 @@ import { BatchEditModal } from '@/components/batch-edit-modal'
 import { DepartmentHeader, LabelHeader, TimeHeader } from '@/components/section-header'
 import { groupTasksByDepartmentAndLabel, TaskWithGroupingInfo } from '@/lib/task-grouping'
 import { Switch } from '@/components/ui/switch'
-import { Clock, ChevronDown, X, Check, Eye, Loader2, Plus, ToggleLeft, ListChecks } from 'lucide-react'
+import { Clock, ChevronDown, X, Check, Eye, Loader2, Plus, ToggleLeft, ListChecks, Settings } from 'lucide-react'
 import { format, isToday } from 'date-fns'
 import { toast } from 'sonner'
 
@@ -779,57 +779,106 @@ export default function TasksPage() {
           <p className="text-muted-foreground">Create and manage recurring tasks</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {/* Impersonation dropdown - only for admins */}
-          {currentUser?.role === 'admin' && users.length > 1 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  <Eye className="w-4 h-4" />
-                  <span className="hidden sm:inline ml-2">Impersonate</span>
-                  <ChevronDown className="w-4 h-4 ml-1" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {users
-                  .filter(u => u.id !== currentUser.id)
-                  .map(u => (
-                    <DropdownMenuItem
-                      key={u.id}
-                      onClick={() => setViewingAsUserId(u.id)}
-                    >
-                      {u.name}
-                    </DropdownMenuItem>
-                  ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-
-          {/* Batch Edit button - only when tasks exist, user can manage, and not impersonating */}
-          {canManageTasks && filteredTasks.length > 0 && !viewingAsUserId && (
-            <Button
-              variant={batchEditMode ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => {
-                setBatchEditMode(!batchEditMode)
-                if (batchEditMode) setSelectedTaskIds([])
-              }}
-            >
-              <ListChecks className="h-4 w-4" />
-              <span className="hidden sm:inline ml-2">
-                {batchEditMode ? 'Cancel' : 'Batch Edit'}
-              </span>
-            </Button>
-          )}
-
-          {/* Toggle Routines button - hide when impersonating */}
+          {/* Mobile: Settings menu with all controls */}
           {!viewingAsUserId && (
-            <Button variant="outline" size="sm" onClick={() => setToggleRoutinesOpen(true)}>
-              <ToggleLeft className="h-4 w-4" />
-              <span className="hidden sm:inline ml-2">Toggle Routines</span>
-            </Button>
+            <div className="sm:hidden">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <Settings className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  {currentUser?.role === 'admin' && users.length > 1 && (
+                    <>
+                      <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Impersonate</div>
+                      {users
+                        .filter(u => u.id !== currentUser.id)
+                        .map(u => (
+                          <DropdownMenuItem
+                            key={u.id}
+                            onClick={() => setViewingAsUserId(u.id)}
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            {u.name}
+                          </DropdownMenuItem>
+                        ))}
+                      <div className="h-px bg-border my-1" />
+                    </>
+                  )}
+                  {canManageTasks && filteredTasks.length > 0 && (
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setBatchEditMode(!batchEditMode)
+                        if (batchEditMode) setSelectedTaskIds([])
+                      }}
+                    >
+                      <ListChecks className="w-4 h-4 mr-2" />
+                      {batchEditMode ? 'Cancel Batch Edit' : 'Batch Edit'}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={() => setToggleRoutinesOpen(true)}>
+                    <ToggleLeft className="w-4 h-4 mr-2" />
+                    Toggle Routines
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           )}
 
-          {/* Add Task button - hide when impersonating */}
+          {/* Desktop: Individual buttons */}
+          {currentUser?.role === 'admin' && users.length > 1 && !viewingAsUserId && (
+            <div className="hidden sm:block">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <Eye className="w-4 h-4 mr-2" />
+                    Impersonate
+                    <ChevronDown className="w-4 h-4 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {users
+                    .filter(u => u.id !== currentUser.id)
+                    .map(u => (
+                      <DropdownMenuItem
+                        key={u.id}
+                        onClick={() => setViewingAsUserId(u.id)}
+                      >
+                        {u.name}
+                      </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
+
+          {canManageTasks && filteredTasks.length > 0 && !viewingAsUserId && (
+            <div className="hidden sm:block">
+              <Button
+                variant={batchEditMode ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => {
+                  setBatchEditMode(!batchEditMode)
+                  if (batchEditMode) setSelectedTaskIds([])
+                }}
+              >
+                <ListChecks className="h-4 w-4 mr-2" />
+                {batchEditMode ? 'Cancel' : 'Batch Edit'}
+              </Button>
+            </div>
+          )}
+
+          {!viewingAsUserId && (
+            <div className="hidden sm:block">
+              <Button variant="outline" size="sm" onClick={() => setToggleRoutinesOpen(true)}>
+                <ToggleLeft className="h-4 w-4 mr-2" />
+                Toggle Routines
+              </Button>
+            </div>
+          )}
+
+          {/* Add Task button - hide when impersonating, always show text */}
           {!viewingAsUserId && (
           <Dialog open={dialogOpen} onOpenChange={(open) => {
             setDialogOpen(open)
@@ -837,8 +886,8 @@ export default function TasksPage() {
           }}>
             <DialogTrigger asChild>
               <Button size="sm" disabled={routines.length === 0 || departments.length === 0}>
-                <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline ml-2">Add Task</span>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Task
               </Button>
             </DialogTrigger>
           <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
