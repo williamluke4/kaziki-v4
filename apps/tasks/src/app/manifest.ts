@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Kaziki gives hospitality teams and facilities managers a simple way to assign recurring tasks, track who did what, and switch between operational modes.',
     start_url: '/dashboard',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#2563eb',
+    background_color: 'hsl(222, 47%, 7%)',
+    theme_color: 'hsl(222, 47%, 7%)',
     icons: [
       {
         src: '/icon-192',

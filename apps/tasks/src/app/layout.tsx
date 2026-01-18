@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
+import { PWAUpdateNotifier } from "@/components/pwa-update-notifier";
 import "./globals.css";
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#2563eb',
+  themeColor: 'hsl(222, 47%, 7%)',
 };
 
 const geistSans = localFont({
@@ -58,6 +60,8 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
+          <Toaster />
+          <PWAUpdateNotifier />
         </ThemeProvider>
       </body>
     </html>
