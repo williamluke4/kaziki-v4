@@ -584,7 +584,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                 className="h-7 px-2 gap-1"
               >
                 <BarChart3 className="w-3.5 h-3.5" />
-                <span className="hidden xs:inline">Week</span>
+                <span className="hidden sm:inline">Week</span>
               </Button>
               <Button
                 variant={viewMode === 'monthly' ? 'default' : 'ghost'}
@@ -593,7 +593,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                 className="h-7 px-2 gap-1"
               >
                 <Calendar className="w-3.5 h-3.5" />
-                <span className="hidden xs:inline">Month</span>
+                <span className="hidden sm:inline">Month</span>
               </Button>
             </div>
 
