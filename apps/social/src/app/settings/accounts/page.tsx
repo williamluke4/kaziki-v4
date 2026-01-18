@@ -242,7 +242,7 @@ export default function AccountsSettingsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Connected Accounts</h1>
+          <h1 className="text-2xl font-bold text-foreground">Connected Accounts</h1>
           <p className="text-muted-foreground">Manage social media connections for your brand profiles</p>
         </div>
       </div>
@@ -343,10 +343,10 @@ export default function AccountsSettingsPage() {
         })}
       </div>
 
-      <Card className="bg-blue-50 border-blue-200">
+      <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
         <CardHeader>
-          <CardTitle className="text-blue-900">About Connections</CardTitle>
-          <CardDescription className="text-blue-700">
+          <CardTitle className="text-foreground">About Connections</CardTitle>
+          <CardDescription className="text-blue-700 dark:text-blue-400">
             Social accounts are connected per brand profile. Each profile can have its own set of
             connected accounts, allowing you to publish to different accounts for different brands.
             Your login credentials are never stored on our servers - we use secure OAuth connections.

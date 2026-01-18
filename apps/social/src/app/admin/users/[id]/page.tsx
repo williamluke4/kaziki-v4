@@ -151,7 +151,7 @@ export default function AdminUserDetailPage() {
           Back
         </Button>
         <div>
-          <h1 className="text-2xl font-bold">{user.name || "Unnamed User"}</h1>
+          <h1 className="text-2xl font-bold text-foreground">{user.name || "Unnamed User"}</h1>
           <p className="text-muted-foreground">{user.email}</p>
         </div>
       </div>
@@ -221,7 +221,7 @@ export default function AdminUserDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-center">
-                <p className="text-4xl font-bold">${user.creditBalance.toFixed(2)}</p>
+                <p className="text-4xl font-bold text-foreground">${user.creditBalance.toFixed(2)}</p>
                 <p className="text-sm text-muted-foreground">Current Balance</p>
               </div>
               <div className="flex gap-2">

@@ -75,7 +75,7 @@ export default function LandingPage() {
       {/* How It Works */}
       <section id="how-it-works" className="bg-background py-20 scroll-mt-20">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-4">How It Works</h2>
+          <h2 className="text-3xl font-bold text-foreground text-center mb-4">How It Works</h2>
           <p className="text-muted-foreground text-center mb-12 max-w-xl mx-auto">
             Three simple steps from photo to published posts
           </p>
@@ -117,7 +117,7 @@ export default function LandingPage() {
       {/* Features */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-4">Why Kaziki Social?</h2>
+          <h2 className="text-3xl font-bold text-foreground text-center mb-4">Why Kaziki Social?</h2>
           <p className="text-muted-foreground text-center mb-12 max-w-xl mx-auto">
             Built for busy business owners who want consistent social presence without the hassle
           </p>
@@ -191,7 +191,7 @@ export default function LandingPage() {
       {/* Pricing */}
       <section className="bg-background py-20" id="pricing">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-4">Simple, Pay-As-You-Go Pricing</h2>
+          <h2 className="text-3xl font-bold text-foreground text-center mb-4">Simple, Pay-As-You-Go Pricing</h2>
           <p className="text-muted-foreground text-center mb-12 max-w-xl mx-auto">
             No subscriptions. No commitments. Just pay for what you use.
           </p>
@@ -205,7 +205,7 @@ export default function LandingPage() {
                 <CardTitle className="text-2xl">Pay As You Go</CardTitle>
                 <CardDescription>From $0.50 per post, all 8 platforms</CardDescription>
                 <div className="mt-6">
-                  <span className="text-5xl font-bold">$0.50</span>
+                  <span className="text-5xl font-bold text-foreground">$0.50</span>
                   <p className="text-muted-foreground mt-2">per post (10 credits for $5)</p>
                   <p className="text-blue-600 dark:text-blue-400 font-semibold mt-3">Buy more, save more</p>
                 </div>
@@ -257,10 +257,10 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-20 bg-blue-600">
+      <section className="py-20 bg-blue-600 dark:bg-blue-700">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">Ready to save hours every week?</h2>
-          <p className="text-blue-100 mb-8 max-w-xl mx-auto">
+          <p className="text-blue-100 dark:text-blue-200 mb-8 max-w-xl mx-auto">
             Join businesses that spend less time on social media and more time running their
             business.
           </p>

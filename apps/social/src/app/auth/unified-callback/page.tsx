@@ -70,7 +70,7 @@ function UnifiedCallbackContent() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </div>
-          <h1 className="text-xl font-semibold text-slate-900 mb-2">Authentication Failed</h1>
+          <h1 className="text-xl font-semibold text-foreground mb-2">Authentication Failed</h1>
           <p className="text-slate-600 mb-4">{error}</p>
           <div className="space-y-2">
             <a

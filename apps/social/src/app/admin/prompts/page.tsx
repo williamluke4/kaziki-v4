@@ -83,7 +83,7 @@ export default function AdminPromptsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">System Prompts</h1>
+        <h1 className="text-2xl font-bold text-foreground">System Prompts</h1>
         <p className="text-muted-foreground">Configure AI prompts for content generation</p>
       </div>
 

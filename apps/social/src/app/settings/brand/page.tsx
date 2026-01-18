@@ -263,7 +263,7 @@ export default function BrandSettingsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Brand Profiles</h1>
+          <h1 className="text-2xl font-bold text-foreground">Brand Profiles</h1>
           <p className="text-muted-foreground">
             Manage your brand profiles ({profiles.length} of {maxProfiles})
           </p>
@@ -342,7 +342,7 @@ export default function BrandSettingsPage() {
       {selectedProfile && (
         <>
           <div className="flex items-center justify-between border-t pt-6">
-            <h2 className="text-lg font-semibold flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
               Editing: {selectedProfile.name || selectedProfile.businessName || "Unnamed Profile"}
               {selectedProfile.isDefault && (
                 <Badge variant="secondary">Default</Badge>

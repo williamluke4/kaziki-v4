@@ -69,7 +69,7 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">User Management</h1>
+        <h1 className="text-2xl font-bold text-foreground">User Management</h1>
         <p className="text-muted-foreground">View and manage all users</p>
       </div>
 

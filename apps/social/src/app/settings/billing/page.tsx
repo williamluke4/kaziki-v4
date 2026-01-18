@@ -71,7 +71,7 @@ export default function BillingSettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Billing & Credits</h1>
+        <h1 className="text-2xl font-bold text-foreground text-foreground">Billing & Credits</h1>
         <p className="text-muted-foreground">Manage your subscription and credits</p>
       </div>
 
@@ -88,7 +88,7 @@ export default function BillingSettingsPage() {
         </CardHeader>
         <CardContent>
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-bold">${billing.creditBalance.toFixed(2)}</span>
+            <span className="text-4xl font-bold text-foreground">${billing.creditBalance.toFixed(2)}</span>
             <span className="text-muted-foreground">
               ({Math.floor(billing.creditBalance / PRICING.POST_PRICE)} posts remaining)
             </span>
@@ -108,7 +108,7 @@ export default function BillingSettingsPage() {
             className="h-auto py-4 flex flex-col"
             onClick={() => handleTopUp(amount)}
           >
-            <span className="text-2xl font-bold">${amount}</span>
+            <span className="text-2xl font-bold text-foreground">${amount}</span>
             <span className="text-xs text-muted-foreground">
               ~{Math.floor(amount / PRICING.POST_PRICE)} posts
             </span>
@@ -120,7 +120,7 @@ export default function BillingSettingsPage() {
 
       {/* Subscription Tiers */}
       <div>
-        <h2 className="text-lg font-semibold mb-4">Subscription Plans</h2>
+        <h2 className="text-lg font-semibold text-foreground mb-4">Subscription Plans</h2>
         <div className="grid md:grid-cols-3 gap-4">
           {tiers.map((tier) => (
             <Card
@@ -134,10 +134,10 @@ export default function BillingSettingsPage() {
                 </div>
                 <CardDescription>
                   {tier.price === 0 ? (
-                    <span className="text-2xl font-bold">Free</span>
+                    <span className="text-2xl font-bold text-foreground">Free</span>
                   ) : (
                     <>
-                      <span className="text-2xl font-bold">${tier.price}</span>
+                      <span className="text-2xl font-bold text-foreground">${tier.price}</span>
                       <span className="text-muted-foreground">/month</span>
                     </>
                   )}
@@ -173,7 +173,7 @@ export default function BillingSettingsPage() {
 
       {/* Transaction History */}
       <div>
-        <h2 className="text-lg font-semibold mb-4">Transaction History</h2>
+        <h2 className="text-lg font-semibold text-foreground mb-4">Transaction History</h2>
         <Card>
           <CardContent className="p-0">
             {billing.transactions.length === 0 ? (
