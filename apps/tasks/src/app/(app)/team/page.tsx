@@ -293,7 +293,7 @@ You'll just need to create a PIN to log in. Once you're set up, you'll be able t
                       type="text"
                       value={newInviteLink}
                       readOnly
-                      className="w-full px-3 py-2 text-sm bg-slate-50 border rounded-md"
+                      className="w-full px-3 py-2 text-sm bg-muted border rounded-md"
                     />
                     <div className="flex gap-2">
                       <Button
@@ -318,7 +318,7 @@ You'll just need to create a PIN to log in. Once you're set up, you'll be able t
                       </Button>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-muted-foreground">
                     Link expires in 7 days. They&apos;ll just need to set their PIN.
                   </p>
                   <Button
@@ -469,12 +469,9 @@ You'll just need to create a PIN to log in. Once you're set up, you'll be able t
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${roleInfo.color}`}>
-                        <RoleIcon className="w-5 h-5" />
-                      </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <p className="font-medium text-slate-900">{user.name}</p>
+                          <p className="font-medium text-foreground">{user.name}</p>
                           {user.id === currentUser?.id && (
                             <Badge variant="outline" className="text-xs">You</Badge>
                           )}
@@ -484,7 +481,7 @@ You'll just need to create a PIN to log in. Once you're set up, you'll be able t
                             {roleInfo.label}
                           </Badge>
                           {user.isPending && (
-                            <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">
+                            <Badge variant="outline" className="text-xs text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-600">
                               Pending
                             </Badge>
                           )}
@@ -558,7 +555,7 @@ You'll just need to create a PIN to log in. Once you're set up, you'll be able t
                 <div key={invite.id} className="flex items-center justify-between py-2 border-b last:border-0">
                   <div>
                     <Badge variant="secondary">{invite.role}</Badge>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       Expires {new Date(invite.expiresAt).toLocaleDateString()}
                     </p>
                   </div>

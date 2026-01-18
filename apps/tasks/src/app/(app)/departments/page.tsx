@@ -281,9 +281,6 @@ export default function DepartmentsPage() {
                           <Lock className="w-3 h-3 text-muted-foreground" />
                         </span>
                       )}
-                      <span className="text-xs text-muted-foreground">
-                        {dept.userCount} member{dept.userCount !== 1 ? 's' : ''} · {dept.taskCount} task{dept.taskCount !== 1 ? 's' : ''}
-                      </span>
                     </div>
                     {!dept.isSystemLocked && (
                       <div className="flex items-center gap-1">

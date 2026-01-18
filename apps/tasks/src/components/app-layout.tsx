@@ -103,7 +103,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
   return (
     <div className="min-h-screen bg-background">
       {/* Header - matching Social's nav style */}
-      <header className="border-b bg-background sticky top-0 z-50">
+      <header className="border-b bg-card sticky top-0 z-50">
         <div className="container mx-auto px-4 h-16 flex items-center">
           {/* Left section - hamburger menu */}
           <div className="flex-1 flex justify-start">
