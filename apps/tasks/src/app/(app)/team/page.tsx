@@ -252,7 +252,7 @@ You'll just need to create a PIN to log in. Once you're set up, you'll be able t
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">Team</h1>
+          <h1 className="text-xl font-semibold text-foreground">Team</h1>
           <p className="text-slate-500">Manage team members and invites</p>
         </div>
         {canManageUsers && (

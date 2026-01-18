@@ -8,15 +8,15 @@ import { getSession } from '@/lib/auth'
 // Main Kaziki landing page (kaziki.app) - shows all products
 function KazikiMainLanding() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
+    <div className="min-h-screen bg-gradient-to-b from-background to-secondary">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm">
+      <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-sm">
         <div className="container mx-auto px-4 h-16 flex justify-between items-center">
-          <Link href="/" className="text-2xl font-bold text-gray-900">
+          <Link href="/" className="text-2xl font-bold text-foreground">
             Kaziki
           </Link>
           <nav className="flex items-center gap-4">
-            <Link href="/unified-login" className="text-slate-600 hover:text-slate-900">
+            <Link href="/unified-login" className="text-muted-foreground hover:text-foreground">
               Log in
             </Link>
           </nav>
@@ -26,9 +26,9 @@ function KazikiMainLanding() {
       {/* Hero */}
       <main className="container mx-auto px-4 py-16 md:py-24">
         <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 mb-6 leading-tight">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
             Simple tools for<br />
-            <span className="text-blue-600">small businesses.</span>
+            <span className="text-blue-600 dark:text-accent">small businesses.</span>
           </h1>
         </div>
 
@@ -38,14 +38,16 @@ function KazikiMainLanding() {
             {/* Kaziki Tasks */}
             <Link
               href="https://tasks.kaziki.app"
-              className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-lg transition-all group"
+              className="bg-card p-6 rounded-xl border shadow-sm hover:shadow-lg transition-all group"
             >
-              <img src="/logo-tasks.svg" alt="Tasks" className="w-10 h-10 mb-4" />
-              <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Tasks</h3>
-              <p className="text-slate-600 mb-4">
+              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-white flex items-center justify-center mb-4">
+                <img src="/logo-tasks.svg" alt="Tasks" className="w-6 h-6" />
+              </div>
+              <h3 className="text-xl font-semibold text-foreground mb-2">Kaziki Tasks</h3>
+              <p className="text-muted-foreground mb-4">
                 Recurring task management with routines. Group tasks, toggle them on and off, and track completions.
               </p>
-              <span className="text-blue-600 font-medium group-hover:underline">
+              <span className="text-blue-600 dark:text-accent font-medium group-hover:underline">
                 Learn more →
               </span>
             </Link>
@@ -53,30 +55,34 @@ function KazikiMainLanding() {
             {/* Kaziki Social */}
             <Link
               href="https://social.kaziki.app"
-              className="bg-white p-6 rounded-xl border shadow-sm hover:shadow-lg transition-all group"
+              className="bg-card p-6 rounded-xl border shadow-sm hover:shadow-lg transition-all group"
             >
-              <img src="/logo-social.svg" alt="Social" className="w-10 h-10 mb-4" />
-              <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Social</h3>
-              <p className="text-slate-600 mb-4">
+              <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-white flex items-center justify-center mb-4">
+                <img src="/logo-social.svg" alt="Social" className="w-6 h-6" />
+              </div>
+              <h3 className="text-xl font-semibold text-foreground mb-2">Kaziki Social</h3>
+              <p className="text-muted-foreground mb-4">
                 Send a photo, get ready-to-publish posts for Instagram, Facebook, and TikTok — powered by AI.
               </p>
-              <span className="text-blue-600 font-medium group-hover:underline">
+              <span className="text-blue-600 dark:text-accent font-medium group-hover:underline">
                 Learn more →
               </span>
             </Link>
 
             {/* Kaziki Gate */}
             <div
-              className="bg-white p-6 rounded-xl border shadow-sm opacity-75"
+              className="bg-card p-6 rounded-xl border shadow-sm opacity-75"
             >
-              <svg className="w-10 h-10 text-blue-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
-              </svg>
-              <h3 className="text-xl font-semibold text-slate-900 mb-2">Kaziki Gate</h3>
-              <p className="text-slate-600 mb-4">
+              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-white flex items-center justify-center mb-4">
+                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-foreground mb-2">Kaziki Gate</h3>
+              <p className="text-muted-foreground mb-4">
                 Visitor management and package receiving for properties, estates, and organizations.
               </p>
-              <span className="text-blue-500 font-medium">
+              <span className="text-muted-foreground font-medium">
                 Coming soon
               </span>
             </div>
@@ -85,8 +91,8 @@ function KazikiMainLanding() {
 
         {/* About */}
         <section className="mt-24 max-w-2xl mx-auto text-center">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Built for small teams</h2>
-          <p className="text-slate-600">
+          <h2 className="text-2xl font-bold text-foreground mb-4">Built for small teams</h2>
+          <p className="text-muted-foreground">
             Every Kaziki tool is designed with small businesses in mind. Simple pricing,
             easy setup, and no enterprise complexity. Just the features you need.
           </p>
@@ -94,16 +100,16 @@ function KazikiMainLanding() {
       </main>
 
       {/* Footer */}
-      <footer className="container mx-auto px-4 py-12 mt-24 border-t border-slate-200">
+      <footer className="container mx-auto px-4 py-12 mt-24 border-t">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="text-slate-600">
-            <span className="font-semibold text-gray-900">Kaziki</span>
+          <div className="text-muted-foreground">
+            <span className="font-semibold text-foreground">Kaziki</span>
             <span className="ml-2">— Simple tools for small businesses</span>
           </div>
-          <div className="flex gap-6 text-slate-500">
-            <Link href="https://tasks.kaziki.app" className="hover:text-slate-900">Tasks</Link>
-            <Link href="https://social.kaziki.app" className="hover:text-slate-900">Social</Link>
-            <span className="text-slate-400">Gate (Coming soon)</span>
+          <div className="flex gap-6 text-muted-foreground">
+            <Link href="https://tasks.kaziki.app" className="hover:text-foreground">Tasks</Link>
+            <Link href="https://social.kaziki.app" className="hover:text-foreground">Social</Link>
+            <span className="opacity-60">Gate (Coming soon)</span>
           </div>
         </div>
       </footer>
@@ -114,16 +120,16 @@ function KazikiMainLanding() {
 // Kaziki Tasks landing page (tasks.kaziki.app)
 function KazikiTasksLanding() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
+    <div className="min-h-screen bg-gradient-to-b from-background to-secondary">
       {/* Header - glass effect */}
-      <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm">
+      <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-sm">
         <div className="container mx-auto px-3 sm:px-4 h-14 sm:h-16 flex justify-between items-center">
           <Link href="/" className="flex items-center gap-1.5 sm:gap-2 text-xl sm:text-2xl font-bold">
             <img src="/logo-tasks.svg" alt="" className="w-6 h-6 sm:w-8 sm:h-8 hidden sm:block" />
-            <span><span className="text-gray-900">Kaziki</span><span className="text-blue-600">Tasks</span></span>
+            <span><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></span>
           </Link>
           <nav className="flex items-center gap-2 sm:gap-4">
-            <Link href="/login?app=tasks" className="text-sm sm:text-base text-slate-600 hover:text-slate-900">
+            <Link href="/login?app=tasks" className="text-sm sm:text-base text-muted-foreground hover:text-foreground">
               Log in
             </Link>
             <Button size="sm" className="text-xs sm:text-sm px-3 sm:px-4" asChild>
@@ -136,11 +142,11 @@ function KazikiTasksLanding() {
       {/* Hero */}
       <main className="container mx-auto px-4 py-16 md:py-24">
         <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 mb-6 leading-tight">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
             Stop chasing staff.<br />
-            <span className="text-blue-600">Start running operations.</span>
+            <span className="text-blue-600 dark:text-accent">Start running operations.</span>
           </h1>
-          <p className="text-xl text-slate-600 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
             Kaziki gives hospitality teams and facilities managers a simple way to assign recurring tasks,
             track who did what, and switch between operational modes. No training required.
           </p>
@@ -161,42 +167,50 @@ function KazikiTasksLanding() {
 
             {/* Features stacked on Right - same width as phone (320px) and same height */}
             <div className="flex flex-col gap-4 lg:h-[696px] justify-between w-full max-w-[320px] lg:w-[320px]">
-              <div className="bg-white p-5 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
-                <svg className="w-7 h-7 text-blue-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                <h3 className="text-base font-semibold text-slate-900 mb-1">Set it and forget it</h3>
-                <p className="text-sm text-slate-600">
+              <div className="bg-card p-5 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
+                <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-white flex items-center justify-center mb-3">
+                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                </div>
+                <h3 className="text-base font-semibold text-foreground mb-1">Set it and forget it</h3>
+                <p className="text-sm text-muted-foreground">
                   Daily, weekly, monthly — tasks repeat whenever you need them to.
                 </p>
               </div>
 
-              <div className="bg-white p-5 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
-                <svg className="w-7 h-7 text-green-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-                <h3 className="text-base font-semibold text-slate-900 mb-1">Group tasks into routines</h3>
-                <p className="text-sm text-slate-600">
+              <div className="bg-card p-5 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
+                <div className="w-8 h-8 rounded-full bg-green-100 dark:bg-white flex items-center justify-center mb-3">
+                  <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                </div>
+                <h3 className="text-base font-semibold text-foreground mb-1">Group tasks into routines</h3>
+                <p className="text-sm text-muted-foreground">
                   Create routines. Toggle them on and off. Staff only see tasks from active routines.
                 </p>
               </div>
 
-              <div className="bg-white p-5 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
-                <svg className="w-7 h-7 text-amber-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                </svg>
-                <h3 className="text-base font-semibold text-slate-900 mb-1">Zero friction login</h3>
-                <p className="text-sm text-slate-600">
+              <div className="bg-card p-5 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
+                <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-white flex items-center justify-center mb-3">
+                  <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                  </svg>
+                </div>
+                <h3 className="text-base font-semibold text-foreground mb-1">Zero friction login</h3>
+                <p className="text-sm text-muted-foreground">
                   Staff sign in with a name and a PIN. Works on personal devices or a shared tablet.
                 </p>
               </div>
 
-              <div className="bg-white p-5 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
-                <svg className="w-7 h-7 text-purple-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
-                <h3 className="text-base font-semibold text-slate-900 mb-1">Works on any device</h3>
-                <p className="text-sm text-slate-600">
+              <div className="bg-card p-5 rounded-xl border shadow-sm hover:shadow-md transition-shadow">
+                <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-white flex items-center justify-center mb-3">
+                  <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <h3 className="text-base font-semibold text-foreground mb-1">Works on any device</h3>
+                <p className="text-sm text-muted-foreground">
                   Staff use their phones, or set up a shared tablet.
                 </p>
               </div>
@@ -206,21 +220,21 @@ function KazikiTasksLanding() {
 
         {/* Pricing */}
         <section className="mt-24 text-center px-4">
-          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-4">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
             Simple, fair pricing
           </h2>
-          <p className="text-slate-600 mb-8">
+          <p className="text-muted-foreground mb-8">
             Pay per user or go unlimited. Both include everything.
           </p>
 
           <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6 justify-items-center">
-            <div className="w-full max-w-[320px] sm:max-w-none bg-white rounded-2xl border shadow-sm p-8 hover:shadow-md transition-shadow">
-              <div className="text-sm font-medium text-slate-500 mb-2">Pay as you grow</div>
-              <div className="text-4xl font-bold text-slate-900 mb-1">
+            <div className="w-full max-w-[320px] sm:max-w-none bg-card rounded-2xl border shadow-sm p-8 hover:shadow-md transition-shadow">
+              <div className="text-sm font-medium text-muted-foreground mb-2">Pay as you grow</div>
+              <div className="text-4xl font-bold text-foreground mb-1">
                 KES 200
               </div>
-              <div className="text-slate-500 mb-6">per user / month</div>
-              <ul className="space-y-3 text-left text-slate-600 mb-8">
+              <div className="text-muted-foreground mb-6">per user / month</div>
+              <ul className="space-y-3 text-left text-muted-foreground mb-8">
                 <li className="flex items-center gap-2">
                   <svg className="w-5 h-5 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -245,16 +259,16 @@ function KazikiTasksLanding() {
               </Button>
             </div>
 
-            <div className="w-full max-w-[320px] sm:max-w-none bg-white rounded-2xl border-2 border-blue-600 shadow-sm p-8 relative hover:shadow-md transition-shadow">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs font-medium px-3 py-1 rounded-full">
+            <div className="w-full max-w-[320px] sm:max-w-none bg-card rounded-2xl border-2 border-blue-600 dark:border-accent shadow-sm p-8 relative hover:shadow-md transition-shadow">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-600 dark:bg-accent text-white dark:text-background text-xs font-medium px-3 py-1 rounded-full">
                 Most Popular
               </div>
-              <div className="text-sm font-medium text-slate-500 mb-2">Unlimited users</div>
-              <div className="text-4xl font-bold text-slate-900 mb-1">
+              <div className="text-sm font-medium text-muted-foreground mb-2">Unlimited users</div>
+              <div className="text-4xl font-bold text-foreground mb-1">
                 KES 3,000
               </div>
-              <div className="text-slate-500 mb-6">per month</div>
-              <ul className="space-y-3 text-left text-slate-600 mb-8">
+              <div className="text-muted-foreground mb-6">per month</div>
+              <ul className="space-y-3 text-left text-muted-foreground mb-8">
                 <li className="flex items-center gap-2">
                   <svg className="w-5 h-5 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -289,17 +303,17 @@ function KazikiTasksLanding() {
       </main>
 
       {/* Footer */}
-      <footer className="container mx-auto px-4 py-12 mt-24 border-t border-slate-200">
+      <footer className="container mx-auto px-4 py-12 mt-24 border-t">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2 text-slate-600">
+          <div className="flex items-center gap-2 text-muted-foreground">
             <img src="/logo-tasks.svg" alt="" className="w-5 h-5" />
-            <span><span className="font-semibold text-gray-900">Kaziki</span><span className="font-semibold text-blue-600">Tasks</span></span>
+            <span><span className="font-semibold text-foreground">Kaziki</span><span className="font-semibold text-blue-600 dark:text-accent">Tasks</span></span>
             <span>— Task management for teams</span>
           </div>
-          <div className="flex gap-6 text-slate-500">
-            <Link href="/login?app=tasks" className="hover:text-slate-900">Log in</Link>
-            <Link href="/signup" className="hover:text-slate-900">Sign up</Link>
-            <Link href="https://kaziki.app" className="hover:text-slate-900">Kaziki</Link>
+          <div className="flex gap-6 text-muted-foreground">
+            <Link href="/login?app=tasks" className="hover:text-foreground">Log in</Link>
+            <Link href="/signup" className="hover:text-foreground">Sign up</Link>
+            <Link href="https://kaziki.app" className="hover:text-foreground">Kaziki</Link>
           </div>
         </div>
       </footer>

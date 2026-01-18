@@ -38,8 +38,8 @@ export default function JoinPage() {
   }, [token, router])
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <div className="text-slate-500">Setting up device...</div>
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="text-muted-foreground">Setting up device...</div>
     </div>
   )
 }

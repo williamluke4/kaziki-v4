@@ -85,7 +85,7 @@ export function TaskCard({
           )}
 
           <div className="flex-1 min-w-0">
-            <h3 className={`font-medium ${isCompleted ? 'text-muted-foreground' : 'text-foreground'}`}>
+            <h3 className={`font-medium ${isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
               {name}
             </h3>
             {description && (
@@ -154,10 +154,10 @@ export function TaskCard({
             disabled={showLoading}
             className={`shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors ${
               isCompleted
-                ? 'bg-green-500 text-white cursor-default'
+                ? 'bg-green-500 dark:bg-white text-white dark:text-slate-900 cursor-default'
                 : showLoading
-                ? 'border-2 border-green-500 text-green-500 cursor-wait'
-                : 'border-2 border-green-500 hover:bg-green-500 hover:text-white text-green-500 cursor-pointer'
+                ? 'border-2 border-green-500 dark:border-white text-green-500 dark:text-white cursor-wait'
+                : 'border-2 border-green-500 dark:border-white hover:bg-green-500 dark:hover:bg-white hover:text-white dark:hover:text-slate-900 text-green-500 dark:text-white cursor-pointer'
             }`}
             title={isCompleted ? 'Completed' : 'Complete task'}
           >

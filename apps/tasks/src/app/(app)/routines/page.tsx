@@ -131,7 +131,7 @@ export default function RoutinesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">Routines</h1>
+          <h1 className="text-xl font-semibold text-foreground">Routines</h1>
           <p className="text-slate-500">Manage your task routines</p>
         </div>
         <SetupPopover

@@ -301,19 +301,19 @@ export default function LoginPage() {
   // Device check - no org stored
   if (step === 'device-check') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md text-center">
-          <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
-          <p className="text-slate-500 mb-8">To get started, you need to:</p>
+          <div className="text-2xl font-bold mb-2"><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></div>
+          <p className="text-muted-foreground mb-8">To get started, you need to:</p>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-8 text-left space-y-4">
+          <div className="bg-card rounded-lg border p-8 text-left space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-sm font-medium">1</div>
-              <p className="text-slate-600">Scan your organisation&apos;s QR code</p>
+              <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-sm font-medium text-foreground">1</div>
+              <p className="text-muted-foreground">Scan your organisation&apos;s QR code</p>
             </div>
             <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-sm font-medium">2</div>
-              <p className="text-slate-600">Or use an invite link from your administrator</p>
+              <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-sm font-medium text-foreground">2</div>
+              <p className="text-muted-foreground">Or use an invite link from your administrator</p>
             </div>
           </div>
 
@@ -335,9 +335,9 @@ export default function LoginPage() {
             </Button>
           </div>
 
-          <div className="mt-4 text-sm text-slate-500">
+          <div className="mt-4 text-sm text-muted-foreground">
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-slate-900 font-medium hover:underline">
+            <Link href="/signup" className="text-foreground font-medium hover:underline">
               Start free trial
             </Link>
           </div>
@@ -349,17 +349,17 @@ export default function LoginPage() {
   // Social login step
   if (step === 'social-login') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
-            <p className="text-slate-500">Sign in with your Kaziki Social account</p>
+            <div className="text-2xl font-bold mb-2"><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></div>
+            <p className="text-muted-foreground">Sign in with your Kaziki Social account</p>
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-8">
+          <div className="bg-card rounded-lg border p-8">
             <form onSubmit={handleSocialLogin} className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-slate-700">Email</label>
+                <label className="text-sm font-medium text-foreground">Email</label>
                 <Input
                   type="email"
                   value={socialEmail}
@@ -369,7 +369,7 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700">Password</label>
+                <label className="text-sm font-medium text-foreground">Password</label>
                 <Input
                   type="password"
                   value={socialPassword}
@@ -407,17 +407,17 @@ export default function LoginPage() {
   // Admin login
   if (step === 'admin-login') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
-            <p className="text-slate-500">Administrator login</p>
+            <div className="text-2xl font-bold mb-2"><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></div>
+            <p className="text-muted-foreground">Administrator login</p>
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-8">
+          <div className="bg-card rounded-lg border p-8">
             <form onSubmit={handleAdminLogin} className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-slate-700">Email</label>
+                <label className="text-sm font-medium text-foreground">Email</label>
                 <Input
                   type="email"
                   value={adminEmail}
@@ -426,7 +426,7 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700">Password</label>
+                <label className="text-sm font-medium text-foreground">Password</label>
                 <Input
                   type="password"
                   value={adminPassword}
@@ -458,15 +458,15 @@ export default function LoginPage() {
   // Organisation selection (multi-org admin)
   if (step === 'org-select') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
-            <p className="text-slate-500">Select organisation</p>
+            <div className="text-2xl font-bold mb-2"><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></div>
+            <p className="text-muted-foreground">Select organisation</p>
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-6">
-            <p className="text-slate-600 mb-4">You have access to multiple organisations. Which one would you like to log into?</p>
+          <div className="bg-card rounded-lg border p-6">
+            <p className="text-muted-foreground mb-4">You have access to multiple organisations. Which one would you like to log into?</p>
 
             <div className="space-y-3">
               {availableOrgs.map((org) => (
@@ -474,9 +474,9 @@ export default function LoginPage() {
                   key={org.id}
                   onClick={() => handleOrgSelect(org)}
                   disabled={isLoading}
-                  className="w-full p-4 text-left rounded-lg border border-slate-200 hover:border-slate-400 hover:bg-slate-50 transition-colors disabled:opacity-50"
+                  className="w-full p-4 text-left rounded-lg border hover:bg-muted transition-colors disabled:opacity-50"
                 >
-                  <span className="font-medium text-slate-900">{org.name}</span>
+                  <span className="font-medium text-foreground">{org.name}</span>
                 </button>
               ))}
             </div>
@@ -502,20 +502,20 @@ export default function LoginPage() {
   // Password entry for admin users selected from tile
   if (step === 'user-password' && selectedUser) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
+            <div className="text-2xl font-bold mb-2"><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></div>
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-8">
+          <div className="bg-card rounded-lg border p-8">
             <div className="text-center mb-6">
-              <p className="text-xl text-slate-600">Hi {getFirstName(selectedUser.name)}</p>
+              <p className="text-xl text-muted-foreground">Hi {getFirstName(selectedUser.name)}</p>
             </div>
 
             <form onSubmit={handleUserPasswordLogin} className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-slate-700">Password</label>
+                <label className="text-sm font-medium text-foreground">Password</label>
                 <Input
                   type="password"
                   value={userPassword}
@@ -554,15 +554,15 @@ export default function LoginPage() {
   // PIN entry
   if (step === 'pin' && selectedUser) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
+            <div className="text-2xl font-bold mb-2"><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></div>
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-8">
+          <div className="bg-card rounded-lg border p-8">
             <div className="text-center mb-6">
-              <p className="text-xl text-slate-600">Hi {getFirstName(selectedUser.name)}</p>
+              <p className="text-xl text-muted-foreground">Hi {getFirstName(selectedUser.name)}</p>
             </div>
 
             <PinPad
@@ -578,7 +578,7 @@ export default function LoginPage() {
           </div>
 
           {isLoading && (
-            <div className="text-center mt-4 text-slate-500">
+            <div className="text-center mt-4 text-muted-foreground">
               Logging in...
             </div>
           )}
@@ -589,15 +589,15 @@ export default function LoginPage() {
 
   // User selection
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="text-2xl font-bold mb-1"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
-          <p className="text-lg text-slate-700">{deviceData?.organisationName}</p>
+          <div className="text-2xl font-bold mb-1"><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></div>
+          <p className="text-lg text-foreground">{deviceData?.organisationName}</p>
         </div>
 
-        <div className="bg-white rounded-lg border border-slate-200 p-6">
-          <p className="text-slate-600 mb-4">Who&apos;s logging in?</p>
+        <div className="bg-card rounded-lg border p-6">
+          <p className="text-muted-foreground mb-4">Who&apos;s logging in?</p>
 
           {/* User tiles */}
           <div className="grid grid-cols-3 gap-3 mb-4">
@@ -605,14 +605,14 @@ export default function LoginPage() {
               <button
                 key={user.id}
                 onClick={() => handleUserSelect(user)}
-                className="p-3 text-center rounded-lg border border-slate-200 hover:border-slate-400 hover:bg-slate-50 transition-colors"
+                className="p-3 text-center rounded-lg border hover:bg-muted transition-colors"
               >
-                <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center mx-auto mb-2">
-                  <span className="text-slate-600 font-medium">
+                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mx-auto mb-2">
+                  <span className="text-muted-foreground font-medium">
                     {user.name.charAt(0).toUpperCase()}
                   </span>
                 </div>
-                <span className="text-sm text-slate-700 truncate block">{user.name}</span>
+                <span className="text-sm text-foreground truncate block">{user.name}</span>
               </button>
             ))}
           </div>
@@ -631,7 +631,7 @@ export default function LoginPage() {
               setDeviceData(null)
               setStep('device-check')
             }}
-            className="w-full mt-4 text-sm text-slate-500 hover:text-slate-700"
+            className="w-full mt-4 text-sm text-muted-foreground hover:text-foreground"
           >
             Different organisation?
           </button>

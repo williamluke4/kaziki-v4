@@ -132,20 +132,20 @@ function UnifiedLoginContent() {
   // Step: Credentials entry
   if (step === 'credentials') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-white to-gray-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold text-foreground">
               Kaziki
             </h1>
-            <p className="text-gray-600 mt-2">
+            <p className="text-muted-foreground mt-2">
               Sign in to your account
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1">
                 Email
               </label>
               <Input
@@ -160,7 +160,7 @@ function UnifiedLoginContent() {
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="password" className="block text-sm font-medium text-foreground mb-1">
                 Password
               </label>
               <Input
@@ -182,28 +182,28 @@ function UnifiedLoginContent() {
             </Button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-gray-600">
+          <div className="mt-6 text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-blue-600 hover:underline">
+            <Link href="/signup" className="text-blue-600 dark:text-accent hover:underline">
               Sign up
             </Link>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-gray-200">
-            <p className="text-xs text-center text-gray-500 mb-4">Or sign in directly to:</p>
+          <div className="mt-8 pt-6 border-t">
+            <p className="text-xs text-center text-muted-foreground mb-4">Or sign in directly to:</p>
             <div className="flex gap-3">
               <Link
                 href="/login"
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 border rounded-lg text-sm text-foreground hover:bg-muted"
               >
-                <ClipboardCheck className="w-4 h-4 text-blue-600" />
+                <ClipboardCheck className="w-4 h-4 text-blue-600 dark:text-accent" />
                 Tasks
               </Link>
               <a
                 href="https://social.kaziki.app/login"
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 border rounded-lg text-sm text-foreground hover:bg-muted"
               >
-                <Sparkles className="w-4 h-4 text-purple-600" />
+                <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 Social
               </a>
             </div>
@@ -216,13 +216,13 @@ function UnifiedLoginContent() {
   // Step: App picker (both accounts exist)
   if (step === 'app-picker') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-white to-gray-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-foreground">
               Welcome back!
             </h1>
-            <p className="text-gray-600 mt-2">
+            <p className="text-muted-foreground mt-2">
               Choose which app to open
             </p>
           </div>
@@ -230,34 +230,34 @@ function UnifiedLoginContent() {
           <div className="space-y-3">
             <button
               onClick={() => loginToTasks()}
-              className="w-full flex items-center gap-4 p-4 border border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition-colors"
+              className="w-full flex items-center gap-4 p-4 border rounded-xl hover:bg-muted transition-colors"
             >
-              <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-white flex items-center justify-center">
                 <ClipboardCheck className="w-6 h-6 text-blue-600" />
               </div>
               <div className="text-left">
-                <p className="font-medium text-gray-900">Kaziki Tasks</p>
-                <p className="text-sm text-gray-500">Task management for your team</p>
+                <p className="font-medium text-foreground">Kaziki Tasks</p>
+                <p className="text-sm text-muted-foreground">Task management for your team</p>
               </div>
             </button>
 
             <button
               onClick={loginToSocial}
-              className="w-full flex items-center gap-4 p-4 border border-gray-200 rounded-xl hover:border-purple-300 hover:bg-purple-50 transition-colors"
+              className="w-full flex items-center gap-4 p-4 border rounded-xl hover:bg-muted transition-colors"
             >
-              <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-purple-100 dark:bg-white flex items-center justify-center">
                 <Sparkles className="w-6 h-6 text-purple-600" />
               </div>
               <div className="text-left">
-                <p className="font-medium text-gray-900">Kaziki Social</p>
-                <p className="text-sm text-gray-500">AI-powered social media posts</p>
+                <p className="font-medium text-foreground">Kaziki Social</p>
+                <p className="text-sm text-muted-foreground">AI-powered social media posts</p>
               </div>
             </button>
           </div>
 
           <button
             onClick={() => setStep('credentials')}
-            className="w-full mt-6 text-sm text-gray-500 hover:text-gray-700"
+            className="w-full mt-6 text-sm text-muted-foreground hover:text-foreground"
           >
             Sign in with a different account
           </button>
@@ -269,12 +269,12 @@ function UnifiedLoginContent() {
   // Step: No account (shouldn't normally reach here)
   if (step === 'no-account') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-white to-gray-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
+          <h1 className="text-2xl font-bold text-foreground mb-4">
             No account found
           </h1>
-          <p className="text-gray-600 mb-6">
+          <p className="text-muted-foreground mb-6">
             We couldn&apos;t find an account with those credentials.
           </p>
           <div className="space-y-3">
@@ -290,7 +290,7 @@ function UnifiedLoginContent() {
               setStep('credentials')
               setError('')
             }}
-            className="mt-4 text-sm text-gray-500 hover:text-gray-700"
+            className="mt-4 text-sm text-muted-foreground hover:text-foreground"
           >
             Try again
           </button>
@@ -304,8 +304,8 @@ function UnifiedLoginContent() {
 
 function LoadingFallback() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-white to-gray-50">
-      <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="w-8 h-8 border-2 border-blue-600 dark:border-accent border-t-transparent rounded-full animate-spin" />
     </div>
   )
 }

@@ -117,8 +117,8 @@ export default function SettingsPage() {
         <Card className="rounded-xl border shadow-sm">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Building2 className="w-5 h-5 text-primary" />
+              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-white flex items-center justify-center">
+                <Building2 className="w-5 h-5 text-blue-600" />
               </div>
               <CardTitle className="text-lg">Organisation</CardTitle>
             </div>
@@ -142,8 +142,8 @@ export default function SettingsPage() {
         <Card className="rounded-xl border shadow-sm">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center">
-                <CreditCard className="w-5 h-5 text-green-600 dark:text-green-400" />
+              <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-white flex items-center justify-center">
+                <CreditCard className="w-5 h-5 text-green-600" />
               </div>
               <CardTitle className="text-lg">Billing</CardTitle>
             </div>
@@ -167,8 +167,8 @@ export default function SettingsPage() {
         <Card className="rounded-xl border shadow-sm">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center">
-                <Palette className="w-5 h-5 text-accent-foreground" />
+              <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-white flex items-center justify-center">
+                <Palette className="w-5 h-5 text-purple-600" />
               </div>
               <CardTitle className="text-lg">Appearance</CardTitle>
             </div>
@@ -259,8 +259,8 @@ export default function SettingsPage() {
         <Card className="lg:col-span-2 rounded-xl border shadow-sm">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-purple-500/10 flex items-center justify-center">
-                <QrCode className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+              <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-white flex items-center justify-center">
+                <QrCode className="w-5 h-5 text-purple-600" />
               </div>
               <CardTitle className="text-lg">Team Access</CardTitle>
             </div>

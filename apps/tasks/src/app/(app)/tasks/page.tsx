@@ -1172,19 +1172,19 @@ export default function TasksPage() {
 
       {/* Impersonation banner - shown when viewing as another user */}
       {viewingAsUser && (
-        <div className="flex items-center justify-between p-3 bg-amber-50 border border-amber-200 rounded-lg">
-          <div className="flex items-center gap-2 text-amber-700">
+        <div className="flex items-center justify-between p-3 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 rounded-lg">
+          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-200">
             <Eye className="w-4 h-4 shrink-0" />
             <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
               <span className="text-sm font-medium">Viewing as {viewingAsUser.name}</span>
-              <span className="text-xs text-amber-600">(active routines only)</span>
+              <span className="text-xs text-amber-600 dark:text-amber-400">(active routines only)</span>
             </div>
           </div>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setViewingAsUserId('')}
-            className="text-amber-700 hover:text-amber-900 hover:bg-amber-100 shrink-0"
+            className="text-amber-700 dark:text-amber-200 hover:text-amber-900 dark:hover:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-800 shrink-0"
           >
             Exit
           </Button>

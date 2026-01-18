@@ -157,14 +157,14 @@ export default function SignupPage() {
   // Choose mode - two options
   if (signupMode === 'choose') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
-            <p className="text-slate-500">Get started with Kaziki</p>
+            <div className="text-2xl font-bold mb-2"><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></div>
+            <p className="text-muted-foreground">Get started with Kaziki</p>
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-8 space-y-4">
+          <div className="bg-card rounded-lg border p-8 space-y-4">
             <Button
               onClick={() => setSignupMode('social')}
               className="w-full"
@@ -175,10 +175,10 @@ export default function SignupPage() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-slate-200" />
+                <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-2 text-slate-500">Or</span>
+                <span className="bg-card px-2 text-muted-foreground">Or</span>
               </div>
             </div>
 
@@ -191,14 +191,14 @@ export default function SignupPage() {
               Create a new account
             </Button>
 
-            <p className="text-xs text-center text-slate-500 mt-4">
+            <p className="text-xs text-center text-muted-foreground mt-4">
               14-day free trial • No credit card required
             </p>
           </div>
 
-          <div className="mt-6 text-center text-sm text-slate-500">
+          <div className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?{' '}
-            <Link href="/login" className="text-slate-900 font-medium hover:underline">
+            <Link href="/login" className="text-foreground font-medium hover:underline">
               Log in
             </Link>
           </div>
@@ -210,14 +210,14 @@ export default function SignupPage() {
   // Social login mode
   if (signupMode === 'social') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
-            <p className="text-slate-500">Sign in with your Kaziki Social account</p>
+            <div className="text-2xl font-bold mb-2"><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></div>
+            <p className="text-muted-foreground">Sign in with your Kaziki Social account</p>
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-8">
+          <div className="bg-card rounded-lg border p-8">
             <form onSubmit={handleSocialLogin} className="space-y-4">
               <div>
                 <Label htmlFor="socialEmail">Email</Label>
@@ -269,14 +269,14 @@ export default function SignupPage() {
 
   // Email signup mode
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="text-2xl font-bold mb-2"><span className="text-slate-900">Kaziki</span><span className="text-blue-600">Tasks</span></div>
-          <p className="text-slate-500">Start your 14-day free trial</p>
+          <div className="text-2xl font-bold mb-2"><span className="text-foreground">Kaziki</span><span className="text-blue-600 dark:text-accent">Tasks</span></div>
+          <p className="text-muted-foreground">Start your 14-day free trial</p>
         </div>
 
-        <div className="bg-white rounded-lg border border-slate-200 p-8">
+        <div className="bg-card rounded-lg border p-8">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Label htmlFor="orgName">Organisation name</Label>
@@ -292,7 +292,7 @@ export default function SignupPage() {
                 {orgName.length >= 2 && (
                   <div className="absolute right-3 top-1/2 -translate-y-1/2">
                     {checkingName ? (
-                      <div className="w-4 h-4 border-2 border-slate-300 border-t-slate-600 rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-muted-foreground border-t-foreground rounded-full animate-spin" />
                     ) : orgNameAvailable === true ? (
                       <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -309,7 +309,7 @@ export default function SignupPage() {
                 <p className="text-red-500 text-sm mt-1">This name is already taken</p>
               )}
               {orgNameAvailable === true && (
-                <p className="text-green-600 text-sm mt-1">Available</p>
+                <p className="text-green-600 dark:text-green-400 text-sm mt-1">Available</p>
               )}
             </div>
 

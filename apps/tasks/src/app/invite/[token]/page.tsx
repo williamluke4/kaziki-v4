@@ -138,20 +138,20 @@ export default function InvitePage() {
 
   if (step === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="text-slate-500">Validating invite...</div>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-muted-foreground">Validating invite...</div>
       </div>
     )
   }
 
   if (step === 'invalid') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md text-center">
-          <div className="text-2xl font-bold text-slate-900 mb-4">Kaziki</div>
-          <div className="bg-white rounded-lg border border-slate-200 p-8">
+          <div className="text-2xl font-bold text-foreground mb-4">Kaziki</div>
+          <div className="bg-card rounded-lg border p-8">
             <p className="text-red-500 mb-4">{error}</p>
-            <p className="text-slate-500 mb-6">
+            <p className="text-muted-foreground mb-6">
               This invite may have expired or already been used.
             </p>
             <Button asChild>
@@ -168,30 +168,30 @@ export default function InvitePage() {
     const isExpired = inviteData?.type === 'invite_expired'
 
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md text-center">
-          <div className="text-2xl font-bold text-slate-900 mb-4">Kaziki</div>
-          <div className="bg-white rounded-lg border border-slate-200 p-8">
+          <div className="text-2xl font-bold text-foreground mb-4">Kaziki</div>
+          <div className="bg-card rounded-lg border p-8">
             {isExistingUser ? (
               <>
-                <p className="text-slate-700 font-medium mb-2">
+                <p className="text-foreground font-medium mb-2">
                   Welcome back{inviteData?.userName ? `, ${inviteData.userName}` : ''}!
                 </p>
-                <p className="text-slate-500 mb-6">
+                <p className="text-muted-foreground mb-6">
                   You already have an account with {inviteData?.organisation.name}. Please log in to continue.
                 </p>
               </>
             ) : isExpired ? (
               <>
-                <p className="text-slate-700 font-medium mb-2">Invite Expired</p>
-                <p className="text-slate-500 mb-6">
+                <p className="text-foreground font-medium mb-2">Invite Expired</p>
+                <p className="text-muted-foreground mb-6">
                   This invite link has expired. If you already have an account with {inviteData?.organisation.name}, you can log in below. Otherwise, please request a new invite.
                 </p>
               </>
             ) : (
               <>
-                <p className="text-slate-700 font-medium mb-2">Invite Already Used</p>
-                <p className="text-slate-500 mb-6">
+                <p className="text-foreground font-medium mb-2">Invite Already Used</p>
+                <p className="text-muted-foreground mb-6">
                   This invite link has already been used. If you have an account with {inviteData?.organisation.name}, you can log in below.
                 </p>
               </>
@@ -209,21 +209,21 @@ export default function InvitePage() {
     const isPendingUser = inviteData?.type === 'pending_user'
 
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
+            <div className="text-2xl font-bold text-foreground mb-2">Kaziki</div>
             {isPendingUser ? (
               <>
-                <p className="text-slate-700 font-medium">Welcome, {name}!</p>
-                <p className="text-slate-500">Set your PIN to join {inviteData?.organisation.name}</p>
+                <p className="text-foreground font-medium">Welcome, {name}!</p>
+                <p className="text-muted-foreground">Set your PIN to join {inviteData?.organisation.name}</p>
               </>
             ) : (
-              <p className="text-slate-500">Join {inviteData?.organisation.name}</p>
+              <p className="text-muted-foreground">Join {inviteData?.organisation.name}</p>
             )}
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-8">
+          <div className="bg-card rounded-lg border p-8">
             <PinPad
               onComplete={handlePinComplete}
               onCancel={isPendingUser ? undefined : () => setStep('details')}
@@ -235,7 +235,7 @@ export default function InvitePage() {
           </div>
 
           {isSubmitting && (
-            <div className="text-center mt-4 text-slate-500">
+            <div className="text-center mt-4 text-muted-foreground">
               {isPendingUser ? 'Setting up your account...' : 'Creating your account...'}
             </div>
           )}
@@ -245,14 +245,14 @@ export default function InvitePage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="text-2xl font-bold text-slate-900 mb-2">Kaziki</div>
-          <p className="text-slate-500">Join {inviteData?.organisation.name}</p>
+          <div className="text-2xl font-bold text-foreground mb-2">Kaziki</div>
+          <p className="text-muted-foreground">Join {inviteData?.organisation.name}</p>
         </div>
 
-        <div className="bg-white rounded-lg border border-slate-200 p-8">
+        <div className="bg-card rounded-lg border p-8">
           <form onSubmit={handleDetailsSubmit} className="space-y-4">
             <div>
               <Label htmlFor="name">Your name</Label>

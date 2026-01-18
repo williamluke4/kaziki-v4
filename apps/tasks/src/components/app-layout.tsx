@@ -101,7 +101,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary">
+    <div className="min-h-screen bg-background">
       {/* Header - matching Social's nav style */}
       <header className="border-b bg-background sticky top-0 z-50">
         <div className="container mx-auto px-4 h-16 flex items-center">
@@ -196,7 +196,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
           {/* Center section - Logo */}
           <Link href={isAdmin ? '/dashboard' : '/my-tasks'} className="flex items-center gap-2 text-xl font-bold text-foreground">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-tasks.svg" alt="" className="w-6 h-6" />
+            <img src="/logo-tasks.svg" alt="" className="w-6 h-6 dark:brightness-0 dark:invert" />
             <span>Kaziki<span className="text-blue-600 dark:text-accent">Tasks</span></span>
           </Link>
 

@@ -281,13 +281,15 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  {adminStats.weekComparison.trend === 'up' ? (
-                    <TrendingUp className="w-4 h-4 text-green-500" />
-                  ) : adminStats.weekComparison.trend === 'down' ? (
-                    <TrendingDown className="w-4 h-4 text-red-500" />
-                  ) : (
-                    <Minus className="w-4 h-4 text-muted-foreground" />
-                  )}
+                  <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-white flex items-center justify-center shrink-0">
+                    {adminStats.weekComparison.trend === 'up' ? (
+                      <TrendingUp className="w-3.5 h-3.5 text-green-500" />
+                    ) : adminStats.weekComparison.trend === 'down' ? (
+                      <TrendingDown className="w-3.5 h-3.5 text-red-500" />
+                    ) : (
+                      <Minus className="w-3.5 h-3.5 text-gray-500" />
+                    )}
+                  </div>
                   <h3 className="text-sm font-semibold text-foreground">Week-over-Week</h3>
                 </div>
 
@@ -324,7 +326,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                   <>
                     <div className="flex items-center justify-between mb-3 gap-3">
                       <div className="flex items-center gap-2 min-w-0">
-                        <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+                        <div className="w-6 h-6 rounded-full bg-amber-100 dark:bg-white flex items-center justify-center shrink-0">
+                          <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+                        </div>
                         <h3 className="text-sm font-semibold text-foreground truncate">
                           {adminStats.missedTasksYesterday.length} missed yesterday
                         </h3>
@@ -364,7 +368,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <Trophy className="w-4 h-4 text-amber-500" />
+                  <div className="w-6 h-6 rounded-full bg-amber-100 dark:bg-white flex items-center justify-center shrink-0">
+                    <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                  </div>
                   <h3 className="text-sm font-semibold text-foreground">Top Staff (30 days)</h3>
                 </div>
 
@@ -397,7 +403,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <Building2 className="w-4 h-4 text-blue-500" />
+                  <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-white flex items-center justify-center shrink-0">
+                    <Building2 className="w-3.5 h-3.5 text-blue-500" />
+                  </div>
                   <h3 className="text-sm font-semibold text-foreground">Department Performance (30 days)</h3>
                 </div>
 
@@ -425,7 +433,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <XCircle className="w-4 h-4 text-red-500" />
+                  <div className="w-6 h-6 rounded-full bg-red-100 dark:bg-white flex items-center justify-center shrink-0">
+                    <XCircle className="w-3.5 h-3.5 text-red-500" />
+                  </div>
                   <h3 className="text-sm font-semibold text-foreground">Most Missed Tasks (30 days)</h3>
                 </div>
 
@@ -456,7 +466,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <Users className="w-4 h-4 text-purple-500" />
+                  <div className="w-6 h-6 rounded-full bg-purple-100 dark:bg-white flex items-center justify-center shrink-0">
+                    <Users className="w-3.5 h-3.5 text-purple-500" />
+                  </div>
                   <h3 className="text-sm font-semibold text-foreground">Staff Workload (30 days)</h3>
                 </div>
 
@@ -491,7 +503,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <Calendar className="w-4 h-4 text-teal-500" />
+                  <div className="w-6 h-6 rounded-full bg-teal-100 dark:bg-white flex items-center justify-center shrink-0">
+                    <Calendar className="w-3.5 h-3.5 text-teal-500" />
+                  </div>
                   <h3 className="text-sm font-semibold text-foreground">Activity (Last 7 Days)</h3>
                 </div>
 
@@ -504,9 +518,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                         <div className="text-xs font-medium text-muted-foreground mb-1">{day.dayName}</div>
                         <div className={`text-xs p-2 rounded ${
                           day.totalTasks === 0 ? 'bg-muted text-muted-foreground' :
-                          day.completionRate >= 80 ? 'bg-green-100 text-green-700' :
-                          day.completionRate >= 60 ? 'bg-amber-100 text-amber-700' :
-                          'bg-red-100 text-red-700'
+                          day.completionRate >= 80 ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300' :
+                          day.completionRate >= 60 ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' :
+                          'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300'
                         }`}>
                           <div className="font-bold">{day.completedTasks}</div>
                           <div className="text-[10px]">/{day.totalTasks}</div>
@@ -630,9 +644,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                   <div className="text-xs text-muted-foreground">Overload Threshold</div>
                 </CardContent>
               </Card>
-              <Card className={weeklyData.overloadedDays > 0 ? 'border-red-200 bg-red-50' : ''}>
+              <Card className={weeklyData.overloadedDays > 0 ? 'border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/30' : ''}>
                 <CardContent className="pt-3 pb-3">
-                  <div className={`text-xl font-bold ${weeklyData.overloadedDays > 0 ? 'text-red-600' : 'text-foreground'}`}>
+                  <div className={`text-xl font-bold ${weeklyData.overloadedDays > 0 ? 'text-red-600 dark:text-red-400' : 'text-foreground'}`}>
                     {weeklyData.overloadedDays}
                   </div>
                   <div className="text-xs text-muted-foreground">Overloaded Days</div>
@@ -651,20 +665,20 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             </Card>
 
             {weeklyData.suggestions && weeklyData.suggestions.length > 0 && (
-              <Card className="border-amber-200 bg-amber-50">
+              <Card className="border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30">
                 <CardHeader className="pb-2 pt-4">
                   <CardTitle className="text-sm flex items-center gap-2">
-                    <Lightbulb className="w-4 h-4 text-amber-600" />
-                    Redistribution Suggestions
+                    <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <span className="text-foreground">Redistribution Suggestions</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0">
                   <ul className="space-y-2">
                     {weeklyData.suggestions.map((suggestion, index) => (
                       <li key={index} className="flex items-start gap-2 text-sm">
-                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600 mt-0.5 shrink-0" />
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
                         <div>
-                          <span className="font-medium">{suggestion.taskName}</span>
+                          <span className="font-medium text-foreground">{suggestion.taskName}</span>
                           <p className="text-xs text-muted-foreground">{suggestion.reason}</p>
                         </div>
                       </li>
