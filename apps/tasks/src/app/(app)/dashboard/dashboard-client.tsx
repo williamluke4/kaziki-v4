@@ -281,7 +281,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-6 h-6 rounded-full bg-white/80 dark:bg-white/80 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-white/90 dark:bg-white/90 flex items-center justify-center shrink-0">
                     {adminStats.weekComparison.trend === 'up' ? (
                       <TrendingUp className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                     ) : adminStats.weekComparison.trend === 'down' ? (
@@ -326,7 +326,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                   <>
                     <div className="flex items-center justify-between mb-3 gap-3">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-6 h-6 rounded-full bg-white/80 dark:bg-white/80 flex items-center justify-center shrink-0">
+                        <div className="w-6 h-6 rounded-full bg-white/90 dark:bg-white/90 flex items-center justify-center shrink-0">
                           <AlertTriangle className="w-4 h-4 text-card -mt-0.5" strokeWidth={2.5} />
                         </div>
                         <h3 className="text-sm font-semibold text-foreground truncate">
@@ -355,7 +355,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                   </>
                 ) : (
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/80 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-white/90 dark:bg-white/90 flex items-center justify-center shrink-0">
                       <Check className="w-4 h-4 text-card" strokeWidth={2.5} />
                     </div>
                     <span className="text-sm font-medium text-foreground">All tasks yesterday complete</span>
@@ -368,7 +368,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-6 h-6 rounded-full bg-white/80 dark:bg-white/80 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-white/90 dark:bg-white/90 flex items-center justify-center shrink-0">
                     <Trophy className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Top Staff (30 days)</h3>
@@ -403,7 +403,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-6 h-6 rounded-full bg-white/80 dark:bg-white/80 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-white/90 dark:bg-white/90 flex items-center justify-center shrink-0">
                     <Building2 className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Department Performance (30 days)</h3>
@@ -433,7 +433,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-6 h-6 rounded-full bg-white/80 dark:bg-white/80 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-white/90 dark:bg-white/90 flex items-center justify-center shrink-0">
                     <XCircle className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Most Missed Tasks (30 days)</h3>
@@ -466,7 +466,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-6 h-6 rounded-full bg-white/80 dark:bg-white/80 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-white/90 dark:bg-white/90 flex items-center justify-center shrink-0">
                     <Users className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Staff Workload (30 days)</h3>
@@ -484,7 +484,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                         </div>
                         <div className="h-2 bg-muted rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-blue-500 dark:bg-blue-600 rounded-full"
+                            className="h-full bg-white/70 rounded-full"
                             style={{ width: `${(staff.totalAssigned / maxWorkload) * 100}%` }}
                           />
                         </div>
@@ -503,7 +503,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <Card>
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-6 h-6 rounded-full bg-white/80 dark:bg-white/80 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-white/90 dark:bg-white/90 flex items-center justify-center shrink-0">
                     <Calendar className="w-3.5 h-3.5 text-card" strokeWidth={2.5} />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Activity (Last 7 Days)</h3>
@@ -518,9 +518,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                         <div className="text-xs font-medium text-muted-foreground mb-1">{day.dayName}</div>
                         <div className={`text-xs p-2 rounded ${
                           day.totalTasks === 0 ? 'bg-muted text-muted-foreground' :
-                          day.completionRate >= 80 ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300' :
-                          day.completionRate >= 60 ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' :
-                          'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300'
+                          day.completionRate >= 80 ? 'bg-white/70 text-foreground' :
+                          day.completionRate >= 60 ? 'bg-white/70 text-foreground' :
+                          'bg-white/70 text-foreground'
                         }`}>
                           <div className="font-bold">{day.completedTasks}</div>
                           <div className="text-[10px]">/{day.totalTasks}</div>
@@ -574,8 +574,8 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="flex items-center gap-1 bg-muted rounded-lg p-0.5">
               <Button
                 variant={viewMode === 'weekly' ? 'default' : 'ghost'}
@@ -584,7 +584,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                 className="h-7 px-2 gap-1"
               >
                 <BarChart3 className="w-3.5 h-3.5" />
-                Week
+                <span className="hidden xs:inline">Week</span>
               </Button>
               <Button
                 variant={viewMode === 'monthly' ? 'default' : 'ghost'}
@@ -593,11 +593,11 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                 className="h-7 px-2 gap-1"
               >
                 <Calendar className="w-3.5 h-3.5" />
-                Month
+                <span className="hidden xs:inline">Month</span>
               </Button>
             </div>
 
-            <div className="flex items-center gap-1 ml-2">
+            <div className="flex items-center gap-1">
               <Button variant="outline" size="icon" className="h-7 w-7" onClick={handlePrevious}>
                 <ChevronLeft className="w-4 h-4" />
               </Button>
