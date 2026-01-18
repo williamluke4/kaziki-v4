@@ -94,7 +94,7 @@ export function TaskCard({
 
             {/* Show completion info if completed */}
             {isCompleted && completedBy && completedAt && (
-              <p className="text-xs sm:text-sm text-green-500 dark:text-green-400 mt-1">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                 Completed by {completedBy} · {completedAt}
               </p>
             )}
@@ -154,17 +154,17 @@ export function TaskCard({
             disabled={showLoading}
             className={`shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors ${
               isCompleted
-                ? 'bg-green-50 dark:bg-green-900/200 dark:bg-white text-white dark:text-foreground cursor-default'
+                ? 'bg-white text-background hover:bg-white/90 cursor-pointer'
                 : showLoading
-                ? 'border-2 border-green-500 dark:border-white text-green-500 dark:text-green-400 dark:text-white cursor-wait'
-                : 'border-2 border-green-500 dark:border-white hover:bg-green-50 dark:bg-green-900/200 dark:hover:bg-white hover:text-white dark:hover:text-foreground text-green-500 dark:text-green-400 dark:text-white cursor-pointer'
+                ? 'border-2 border-white text-white cursor-wait'
+                : 'border-2 border-white text-white hover:bg-white hover:text-background cursor-pointer'
             }`}
-            title={isCompleted ? 'Completed' : 'Complete task'}
+            title={isCompleted ? 'Click to uncomplete' : 'Complete task'}
           >
             {showLoading ? (
               <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
             ) : (
-              <Check className="w-4 h-4 sm:w-5 sm:h-5" />
+              <Check className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />
             )}
           </button>
         </div>

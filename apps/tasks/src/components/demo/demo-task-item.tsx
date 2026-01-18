@@ -55,15 +55,15 @@ export function DemoTaskItem({
       <Card className="opacity-60">
         <CardContent className="py-2.5 px-3 flex items-center gap-2">
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-muted-foreground">{name}</p>
-            <p className="text-[10px] text-green-600 dark:text-green-400">Completed by {completedBy} · {completedAt}</p>
+            <p className="text-sm font-medium text-muted-foreground line-through">{name}</p>
+            <p className="text-[10px] text-muted-foreground">Completed by {completedBy} · {completedAt}</p>
           </div>
-          {/* Green filled circle on right */}
+          {/* White filled circle on right */}
           <button
             onClick={handleClick}
-            className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-green-500 dark:bg-green-600 text-white"
+            className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-white dark:bg-white text-background"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Check className="w-3.5 h-3.5 stroke-[3]" />
           </button>
         </CardContent>
       </Card>
@@ -72,7 +72,7 @@ export function DemoTaskItem({
 
   // Pending/Overdue task card
   return (
-    <Card className={isOverdue ? 'border-red-200 bg-red-50' : ''}>
+    <Card className={isOverdue ? 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/30' : ''}>
       <CardContent className="py-2.5 px-3 flex items-center gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
@@ -88,20 +88,20 @@ export function DemoTaskItem({
             <p className="text-[10px] text-muted-foreground">{secondaryText}</p>
           )}
         </div>
-        {/* Complete button on right - green outline circle */}
+        {/* Complete button on right - white outline circle */}
         <button
           onClick={handleClick}
           disabled={isAnimating}
           className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
             isAnimating
-              ? 'border-2 border-green-500 text-green-500 dark:text-green-400'
-              : 'border-2 border-green-500 hover:bg-green-500 hover:text-white text-green-500 dark:text-green-400'
+              ? 'border-2 border-white text-white'
+              : 'border-2 border-white hover:bg-white hover:text-background text-white'
           }`}
         >
           {isAnimating ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
           ) : (
-            <Check className="w-3.5 h-3.5" />
+            <Check className="w-3.5 h-3.5 stroke-[3]" />
           )}
         </button>
       </CardContent>

@@ -31,6 +31,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
   const pathname = usePathname()
   const router = useRouter()
   const [hasSocialAccount, setHasSocialAccount] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     fetch('/api/auth/linked-apps')
@@ -107,13 +108,16 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
         <div className="container mx-auto px-4 h-16 flex items-center">
           {/* Left section - hamburger menu */}
           <div className="flex-1 flex justify-start">
-          <DropdownMenu>
+          <DropdownMenu modal open={menuOpen} onOpenChange={setMenuOpen}>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
                 <Menu className="w-5 h-5" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-64">
+            {menuOpen && (
+              <div className="fixed inset-0 bg-black/60 z-40" onClick={() => setMenuOpen(false)} />
+            )}
+            <DropdownMenuContent align="start" className="w-64 z-50">
               {/* Admin sees Dashboard first */}
               {isAdmin && (
                 <DropdownMenuItem asChild>

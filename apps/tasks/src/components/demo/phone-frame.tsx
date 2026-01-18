@@ -5,8 +5,8 @@ interface PhoneFrameProps {
 export function PhoneFrame({ children }: PhoneFrameProps) {
   return (
     <div className="relative">
-      {/* Outer bezel - dark gray */}
-      <div className="bg-gray-800 rounded-[2rem] p-2 shadow-2xl">
+      {/* Outer bezel - matches dark mode background */}
+      <div className="bg-[hsl(222,47%,7%)] rounded-[2rem] p-2 shadow-2xl">
         {/* Inner screen area */}
         <div className="bg-card rounded-[1.5rem] overflow-hidden">
           {/* Screen content */}
