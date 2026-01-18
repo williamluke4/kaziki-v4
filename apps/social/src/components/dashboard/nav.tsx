@@ -50,7 +50,7 @@ export function DashboardNav({ user }: DashboardNavProps) {
     : user.email[0].toUpperCase();
 
   return (
-    <nav className="border-b bg-card">
+    <nav className="border-b bg-background">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Hamburger Menu */}
