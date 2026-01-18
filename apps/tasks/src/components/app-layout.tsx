@@ -199,7 +199,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
           {/* Center section - Logo */}
           <Link href={isAdmin ? '/dashboard' : '/my-tasks'} className="flex items-center gap-2 text-xl font-bold text-foreground">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-tasks.svg" alt="" className="w-6 h-6 dark:brightness-0 dark:invert" />
+            <img src="/logo-tasks.svg" alt="" className="w-6 h-6 dark:brightness-0 dark:invert -translate-y-0.5" />
             <span>Kaziki<span className="text-blue-600 dark:text-blue-400 dark:text-accent">Tasks</span></span>
           </Link>
 
