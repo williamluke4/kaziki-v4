@@ -286,9 +286,9 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                     adminStats.weekComparison.trend === 'down' ? 'bg-red-600' : 'bg-muted'
                   }`}>
                     {adminStats.weekComparison.trend === 'up' ? (
-                      <TrendingUp className="w-3.5 h-3.5 text-card" />
+                      <TrendingUp className="w-3.5 h-3.5 text-white" />
                     ) : adminStats.weekComparison.trend === 'down' ? (
-                      <TrendingDown className="w-3.5 h-3.5 text-card" />
+                      <TrendingDown className="w-3.5 h-3.5 text-white" />
                     ) : (
                       <Minus className="w-3.5 h-3.5 text-foreground" />
                     )}
@@ -330,7 +330,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                     <div className="flex items-center justify-between mb-3 gap-3">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 rounded-full bg-amber-600 flex items-center justify-center shrink-0">
-                          <AlertTriangle className="w-3.5 h-3.5 text-card" />
+                          <AlertTriangle className="w-3.5 h-3.5 text-white" />
                         </div>
                         <h3 className="text-sm font-semibold text-foreground truncate">
                           {adminStats.missedTasksYesterday.length} missed yesterday
@@ -359,7 +359,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                 ) : (
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
-                      <Check className="w-4 h-4 text-card" />
+                      <Check className="w-4 h-4 text-white" />
                     </div>
                     <span className="text-sm font-medium text-foreground">All tasks yesterday complete</span>
                   </div>
@@ -372,7 +372,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-amber-600 flex items-center justify-center shrink-0">
-                    <Trophy className="w-3.5 h-3.5 text-card" />
+                    <Trophy className="w-3.5 h-3.5 text-white" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Top Staff (30 days)</h3>
                 </div>
@@ -407,7 +407,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
-                    <Building2 className="w-3.5 h-3.5 text-card" />
+                    <Building2 className="w-3.5 h-3.5 text-white" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Department Performance (30 days)</h3>
                 </div>
@@ -437,7 +437,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-red-600 flex items-center justify-center shrink-0">
-                    <XCircle className="w-3.5 h-3.5 text-card" />
+                    <XCircle className="w-3.5 h-3.5 text-white" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Most Missed Tasks (30 days)</h3>
                 </div>
@@ -470,7 +470,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center shrink-0">
-                    <Users className="w-3.5 h-3.5 text-card" />
+                    <Users className="w-3.5 h-3.5 text-white" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Staff Workload (30 days)</h3>
                 </div>
@@ -507,7 +507,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-teal-600 flex items-center justify-center shrink-0">
-                    <Calendar className="w-3.5 h-3.5 text-card" />
+                    <Calendar className="w-3.5 h-3.5 text-white" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Activity (Last 7 Days)</h3>
                 </div>
