@@ -260,7 +260,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
       <div>
         <h1 className="text-2xl font-bold">
           <span className="text-foreground">Hi </span>
-          <span className="text-blue-600">{user.name.split(' ')[0]}</span>
+          <span className="text-blue-600 dark:text-accent">{user.name.split(' ')[0]}</span>
         </h1>
         <p className="text-muted-foreground">Here&apos;s your team overview</p>
       </div>

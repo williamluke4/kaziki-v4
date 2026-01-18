@@ -72,7 +72,7 @@ export function TaskCard({
 
   // Same card structure for both completed and pending - matching Manage Tasks exactly
   return (
-    <Card className={`text-[16px] ${isCompleted ? 'opacity-60' : ''} ${isOverdue ? 'border-red-200 bg-red-50' : ''} ${isSelected ? 'ring-2 ring-primary' : ''}`}>
+    <Card className={`text-[16px] ${isCompleted ? 'opacity-60' : ''} ${isOverdue ? 'border-red-500/50 bg-red-500/10' : ''} ${isSelected ? 'ring-2 ring-primary' : ''}`}>
       <CardContent className="py-3 sm:py-4 px-3 sm:px-6">
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Selection checkbox - shown in batch edit mode */}
@@ -85,21 +85,21 @@ export function TaskCard({
           )}
 
           <div className="flex-1 min-w-0">
-            <h3 className={`font-medium ${isCompleted ? 'text-slate-500' : 'text-slate-900'}`}>
+            <h3 className={`font-medium ${isCompleted ? 'text-muted-foreground' : 'text-foreground'}`}>
               {name}
             </h3>
             {description && (
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{description}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">{description}</p>
             )}
 
             {/* Show completion info if completed */}
             {isCompleted && completedBy && completedAt && (
-              <p className="text-xs sm:text-sm text-green-600 mt-1">
+              <p className="text-xs sm:text-sm text-green-500 mt-1">
                 Completed by {completedBy} · {completedAt}
               </p>
             )}
 
-            <div className="flex items-center gap-1 sm:gap-1.5 mt-1 sm:mt-1.5 flex-wrap text-xs sm:text-sm text-slate-500">
+            <div className="flex items-center gap-1 sm:gap-1.5 mt-1 sm:mt-1.5 flex-wrap text-xs sm:text-sm text-muted-foreground">
               {/* Department / Label grouped together */}
               {assignee && (
                 <span>
@@ -122,7 +122,7 @@ export function TaskCard({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="shrink-0 w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                  className="shrink-0 w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                   title="Task options"
                 >
                   <MoreVertical className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

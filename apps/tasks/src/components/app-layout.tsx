@@ -197,7 +197,7 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
           <Link href={isAdmin ? '/dashboard' : '/my-tasks'} className="flex items-center gap-2 text-xl font-bold text-foreground">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-tasks.svg" alt="" className="w-6 h-6" />
-            <span>Kaziki<span className="text-primary">Tasks</span></span>
+            <span>Kaziki<span className="text-blue-600 dark:text-accent">Tasks</span></span>
           </Link>
 
           {/* Right section - Account dropdown */}
@@ -205,8 +205,8 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full">
-                <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                  <span className="text-sm font-medium text-primary">
+                <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">
+                  <span className="text-sm font-medium text-accent dark:text-accent">
                     {user.name.charAt(0).toUpperCase()}
                   </span>
                 </div>

@@ -468,7 +468,7 @@ export default function CalendarPage() {
 
   const getSyncStatusIcon = (feed: CalendarFeed) => {
     if (!feed.lastSyncAt) {
-      return <Clock className="w-4 h-4 text-slate-400" />
+      return <Clock className="w-4 h-4 text-muted-foreground" />
     }
     if (feed.lastSyncStatus === 'success') {
       return <CheckCircle className="w-4 h-4 text-green-500" />
@@ -482,7 +482,7 @@ export default function CalendarPage() {
   }
 
   if (isLoading) {
-    return <div className="text-center py-12 text-slate-500">Loading...</div>
+    return <div className="text-center py-12 text-muted-foreground">Loading...</div>
   }
 
   return (
@@ -490,8 +490,8 @@ export default function CalendarPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">Calendar</h1>
-          <p className="text-slate-500">Manage events and schedules</p>
+          <h1 className="text-xl font-semibold text-foreground">Calendar</h1>
+          <p className="text-muted-foreground">Manage events and schedules</p>
         </div>
 
         <div className="flex gap-2">
@@ -534,7 +534,7 @@ export default function CalendarPage() {
               </div>
 
               {eventTypes.length === 0 ? (
-                <p className="text-sm text-slate-500">No event types yet. Create one to start adding events.</p>
+                <p className="text-sm text-muted-foreground">No event types yet. Create one to start adding events.</p>
               ) : (
                 <div className="space-y-2">
                   {eventTypes.map(et => (
@@ -588,8 +588,8 @@ export default function CalendarPage() {
 
               {feeds.length === 0 ? (
                 <div className="text-center py-6 bg-slate-50 rounded-lg">
-                  <Rss className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                  <p className="text-sm text-slate-500">
+                  <Rss className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">
                     No external feeds. Add an iCal feed to sync events.
                   </p>
                 </div>
@@ -601,7 +601,7 @@ export default function CalendarPage() {
                         <div className="flex items-start justify-between">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <h4 className="font-medium text-slate-900">{feed.name}</h4>
+                              <h4 className="font-medium text-foreground">{feed.name}</h4>
                               <Badge
                                 variant="outline"
                                 style={{
@@ -612,10 +612,10 @@ export default function CalendarPage() {
                                 {feed.eventType.name}
                               </Badge>
                             </div>
-                            <p className="text-sm text-slate-500 mt-1 truncate">
+                            <p className="text-sm text-muted-foreground mt-1 truncate">
                               {feed.url}
                             </p>
-                            <div className="flex items-center gap-2 mt-1 text-sm text-slate-500">
+                            <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
                               <span className="flex items-center gap-1">
                                 {getSyncStatusIcon(feed)}
                                 {getLastSyncText(feed)}
@@ -934,7 +934,7 @@ export default function CalendarPage() {
                 </SelectContent>
               </Select>
               {eventTypes.length === 0 && (
-                <p className="text-sm text-slate-500 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   <button
                     type="button"
                     className="text-blue-500 hover:underline"
@@ -1026,12 +1026,12 @@ export default function CalendarPage() {
           {selectedEvent && (
             <div className="space-y-4">
               <div>
-                <Label className="text-slate-500">Type</Label>
+                <Label className="text-muted-foreground">Type</Label>
                 <p className="font-medium">{selectedEvent.eventType.name}</p>
               </div>
 
               <div>
-                <Label className="text-slate-500">Date</Label>
+                <Label className="text-muted-foreground">Date</Label>
                 <p className="font-medium">
                   {format(new Date(selectedEvent.startDate), 'MMM d, yyyy')}
                   {selectedEvent.startDate !== selectedEvent.endDate && (
@@ -1042,15 +1042,15 @@ export default function CalendarPage() {
 
               {selectedEvent.description && (
                 <div>
-                  <Label className="text-slate-500">Description</Label>
-                  <p className="text-slate-700">{selectedEvent.description}</p>
+                  <Label className="text-muted-foreground">Description</Label>
+                  <p className="text-foreground">{selectedEvent.description}</p>
                 </div>
               )}
 
               {selectedEvent.user && (
                 <div>
-                  <Label className="text-slate-500">Created by</Label>
-                  <p className="text-slate-700">{selectedEvent.user.name}</p>
+                  <Label className="text-muted-foreground">Created by</Label>
+                  <p className="text-foreground">{selectedEvent.user.name}</p>
                 </div>
               )}
 

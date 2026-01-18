@@ -46,19 +46,19 @@
     --card-foreground: 0 0% 98%;
     --popover: 222 47% 11%;
     --popover-foreground: 0 0% 98%;
-    --primary: 210 100% 60%;
+    --primary: 0 0% 100%;
     --primary-foreground: 222 47% 8%;
     --secondary: 222 47% 14%;
     --secondary-foreground: 0 0% 98%;
     --muted: 222 47% 14%;
     --muted-foreground: 215 20% 65%;
-    --accent: 217 91% 60%;
+    --accent: 222 60% 55%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 50%;
     --destructive-foreground: 0 0% 98%;
     --border: 222 47% 20%;
     --input: 222 47% 14%;
-    --ring: 210 100% 60%;
+    --ring: 222 60% 55%;
     --chart-1: 210 100% 60%;
     --chart-2: 180 70% 45%;
     --chart-3: 200 80% 55%;
@@ -84,5 +84,19 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
     min-height: 100vh;
+  }
+  /* Thicker borders in dark mode for better visibility */
+  .dark .border,
+  .dark [class*="border-"] {
+    border-width: 1.5px;
+  }
+  .dark .border-2 {
+    border-width: 2px;
+  }
+  .dark .divide-y > * + * {
+    border-top-width: 1.5px;
+  }
+  .dark .divide-x > * + * {
+    border-left-width: 1.5px;
   }
 }

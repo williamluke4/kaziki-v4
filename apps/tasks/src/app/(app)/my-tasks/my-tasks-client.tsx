@@ -364,7 +364,7 @@ export function MyTasksClient({ user, departments, routines, users }: MyTasksCli
       <div>
         <h1 className="text-2xl font-bold">
           <span className="text-foreground">Hi </span>
-          <span className="text-blue-600">{user.name.split(' ')[0]}</span>
+          <span className="text-blue-600 dark:text-accent">{user.name.split(' ')[0]}</span>
         </h1>
         <p className="text-muted-foreground">Here&apos;s what needs doing today</p>
       </div>

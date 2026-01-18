@@ -203,7 +203,7 @@ export default function SettingsPage() {
               <div className="p-4 bg-card rounded-xl border">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="font-semibold text-foreground">Kaziki</span>
-                  <span className="font-semibold text-primary">Tasks</span>
+                  <span className="font-semibold text-blue-600 dark:text-accent">Tasks</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   {org?.billingStatus === 'active' ? (
