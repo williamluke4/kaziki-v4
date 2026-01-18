@@ -112,7 +112,8 @@ export function groupTasksByDepartmentAndLabel<T extends TaskWithGroupingInfo>(
   const departmentMap = new Map<string | null, T[]>()
 
   for (const task of tasks) {
-    const deptId = task.assignedDepartment?.id || null
+    // If task is assigned to a user directly (not via department), use 'personal' as department ID
+    const deptId = task.assignedDepartment?.id || (task.assignedUser ? 'personal' : null)
     if (!departmentMap.has(deptId)) {
       departmentMap.set(deptId, [])
     }
@@ -124,7 +125,10 @@ export function groupTasksByDepartmentAndLabel<T extends TaskWithGroupingInfo>(
 
   Array.from(departmentMap.entries()).forEach(([deptId, deptTasks]) => {
     const firstTask = deptTasks[0]
-    const departmentName = firstTask?.assignedDepartment?.name || null
+    // Show "Personal" for tasks assigned to users directly, or the department name, or null
+    const departmentName = deptId === 'personal'
+      ? 'Personal'
+      : firstTask?.assignedDepartment?.name || null
 
     // Group tasks by label within this department
     const labelMap = new Map<string | null, T[]>()
