@@ -311,7 +311,7 @@ export function UserEditModal({
             {canDelete && (
               <Button
                 variant="ghost"
-                className="text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50 mr-auto"
+                className="text-red-600 dark:text-red-400 hover:text-red-700 dark:text-red-400 hover:bg-red-50 mr-auto"
                 onClick={() => setShowDeleteConfirm(true)}
               >
                 <Trash2 className="h-4 w-4 mr-1" />

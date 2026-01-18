@@ -335,7 +335,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                       </div>
                       <Link
                         href="/activity?tab=missed"
-                        className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline whitespace-nowrap shrink-0"
+                        className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline whitespace-nowrap shrink-0"
                       >
                         See all
                       </Link>
@@ -404,7 +404,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-white flex items-center justify-center shrink-0">
-                    <Building2 className="w-3.5 h-3.5 text-blue-500" />
+                    <Building2 className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Department Performance (30 days)</h3>
                 </div>
@@ -467,7 +467,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-purple-100 dark:bg-white flex items-center justify-center shrink-0">
-                    <Users className="w-3.5 h-3.5 text-purple-500" />
+                    <Users className="w-3.5 h-3.5 text-purple-500 dark:text-purple-400" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Staff Workload (30 days)</h3>
                 </div>
@@ -504,7 +504,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-teal-100 dark:bg-white flex items-center justify-center shrink-0">
-                    <Calendar className="w-3.5 h-3.5 text-teal-500" />
+                    <Calendar className="w-3.5 h-3.5 text-teal-500 dark:text-teal-400" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Activity (Last 7 Days)</h3>
                 </div>

@@ -168,7 +168,7 @@ export default function SettingsPage() {
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-white flex items-center justify-center">
-                <Palette className="w-5 h-5 text-purple-600" />
+                <Palette className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               </div>
               <CardTitle className="text-lg">Appearance</CardTitle>
             </div>
@@ -231,7 +231,7 @@ export default function SettingsPage() {
               <div className="p-4 bg-card rounded-xl border">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="font-semibold text-foreground">Kaziki</span>
-                  <span className="font-semibold text-purple-600 dark:text-purple-400">Social</span>
+                  <span className="font-semibold text-purple-600 dark:text-purple-400 dark:text-purple-400">Social</span>
                 </div>
                 {socialCredits ? (
                   <div className="space-y-2">
@@ -260,7 +260,7 @@ export default function SettingsPage() {
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-white flex items-center justify-center">
-                <QrCode className="w-5 h-5 text-purple-600" />
+                <QrCode className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               </div>
               <CardTitle className="text-lg">Team Access</CardTitle>
             </div>

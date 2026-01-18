@@ -134,11 +134,11 @@ export default function SignupPage() {
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <Link href="/" className="text-2xl font-bold text-foreground mb-2 block">
-              Kaziki<span className="text-blue-600">Social</span>
+              Kaziki<span className="text-blue-600 dark:text-blue-400">Social</span>
             </Link>
             <div className="mt-2 p-3 bg-green-50 rounded-lg border border-green-200">
-              <p className="text-green-800 font-medium">$5 free credits to start</p>
-              <p className="text-green-600 text-sm">~25 cents per post • No credit card required</p>
+              <p className="text-green-800 dark:text-green-400 font-medium">$5 free credits to start</p>
+              <p className="text-green-600 dark:text-green-400 text-sm">~25 cents per post • No credit card required</p>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -155,7 +155,7 @@ export default function SignupPage() {
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-2 text-gray-500">Or</span>
+                <span className="bg-card px-2 text-muted-foreground">Or</span>
               </div>
             </div>
 
@@ -170,7 +170,7 @@ export default function SignupPage() {
 
             <div className="text-center text-sm">
               <span className="text-muted-foreground">Already have an account? </span>
-              <Link href="/login" className="text-blue-600 hover:underline font-medium">
+              <Link href="/login" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">
                 Sign in
               </Link>
             </div>
@@ -187,7 +187,7 @@ export default function SignupPage() {
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <Link href="/" className="text-2xl font-bold text-foreground mb-2 block">
-              Kaziki<span className="text-blue-600">Social</span>
+              Kaziki<span className="text-blue-600 dark:text-blue-400">Social</span>
             </Link>
             <CardTitle>Sign in with Kaziki Tasks</CardTitle>
             <CardDescription>Use your existing Kaziki Tasks account</CardDescription>
@@ -247,7 +247,7 @@ export default function SignupPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <Link href="/" className="text-2xl font-bold text-foreground mb-2 block">
-            Kaziki<span className="text-blue-600">Social</span>
+            Kaziki<span className="text-blue-600 dark:text-blue-400">Social</span>
           </Link>
           <CardTitle>Create your account</CardTitle>
           <CardDescription>Start creating social media posts in seconds</CardDescription>
@@ -318,7 +318,7 @@ export default function SignupPage() {
             Back
           </Button>
 
-          <p className="mt-4 text-xs text-center text-gray-500">
+          <p className="mt-4 text-xs text-center text-muted-foreground">
             By signing up, you agree to our{" "}
             <Link href="/terms" className="underline">
               Terms of Service

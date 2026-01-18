@@ -154,10 +154,10 @@ export function TaskCard({
             disabled={showLoading}
             className={`shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors ${
               isCompleted
-                ? 'bg-green-500 dark:bg-white text-white dark:text-foreground cursor-default'
+                ? 'bg-green-50 dark:bg-green-900/200 dark:bg-white text-white dark:text-foreground cursor-default'
                 : showLoading
                 ? 'border-2 border-green-500 dark:border-white text-green-500 dark:text-green-400 dark:text-white cursor-wait'
-                : 'border-2 border-green-500 dark:border-white hover:bg-green-500 dark:hover:bg-white hover:text-white dark:hover:text-foreground text-green-500 dark:text-green-400 dark:text-white cursor-pointer'
+                : 'border-2 border-green-500 dark:border-white hover:bg-green-50 dark:bg-green-900/200 dark:hover:bg-white hover:text-white dark:hover:text-foreground text-green-500 dark:text-green-400 dark:text-white cursor-pointer'
             }`}
             title={isCompleted ? 'Completed' : 'Complete task'}
           >

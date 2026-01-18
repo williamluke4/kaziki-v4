@@ -68,7 +68,7 @@ interface TimeSectionHeaderProps {
 
 export function TimeSectionHeader({ title, count, variant }: TimeSectionHeaderProps) {
   const colorClasses = {
-    overdue: 'text-red-600 dark:text-red-400 dark:text-red-400',
+    overdue: 'text-red-600 dark:text-red-400',
     today: 'text-muted-foreground dark:text-white/90',
     completed: 'text-slate-400 dark:text-white/60'
   }

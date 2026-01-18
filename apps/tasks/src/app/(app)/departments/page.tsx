@@ -278,10 +278,10 @@ export default function DepartmentsPage() {
                       <span className="text-sm font-semibold text-foreground">{dept.name}</span>
                       {dept.isSystemLocked && (
                         <span title="System department">
-                          <Lock className="w-3 h-3 text-slate-400" />
+                          <Lock className="w-3 h-3 text-muted-foreground" />
                         </span>
                       )}
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-muted-foreground">
                         {dept.userCount} member{dept.userCount !== 1 ? 's' : ''} · {dept.taskCount} task{dept.taskCount !== 1 ? 's' : ''}
                       </span>
                     </div>
@@ -311,18 +311,18 @@ export default function DepartmentsPage() {
                   {/* Labels nested under department */}
                   <div className="pl-4 space-y-2">
                     {dept.labels.length === 0 ? (
-                      <p className="text-sm text-slate-400 italic">No labels</p>
+                      <p className="text-sm text-muted-foreground italic">No labels</p>
                     ) : (
                       dept.labels.map(label => (
                         <div key={label.id} className="flex items-center justify-between py-1.5">
                           <div className="flex items-center gap-2">
-                            <Tag className="w-3 h-3 text-slate-400" />
-                            <span className="text-sm text-slate-600">{label.name}</span>
+                            <Tag className="w-3 h-3 text-muted-foreground" />
+                            <span className="text-sm text-muted-foreground">{label.name}</span>
                           </div>
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-red-400 hover:text-red-600 hover:bg-red-50 h-6 w-6 p-0"
+                            className="text-red-400 dark:text-red-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 h-6 w-6 p-0"
                             onClick={() => {
                               setSelectedDeptForLabels(dept)
                               handleDeleteLabel(label.id)
@@ -338,7 +338,7 @@ export default function DepartmentsPage() {
                     {/* Quick add label */}
                     <button
                       onClick={() => openLabelDialog(dept)}
-                      className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 py-1"
+                      className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 py-1"
                     >
                       <Plus className="w-3 h-3" />
                       Add label

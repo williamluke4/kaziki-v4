@@ -82,30 +82,30 @@ export default function LandingPage() {
 
           <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
             <div className="text-center">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Upload className="w-8 h-8 text-blue-600 dark:text-blue-400" />
               </div>
-              <h3 className="text-xl font-semibold mb-2">1. Upload a photo</h3>
+              <h3 className="text-xl font-semibold text-foreground mb-2">1. Upload a photo</h3>
               <p className="text-muted-foreground">
                 Drop your image into our web app — that&apos;s all you need to do
               </p>
             </div>
 
             <div className="text-center">
-              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="w-8 h-8 text-purple-600" />
+              <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="w-8 h-8 text-purple-600 dark:text-purple-400" />
               </div>
-              <h3 className="text-xl font-semibold mb-2">2. We write it</h3>
+              <h3 className="text-xl font-semibold text-foreground mb-2">2. We write it</h3>
               <p className="text-muted-foreground">
                 AI creates platform-optimized captions for all 5 platforms
               </p>
             </div>
 
             <div className="text-center">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Send className="w-8 h-8 text-green-600 dark:text-green-400" />
               </div>
-              <h3 className="text-xl font-semibold mb-2">3. You approve</h3>
+              <h3 className="text-xl font-semibold text-foreground mb-2">3. You approve</h3>
               <p className="text-muted-foreground">
                 Review, edit if needed, then copy to your socials or auto-publish
               </p>
@@ -125,7 +125,7 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
             <Card>
               <CardHeader>
-                <Brain className="w-10 h-10 text-indigo-600 mb-2" />
+                <Brain className="w-10 h-10 text-indigo-600 dark:text-indigo-400 mb-2" />
                 <CardTitle>Scientifically-backed engagement</CardTitle>
                 <CardDescription>
                   We use proven psychology principles behind social media engagement to create genuine,
@@ -146,7 +146,7 @@ export default function LandingPage() {
 
             <Card>
               <CardHeader>
-                <Sparkles className="w-10 h-10 text-amber-600 mb-2" />
+                <Sparkles className="w-10 h-10 text-amber-600 dark:text-amber-400 mb-2" />
                 <CardTitle>Personalized to your brand</CardTitle>
                 <CardDescription>
                   Tell us about you, your brand, and your context. We&apos;ll craft personalized posts that resonate with your audience.
@@ -166,7 +166,7 @@ export default function LandingPage() {
 
             <Card>
               <CardHeader>
-                <Users className="w-10 h-10 text-purple-600 mb-2" />
+                <Users className="w-10 h-10 text-purple-600 dark:text-purple-400 mb-2" />
                 <CardTitle>All platforms, one photo</CardTitle>
                 <CardDescription>
                   Instagram, Facebook, TikTok, LinkedIn, and WhatsApp — each optimized for its platform
@@ -176,7 +176,7 @@ export default function LandingPage() {
 
             <Card>
               <CardHeader>
-                <Check className="w-10 h-10 text-teal-600 mb-2" />
+                <Check className="w-10 h-10 text-teal-600 dark:text-teal-400 mb-2" />
                 <CardTitle>Quality checked</CardTitle>
                 <CardDescription>
                   Every post is reviewed by a second AI before you see it — catching mistakes before
@@ -279,7 +279,7 @@ export default function LandingPage() {
             <div>
               <h3 className="text-white font-bold text-lg mb-4 flex items-center gap-2">
                 <img src="/logo-social.svg" alt="" className="w-6 h-6" />
-                Kaziki<span className="text-blue-400">Social</span>
+                Kaziki<span className="text-blue-400 dark:text-blue-400">Social</span>
               </h3>
               <p className="text-sm">
                 Turn one photo into posts for Instagram, Facebook, TikTok, LinkedIn, and WhatsApp.

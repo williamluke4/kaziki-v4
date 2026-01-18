@@ -937,7 +937,7 @@ export default function CalendarPage() {
                 <p className="text-sm text-muted-foreground mt-1">
                   <button
                     type="button"
-                    className="text-blue-500 hover:underline"
+                    className="text-blue-500 dark:text-blue-400 hover:underline"
                     onClick={() => {
                       setAddEventOpen(false)
                       setSettingsOpen(true)

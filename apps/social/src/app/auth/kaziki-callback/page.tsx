@@ -59,10 +59,10 @@ function KazikiCallbackContent() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-600">Signing you in from Kaziki Tasks...</p>
+          <p className="text-muted-foreground">Signing you in from Kaziki Tasks...</p>
         </div>
       </div>
     )
@@ -70,7 +70,7 @@ function KazikiCallbackContent() {
 
   if (status === 'error') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center max-w-md mx-auto p-6">
           <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -78,7 +78,7 @@ function KazikiCallbackContent() {
             </svg>
           </div>
           <h1 className="text-xl font-semibold text-foreground mb-2">Authentication Failed</h1>
-          <p className="text-slate-600 mb-4">{error}</p>
+          <p className="text-muted-foreground mb-4">{error}</p>
           <div className="space-y-2">
             <a
               href="/login"
@@ -88,7 +88,7 @@ function KazikiCallbackContent() {
             </a>
             <a
               href="https://tasks.kaziki.app/dashboard"
-              className="block w-full px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50"
+              className="block w-full px-4 py-2 border border text-foreground rounded-lg hover:bg-background"
             >
               Back to Kaziki Tasks
             </a>
@@ -103,10 +103,10 @@ function KazikiCallbackContent() {
 
 function LoadingFallback() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
+    <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="text-center">
         <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-slate-600">Loading...</p>
+        <p className="text-muted-foreground">Loading...</p>
       </div>
     </div>
   )

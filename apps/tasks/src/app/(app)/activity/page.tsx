@@ -66,8 +66,8 @@ const ACTION_ICONS: Record<string, React.ReactNode> = {
   task_deleted: <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />,
   routine_created: <Plus className="w-4 h-4 text-blue-500 dark:text-blue-400" />,
   routine_deleted: <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />,
-  routine_toggled: <ToggleLeft className="w-4 h-4 text-amber-500" />,
-  user_invited: <UserPlus className="w-4 h-4 text-purple-500" />,
+  routine_toggled: <ToggleLeft className="w-4 h-4 text-amber-500 dark:text-amber-400" />,
+  user_invited: <UserPlus className="w-4 h-4 text-purple-500 dark:text-purple-400" />,
   user_joined: <UserPlus className="w-4 h-4 text-green-500 dark:text-green-400" />
 }
 
@@ -266,7 +266,7 @@ export default function ActivityPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-foreground">Activity</h1>
-          <p className="text-slate-500">Recent activity in your organization</p>
+          <p className="text-muted-foreground">Recent activity in your organization</p>
         </div>
 
         <Select value={filter} onValueChange={setFilter}>
@@ -290,7 +290,7 @@ export default function ActivityPage() {
 
         <TabsContent value="tasks" className="mt-4">
           {isLoading && (
-            <div className="text-center py-12 text-slate-500">
+            <div className="text-center py-12 text-muted-foreground">
               Loading activity...
             </div>
           )}
@@ -298,7 +298,7 @@ export default function ActivityPage() {
           {!isLoading && entries.length === 0 && (
             <Card>
               <CardContent className="py-12 text-center">
-                <p className="text-slate-500">
+                <p className="text-muted-foreground">
                   No activity recorded yet. Activity will appear here as your team uses Kaziki.
                 </p>
               </CardContent>
@@ -311,13 +311,13 @@ export default function ActivityPage() {
                 <Card key={entry.id}>
                   <CardContent className="py-3 flex items-center gap-3">
                     <div className="flex-shrink-0">
-                      {ACTION_ICONS[entry.action] || <Clock className="w-4 h-4 text-slate-400" />}
+                      {ACTION_ICONS[entry.action] || <Clock className="w-4 h-4 text-muted-foreground" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-slate-700">
+                      <p className="text-sm text-foreground">
                         {getActionDescription(entry)}
                       </p>
-                      <p className="text-xs text-slate-400 mt-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         {formatDistanceToNow(new Date(entry.createdAt), { addSuffix: true })}
                       </p>
                     </div>
@@ -380,7 +380,7 @@ export default function ActivityPage() {
           </div>
 
           {isLoadingMissed && (
-            <div className="text-center py-12 text-slate-500">
+            <div className="text-center py-12 text-muted-foreground">
               Loading missed tasks...
             </div>
           )}
@@ -388,7 +388,7 @@ export default function ActivityPage() {
           {!isLoadingMissed && missedTasks.length === 0 && (
             <Card>
               <CardContent className="py-12 text-center">
-                <p className="text-slate-500">
+                <p className="text-muted-foreground">
                   No missed tasks in this time period. 🎉
                 </p>
               </CardContent>
@@ -401,13 +401,13 @@ export default function ActivityPage() {
                 <Card key={task.id}>
                   <CardContent className="py-3 flex items-center gap-3">
                     <div className="flex-shrink-0">
-                      <AlertTriangle className="w-4 h-4 text-amber-500" />
+                      <AlertTriangle className="w-4 h-4 text-amber-500 dark:text-amber-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-slate-700 font-medium">
+                      <p className="text-sm text-foreground font-medium">
                         {task.taskName}
                       </p>
-                      <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                         <span>Due: {format(new Date(task.dueDate), 'MMM d, yyyy')}</span>
                         <span>·</span>
                         <span>{task.assignedTo}</span>
@@ -440,7 +440,7 @@ export default function ActivityPage() {
 
         <TabsContent value="calendar" className="mt-4">
           {isLoadingEvents && (
-            <div className="text-center py-12 text-slate-500">
+            <div className="text-center py-12 text-muted-foreground">
               Loading calendar events...
             </div>
           )}
@@ -448,7 +448,7 @@ export default function ActivityPage() {
           {!isLoadingEvents && calendarEvents.length === 0 && (
             <Card>
               <CardContent className="py-12 text-center">
-                <p className="text-slate-500">
+                <p className="text-muted-foreground">
                   No calendar events in this time period.
                 </p>
               </CardContent>
@@ -467,10 +467,10 @@ export default function ActivityPage() {
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-slate-700 font-medium">
+                      <p className="text-sm text-foreground font-medium">
                         {event.title}
                       </p>
-                      <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                         <CalendarDays className="w-3 h-3" />
                         <span>
                           {format(new Date(event.startDate), 'MMM d')}
