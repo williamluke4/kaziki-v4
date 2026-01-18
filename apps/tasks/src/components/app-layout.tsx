@@ -89,15 +89,15 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
 
   // Icons for nav items
   const navIcons: Record<string, React.ReactNode> = {
-    '/dashboard': <LayoutDashboard className="w-4 h-4 mr-2" />,
-    '/my-tasks': <ClipboardList className="w-4 h-4 mr-2" />,
-    '/tasks': <CheckSquare className="w-4 h-4 mr-2" />,
-    '/calendar': <Calendar className="w-4 h-4 mr-2" />,
-    '/routines': <Repeat className="w-4 h-4 mr-2" />,
-    '/team': <Users className="w-4 h-4 mr-2" />,
-    '/departments': <Building2 className="w-4 h-4 mr-2" />,
-    '/activity': <Activity className="w-4 h-4 mr-2" />,
-    '/settings': <Settings className="w-4 h-4 mr-2" />
+    '/dashboard': <LayoutDashboard className="w-5 h-5 mr-3" />,
+    '/my-tasks': <ClipboardList className="w-5 h-5 mr-3" />,
+    '/tasks': <CheckSquare className="w-5 h-5 mr-3" />,
+    '/calendar': <Calendar className="w-5 h-5 mr-3" />,
+    '/routines': <Repeat className="w-5 h-5 mr-3" />,
+    '/team': <Users className="w-5 h-5 mr-3" />,
+    '/departments': <Building2 className="w-5 h-5 mr-3" />,
+    '/activity': <Activity className="w-5 h-5 mr-3" />,
+    '/settings': <Settings className="w-5 h-5 mr-3" />
   }
 
   return (
@@ -113,32 +113,32 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                 <Menu className="w-5 h-5" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuContent align="start" className="w-64">
               {/* Admin sees Dashboard first */}
               {isAdmin && (
                 <DropdownMenuItem asChild>
-                  <Link href="/dashboard" className={`cursor-pointer ${pathname === '/dashboard' ? 'bg-muted' : ''}`}>
+                  <Link href="/dashboard" className={`cursor-pointer py-3 text-base ${pathname === '/dashboard' ? 'bg-muted' : ''}`}>
                     {navIcons['/dashboard']}
                     Dashboard
                   </Link>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem asChild>
-                <Link href="/my-tasks" className={`cursor-pointer ${pathname === '/my-tasks' ? 'bg-muted' : ''}`}>
+                <Link href="/my-tasks" className={`cursor-pointer py-3 text-base font-medium ${pathname === '/my-tasks' ? 'bg-muted' : ''}`}>
                   {navIcons['/my-tasks']}
                   My Tasks
                 </Link>
               </DropdownMenuItem>
               {isAdmin && (
                 <DropdownMenuItem asChild>
-                  <Link href="/tasks" className={`cursor-pointer ${pathname === '/tasks' ? 'bg-muted' : ''}`}>
+                  <Link href="/tasks" className={`cursor-pointer py-3 text-base ${pathname === '/tasks' ? 'bg-muted' : ''}`}>
                     {navIcons['/tasks']}
                     Manage Tasks
                   </Link>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem asChild>
-                <Link href="/calendar" className={`cursor-pointer ${pathname === '/calendar' ? 'bg-muted' : ''}`}>
+                <Link href="/calendar" className={`cursor-pointer py-3 text-base ${pathname === '/calendar' ? 'bg-muted' : ''}`}>
                   {navIcons['/calendar']}
                   Calendar
                 </Link>
@@ -147,33 +147,36 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
               {/* Admin-only section */}
               {isAdmin && (
                 <>
-                  <DropdownMenuSeparator />
+                  <DropdownMenuSeparator className="my-2" />
+                  <div className="px-2 py-2">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Management</p>
+                  </div>
                   <DropdownMenuItem asChild>
-                    <Link href="/routines" className={`cursor-pointer ${pathname === '/routines' ? 'bg-muted' : ''}`}>
+                    <Link href="/routines" className={`cursor-pointer py-3 text-base ${pathname === '/routines' ? 'bg-muted' : ''}`}>
                       {navIcons['/routines']}
                       Routines
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/team" className={`cursor-pointer ${pathname === '/team' ? 'bg-muted' : ''}`}>
+                    <Link href="/team" className={`cursor-pointer py-3 text-base ${pathname === '/team' ? 'bg-muted' : ''}`}>
                       {navIcons['/team']}
                       Team
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/departments" className={`cursor-pointer ${pathname === '/departments' ? 'bg-muted' : ''}`}>
+                    <Link href="/departments" className={`cursor-pointer py-3 text-base ${pathname === '/departments' ? 'bg-muted' : ''}`}>
                       {navIcons['/departments']}
                       Departments
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/activity" className={`cursor-pointer ${pathname === '/activity' ? 'bg-muted' : ''}`}>
+                    <Link href="/activity" className={`cursor-pointer py-3 text-base ${pathname === '/activity' ? 'bg-muted' : ''}`}>
                       {navIcons['/activity']}
                       Activity
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/settings" className={`cursor-pointer ${pathname === '/settings' ? 'bg-muted' : ''}`}>
+                    <Link href="/settings" className={`cursor-pointer py-3 text-base ${pathname === '/settings' ? 'bg-muted' : ''}`}>
                       {navIcons['/settings']}
                       Settings
                     </Link>
@@ -181,12 +184,12 @@ export function AppLayout({ children, user, organisation }: AppLayoutProps) {
                 </>
               )}
 
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="my-2" />
               <DropdownMenuItem
-                className="cursor-pointer text-red-600 dark:text-red-400"
+                className="cursor-pointer py-3 text-base text-red-600 dark:text-red-400"
                 onClick={handleLogout}
               >
-                <LogOut className="w-4 h-4 mr-2" />
+                <LogOut className="w-5 h-5 mr-3" />
                 Log out
               </DropdownMenuItem>
             </DropdownMenuContent>
