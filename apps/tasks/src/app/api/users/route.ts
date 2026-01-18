@@ -111,11 +111,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Check if user with this name already exists
+    // Check if active user with this name already exists
     const existingUser = await prisma.user.findFirst({
       where: {
         organisationId: user.organisationId,
-        name: name.trim()
+        name: name.trim(),
+        isActive: true
       }
     })
 

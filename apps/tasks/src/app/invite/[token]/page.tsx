@@ -9,13 +9,13 @@ import { Label } from '@/components/ui/label'
 import { PinPad } from '@/components/pin-pad'
 
 interface InviteData {
-  type?: 'pending_user' | 'invite'
+  type?: 'pending_user' | 'invite' | 'existing_user' | 'invite_used' | 'invite_expired'
   userName?: string
-  organisation: { id: string; name: string }
-  role: string
+  organisation: { id: string; name: string; qrToken?: string }
+  role?: string
 }
 
-type Step = 'loading' | 'invalid' | 'details' | 'pin'
+type Step = 'loading' | 'invalid' | 'details' | 'pin' | 'redirect_to_login'
 
 export default function InvitePage() {
   const params = useParams<{ token: string }>()
@@ -41,12 +41,39 @@ export default function InvitePage() {
 
         if (data.success) {
           setInviteData(data.data)
-          // If pending user, skip name step and go to PIN
-          if (data.data.type === 'pending_user' && data.data.userName) {
-            setName(data.data.userName)
-            setStep('pin')
-          } else {
-            setStep('details')
+
+          // Handle different invite types
+          switch (data.data.type) {
+            case 'pending_user':
+              // Admin-created user, skip name step and go to PIN
+              if (data.data.userName) {
+                setName(data.data.userName)
+              }
+              setStep('pin')
+              break
+
+            case 'existing_user':
+            case 'invite_used':
+            case 'invite_expired':
+              // User already has account or invite is used/expired
+              // Store device data so login page shows correct org
+              if (data.data.organisation) {
+                localStorage.setItem('kaziki-device', JSON.stringify({
+                  organisationId: data.data.organisation.id,
+                  organisationName: data.data.organisation.name,
+                  recentUsers: data.data.userName
+                    ? [{ id: '', name: data.data.userName }]
+                    : []
+                }))
+              }
+              setStep('redirect_to_login')
+              break
+
+            case 'invite':
+            default:
+              // Standard invite flow - user needs to enter name
+              setStep('details')
+              break
           }
         } else {
           setError(data.error || 'Invalid invite')
@@ -129,6 +156,48 @@ export default function InvitePage() {
             </p>
             <Button asChild>
               <Link href="/">Go to homepage</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (step === 'redirect_to_login') {
+    const isExistingUser = inviteData?.type === 'existing_user'
+    const isExpired = inviteData?.type === 'invite_expired'
+
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+        <div className="w-full max-w-md text-center">
+          <div className="text-2xl font-bold text-slate-900 mb-4">Kaziki</div>
+          <div className="bg-white rounded-lg border border-slate-200 p-8">
+            {isExistingUser ? (
+              <>
+                <p className="text-slate-700 font-medium mb-2">
+                  Welcome back{inviteData?.userName ? `, ${inviteData.userName}` : ''}!
+                </p>
+                <p className="text-slate-500 mb-6">
+                  You already have an account with {inviteData?.organisation.name}. Please log in to continue.
+                </p>
+              </>
+            ) : isExpired ? (
+              <>
+                <p className="text-slate-700 font-medium mb-2">Invite Expired</p>
+                <p className="text-slate-500 mb-6">
+                  This invite link has expired. If you already have an account with {inviteData?.organisation.name}, you can log in below. Otherwise, please request a new invite.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-slate-700 font-medium mb-2">Invite Already Used</p>
+                <p className="text-slate-500 mb-6">
+                  This invite link has already been used. If you have an account with {inviteData?.organisation.name}, you can log in below.
+                </p>
+              </>
+            )}
+            <Button asChild className="w-full">
+              <Link href="/login">Go to Login</Link>
             </Button>
           </div>
         </div>

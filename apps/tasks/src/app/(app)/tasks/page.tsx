@@ -31,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,6 +42,7 @@ import { FrequencyType, RecurrenceConfig, Permissions } from '@/lib/types'
 import { InlineCreateRoutine } from '@/components/inline-create-routine'
 import { InlineCreateDepartment } from '@/components/inline-create-department'
 import { InlineCreateLabel } from '@/components/inline-create-label'
+import { InlineCreateUser } from '@/components/inline-create-user'
 import { TaskCard } from '@/components/task-card'
 import { TaskEditModal } from '@/components/task-edit-modal'
 import { BatchEditModal } from '@/components/batch-edit-modal'
@@ -128,6 +130,7 @@ export default function TasksPage() {
   const [createRoutineOpen, setCreateRoutineOpen] = useState(false)
   const [createDepartmentOpen, setCreateDepartmentOpen] = useState(false)
   const [createLabelOpen, setCreateLabelOpen] = useState(false)
+  const [createUserOpen, setCreateUserOpen] = useState(false)
 
   // Toggle routines dialog
   const [toggleRoutinesOpen, setToggleRoutinesOpen] = useState(false)
@@ -147,8 +150,9 @@ export default function TasksPage() {
   const [taskName, setTaskName] = useState('')
   const [taskDescription, setTaskDescription] = useState('')
   const [selectedRoutine, setSelectedRoutine] = useState('')
-  const [assignedToType] = useState<'department' | 'user'>('department')
+  const [assignedToType, setAssignedToType] = useState<'department' | 'user'>('department')
   const [selectedDepartment, setSelectedDepartment] = useState('')
+  const [selectedUser, setSelectedUser] = useState('')
   const [selectedLabel, setSelectedLabel] = useState('')
   const [recurrenceType, setRecurrenceType] = useState<FrequencyType>('once')
   const [selectedDays, setSelectedDays] = useState<number[]>([1, 2, 3, 4, 5])
@@ -473,8 +477,18 @@ export default function TasksPage() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!taskName || !selectedRoutine || (assignedToType === 'department' && !selectedDepartment)) {
+    if (!taskName || !selectedRoutine) {
       setError('Please fill in all required fields')
+      return
+    }
+
+    if (assignedToType === 'department' && !selectedDepartment) {
+      setError('Please select a department')
+      return
+    }
+
+    if (assignedToType === 'user' && !selectedUser) {
+      setError('Please select an individual')
       return
     }
 
@@ -514,7 +528,8 @@ export default function TasksPage() {
           routineId: selectedRoutine,
           assignedToType,
           assignedToDepartmentId: assignedToType === 'department' ? selectedDepartment : null,
-          labelId: showLabel ? selectedLabel || null : null,
+          assignedToUserId: assignedToType === 'user' ? selectedUser : null,
+          labelId: showLabel && assignedToType === 'department' ? selectedLabel || null : null,
           recurrence: buildRecurrence(),
           scheduledTimes: enableTimes ? scheduledTimes : []
         })
@@ -541,7 +556,9 @@ export default function TasksPage() {
     setTaskName('')
     setTaskDescription('')
     setSelectedRoutine('')
+    setAssignedToType('department')
     setSelectedDepartment('')
+    setSelectedUser('')
     setSelectedLabel('')
     setRecurrenceType('once')
     setSelectedDays([1, 2, 3, 4, 5])
@@ -578,6 +595,13 @@ export default function TasksPage() {
   const getRecurrenceLabel = (recurrence: RecurrenceConfig) => {
     const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
+    // Helper for ordinal numbers
+    const ordinal = (n: number): string => {
+      const s = ['th', 'st', 'nd', 'rd']
+      const v = n % 100
+      return n + (s[(v - 20) % 10] || s[v] || s[0])
+    }
+
     switch (recurrence.type) {
       case 'once':
         return 'One-time'
@@ -588,14 +612,15 @@ export default function TasksPage() {
           .sort((a, b) => a - b)
           .map(d => dayNames[d])
           .join(', ')
-        return days ? `Weekly` : 'Weekly'
+        return days ? `Weekly: ${days}` : 'Weekly'
       case 'monthly':
-        return `Monthly`
+        const dayOfMonth = recurrence.dayOfMonth || 1
+        return `Monthly on ${ordinal(dayOfMonth)}`
       case 'custom':
         const interval = recurrence.interval || 1
         const unit = recurrence.unit || 'days'
         const unitLabel = interval === 1 ? unit.slice(0, -1) : unit
-        return `${interval} ${unitLabel}`
+        return `Every ${interval} ${unitLabel}`
       default:
         return 'Unknown'
     }
@@ -642,6 +667,11 @@ export default function TasksPage() {
         : d
     ))
     setSelectedLabel(label.id)
+  }
+
+  const handleUserCreated = (user: User) => {
+    setUsers([...users, user])
+    setSelectedUser(user.id)
   }
 
   const handleCompleteTask = async (task: Task) => {
@@ -853,37 +883,96 @@ export default function TasksPage() {
                 </div>
               </div>
 
-              {/* Department with inline create */}
+              {/* Assignment type selector */}
               <div>
-                <Label>Assign to department *</Label>
-                <div className="flex gap-2 mt-1">
-                  <Select
-                    value={selectedDepartment}
-                    onValueChange={(v) => {
-                      setSelectedDepartment(v)
-                      setSelectedLabel('') // Reset label when department changes
-                    }}
-                  >
-                    <SelectTrigger className="flex-1">
-                      <SelectValue placeholder="Select department" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {departments.map(d => (
-                        <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setCreateDepartmentOpen(true)}
-                    title="Create new department"
-                  >
-                    +
-                  </Button>
-                </div>
+                <Label>Assign to *</Label>
+                <RadioGroup
+                  value={assignedToType}
+                  onValueChange={(v) => {
+                    setAssignedToType(v as 'department' | 'user')
+                    // Reset selections when switching type
+                    if (v === 'user') {
+                      setSelectedDepartment('')
+                      setSelectedLabel('')
+                      setShowLabel(false)
+                    } else {
+                      setSelectedUser('')
+                    }
+                  }}
+                  className="flex gap-4 mt-2"
+                >
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="department" id="assign-department" />
+                    <Label htmlFor="assign-department" className="font-normal cursor-pointer">Department</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="user" id="assign-individual" />
+                    <Label htmlFor="assign-individual" className="font-normal cursor-pointer">Individual</Label>
+                  </div>
+                </RadioGroup>
               </div>
+
+              {/* Department selector (shown when department is selected) */}
+              {assignedToType === 'department' && (
+                <div>
+                  <Label>Department *</Label>
+                  <div className="flex gap-2 mt-1">
+                    <Select
+                      value={selectedDepartment}
+                      onValueChange={(v) => {
+                        setSelectedDepartment(v)
+                        setSelectedLabel('') // Reset label when department changes
+                      }}
+                    >
+                      <SelectTrigger className="flex-1">
+                        <SelectValue placeholder="Select department" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {departments.map(d => (
+                          <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setCreateDepartmentOpen(true)}
+                      title="Create new department"
+                    >
+                      +
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* User selector (shown when individual is selected) */}
+              {assignedToType === 'user' && (
+                <div>
+                  <Label>Individual *</Label>
+                  <div className="flex gap-2 mt-1">
+                    <Select value={selectedUser} onValueChange={setSelectedUser}>
+                      <SelectTrigger className="flex-1">
+                        <SelectValue placeholder="Select person" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {users.map(u => (
+                          <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setCreateUserOpen(true)}
+                      title="Create new team member"
+                    >
+                      +
+                    </Button>
+                  </div>
+                </div>
+              )}
 
               {/* Recurrence */}
               <div>
@@ -968,40 +1057,42 @@ export default function TasksPage() {
               <div className="space-y-3 pt-2 border-t">
                 <p className="text-sm font-medium text-slate-600">Optional:</p>
 
-                {/* Label toggle */}
-                <div>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <Checkbox
-                      checked={showLabel}
-                      onCheckedChange={(checked) => setShowLabel(checked === true)}
-                      disabled={!selectedDepartment}
-                    />
-                    <span className="text-sm">Add label</span>
-                  </label>
-                  {showLabel && selectedDepartment && (
-                    <div className="flex gap-2 mt-2 pl-6">
-                      <Select value={selectedLabel} onValueChange={setSelectedLabel}>
-                        <SelectTrigger className="flex-1">
-                          <SelectValue placeholder="Select label" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {formLabels.map(l => (
-                            <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setCreateLabelOpen(true)}
-                        title="Create new label"
-                      >
-                        +
-                      </Button>
-                    </div>
-                  )}
-                </div>
+                {/* Label toggle - only available for department assignments */}
+                {assignedToType === 'department' && (
+                  <div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <Checkbox
+                        checked={showLabel}
+                        onCheckedChange={(checked) => setShowLabel(checked === true)}
+                        disabled={!selectedDepartment}
+                      />
+                      <span className="text-sm">Add label</span>
+                    </label>
+                    {showLabel && selectedDepartment && (
+                      <div className="flex gap-2 mt-2 pl-6">
+                        <Select value={selectedLabel} onValueChange={setSelectedLabel}>
+                          <SelectTrigger className="flex-1">
+                            <SelectValue placeholder="Select label" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {formLabels.map(l => (
+                              <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => setCreateLabelOpen(true)}
+                          title="Create new label"
+                        >
+                          +
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Time toggle */}
                 <div>
@@ -1383,6 +1474,11 @@ export default function TasksPage() {
           onCreated={handleLabelCreated}
         />
       )}
+      <InlineCreateUser
+        open={createUserOpen}
+        onOpenChange={setCreateUserOpen}
+        onCreated={handleUserCreated}
+      />
 
       {/* Toggle Routines Dialog */}
       <Dialog open={toggleRoutinesOpen} onOpenChange={setToggleRoutinesOpen}>
@@ -1423,6 +1519,7 @@ export default function TasksPage() {
         task={editingTask}
         departments={departments}
         routines={routines}
+        users={users}
         open={editModalOpen}
         onOpenChange={setEditModalOpen}
         onSave={handleTaskSave}

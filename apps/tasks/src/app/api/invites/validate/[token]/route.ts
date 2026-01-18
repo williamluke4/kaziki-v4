@@ -17,7 +17,7 @@ export async function GET(
       },
       include: {
         organisation: {
-          select: { id: true, name: true }
+          select: { id: true, name: true, qrToken: true }
         }
       }
     })
@@ -34,12 +34,39 @@ export async function GET(
       })
     }
 
+    // Check if this is an expired/used invite for a user who already has an account
+    // (they already set up their PIN and just need to login)
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        inviteToken: token,
+        pinHash: { not: null }, // Has a PIN set (account already created)
+        isActive: true
+      },
+      include: {
+        organisation: {
+          select: { id: true, name: true, qrToken: true }
+        }
+      }
+    })
+
+    if (existingUser) {
+      // User already has an account - redirect them to org login
+      return NextResponse.json({
+        success: true,
+        data: {
+          type: 'existing_user', // User already set up, redirect to login
+          userName: existingUser.name,
+          organisation: existingUser.organisation
+        }
+      })
+    }
+
     // Fall back to existing Invite check (old flow: user enters name)
     const invite = await prisma.invite.findUnique({
       where: { token },
       include: {
         organisation: {
-          select: { id: true, name: true }
+          select: { id: true, name: true, qrToken: true }
         }
       }
     })
@@ -52,17 +79,25 @@ export async function GET(
     }
 
     if (invite.usedAt) {
-      return NextResponse.json(
-        { success: false, error: 'Invite already used' },
-        { status: 400 }
-      )
+      // Invite was used - redirect to org login page
+      return NextResponse.json({
+        success: true,
+        data: {
+          type: 'invite_used', // Invite already used, but show org login option
+          organisation: invite.organisation
+        }
+      })
     }
 
     if (invite.expiresAt < new Date()) {
-      return NextResponse.json(
-        { success: false, error: 'Invite expired' },
-        { status: 400 }
-      )
+      // Invite expired - still show org login option
+      return NextResponse.json({
+        success: true,
+        data: {
+          type: 'invite_expired', // Invite expired, but show org login option
+          organisation: invite.organisation
+        }
+      })
     }
 
     return NextResponse.json({

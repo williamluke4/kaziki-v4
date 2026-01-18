@@ -20,6 +20,12 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import { UserEditModal } from '@/components/user-edit-modal'
 import { Permissions } from '@/lib/types'
 import { Pencil, Link2, Plus, User2, Shield, Users } from 'lucide-react'
@@ -165,12 +171,30 @@ export default function TeamPage() {
     navigator.clipboard.writeText(text)
   }
 
+  const getInviteIntroText = (name: string, inviteUrl: string) => {
+    return `Hi ${name}!
+
+You've been added to our team on Kaziki Tasks - a simple app we use to keep track of daily tasks and routines.
+
+Click the link below to set up your account:
+${inviteUrl}
+
+You'll just need to create a PIN to log in. Once you're set up, you'll be able to see and complete tasks assigned to you.`
+  }
+
   const copyInviteLink = (user: User) => {
     if (user.inviteToken) {
       const inviteUrl = `${window.location.origin}/invite/${user.inviteToken}`
       copyToClipboard(inviteUrl)
       toast.success(`Invite link for ${user.name} copied!`)
     }
+  }
+
+  const copyInviteWithIntro = (name: string, inviteToken: string) => {
+    const inviteUrl = `${window.location.origin}/invite/${inviteToken}`
+    const introText = getInviteIntroText(name, inviteUrl)
+    copyToClipboard(introText)
+    toast.success(`Invite message for ${name} copied!`)
   }
 
   const handleEditUser = (user: User) => {
@@ -262,21 +286,37 @@ export default function TeamPage() {
               {newInviteLink ? (
                 <div className="space-y-4">
                   <p className="text-sm text-slate-500">
-                    Share this link with <span className="font-medium">{newMemberName}</span>:
+                    Share this with <span className="font-medium">{newMemberName}</span>:
                   </p>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col gap-2">
                     <input
                       type="text"
                       value={newInviteLink}
                       readOnly
-                      className="flex-1 px-3 py-2 text-sm bg-slate-50 border rounded-md"
+                      className="w-full px-3 py-2 text-sm bg-slate-50 border rounded-md"
                     />
-                    <Button onClick={() => {
-                      copyToClipboard(newInviteLink)
-                      toast.success('Link copied!')
-                    }}>
-                      Copy
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        className="flex-1"
+                        onClick={() => {
+                          copyToClipboard(newInviteLink)
+                          toast.success('Link copied!')
+                        }}
+                      >
+                        Copy link only
+                      </Button>
+                      <Button
+                        className="flex-1"
+                        onClick={() => {
+                          // Extract token from the invite URL
+                          const token = newInviteLink.split('/invite/')[1]
+                          copyInviteWithIntro(newMemberName, token)
+                        }}
+                      >
+                        Copy with intro message
+                      </Button>
+                    </div>
                   </div>
                   <p className="text-xs text-slate-400">
                     Link expires in 7 days. They&apos;ll just need to set their PIN.
@@ -455,15 +495,26 @@ export default function TeamPage() {
                     {canManageUsers && (
                       <div className="flex items-center gap-1">
                         {user.isPending && user.inviteToken && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => copyInviteLink(user)}
-                            title="Copy invite link"
-                          >
-                            <Link2 className="h-4 w-4" />
-                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                title="Copy invite link"
+                              >
+                                <Link2 className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => copyInviteLink(user)}>
+                                Copy link only
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => copyInviteWithIntro(user.name, user.inviteToken!)}>
+                                Copy with intro message
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         )}
                         <Button
                           variant="ghost"

@@ -1,0 +1,10 @@
+# Ignore local environment files - use Vercel dashboard for env vars
+.env
+.env.local
+.env.*.local
+.env.production
+.env.vercel
+
+# Other files to ignore
+*.log
+.DS_Store

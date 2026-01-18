@@ -37,6 +37,34 @@ export default async function MyTasksPage() {
       })
     : []
 
+  // Get users for edit modal (only if user can manage tasks)
+  const usersData = canManageTasks
+    ? await prisma.user.findMany({
+        where: {
+          organisationId: user.organisationId,
+          isActive: true
+        },
+        select: {
+          id: true,
+          name: true,
+          departments: {
+            select: {
+              department: {
+                select: { id: true, name: true }
+              }
+            }
+          }
+        },
+        orderBy: { name: 'asc' }
+      })
+    : []
+
+  const users = usersData.map(u => ({
+    id: u.id,
+    name: u.name,
+    departments: u.departments.map(d => d.department)
+  }))
+
   return (
     <MyTasksClient
       user={{
@@ -47,6 +75,7 @@ export default async function MyTasksPage() {
       }}
       departments={departments}
       routines={routines}
+      users={users}
     />
   )
 }

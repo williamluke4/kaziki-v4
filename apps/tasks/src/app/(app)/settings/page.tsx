@@ -96,7 +96,8 @@ export default function SettingsPage() {
     return <div className="text-center py-12 text-slate-500">Failed to load settings</div>
   }
 
-  const loginUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/login`
+  // Use org-specific join URL so new team members can set up this device for the org
+  const joinUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/join/${org.qrToken}`
 
   return (
     <div className="space-y-6">
@@ -239,24 +240,24 @@ export default function SettingsPage() {
               <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
                 <QrCode className="w-5 h-5 text-purple-600" />
               </div>
-              <CardTitle className="text-lg">Login Link</CardTitle>
+              <CardTitle className="text-lg">Team Access</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-slate-500">
-              Share this QR code or link with your team to access the login page.
+              Share this QR code or link with your team to set up their device for {org.name}.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 items-center">
               <div className="p-4 bg-white border rounded-xl">
-                <QRCodeSVG value={loginUrl} size={140} />
+                <QRCodeSVG value={joinUrl} size={140} />
               </div>
               <div className="flex-1 space-y-3">
                 <div className="p-4 bg-slate-50 rounded-xl">
-                  <p className="text-sm font-mono break-all">{loginUrl}</p>
+                  <p className="text-sm font-mono break-all">{joinUrl}</p>
                 </div>
                 <Button
                   variant="outline"
-                  onClick={() => navigator.clipboard.writeText(loginUrl)}
+                  onClick={() => navigator.clipboard.writeText(joinUrl)}
                 >
                   Copy link
                 </Button>

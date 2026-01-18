@@ -67,6 +67,12 @@ interface Department {
   labels: { id: string; name: string }[]
 }
 
+interface User {
+  id: string
+  name: string
+  departments?: { id: string; name: string }[]
+}
+
 interface MyTasksClientProps {
   user: {
     id: string
@@ -76,9 +82,10 @@ interface MyTasksClientProps {
   }
   departments: Department[]
   routines: Routine[]
+  users: User[]
 }
 
-export function MyTasksClient({ user, departments, routines }: MyTasksClientProps) {
+export function MyTasksClient({ user, departments, routines, users }: MyTasksClientProps) {
   const [overdueInstances, setOverdueInstances] = useState<TaskInstance[]>([])
   const [todayInstances, setTodayInstances] = useState<TaskInstance[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -315,17 +322,39 @@ export function MyTasksClient({ user, departments, routines }: MyTasksClientProp
     return `${scheduledTimes.length} times`
   }
 
-  const formatRecurrence = (recurrence: { type: string } | null) => {
+  const formatRecurrence = (recurrence: RecurrenceConfig | null) => {
     if (!recurrence) return undefined
-    const type = recurrence.type
-    switch (type) {
-      case 'daily': return 'Daily'
-      case 'weekdays': return 'Weekdays'
-      case 'weekly': return 'Weekly'
-      case 'monthly': return 'Monthly'
-      case 'custom': return 'Custom'
-      case 'once': return 'One-time'
-      default: return undefined
+
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+    // Helper for ordinal numbers
+    const ordinal = (n: number): string => {
+      const s = ['th', 'st', 'nd', 'rd']
+      const v = n % 100
+      return n + (s[(v - 20) % 10] || s[v] || s[0])
+    }
+
+    switch (recurrence.type) {
+      case 'daily':
+        return 'Daily'
+      case 'weekly':
+        const days = (recurrence.daysOfWeek || [])
+          .sort((a, b) => a - b)
+          .map(d => dayNames[d])
+          .join(', ')
+        return days ? `Weekly: ${days}` : 'Weekly'
+      case 'monthly':
+        const dayOfMonth = recurrence.dayOfMonth || 1
+        return `Monthly on ${ordinal(dayOfMonth)}`
+      case 'custom':
+        const interval = recurrence.interval || 1
+        const unit = recurrence.unit || 'days'
+        const unitLabel = interval === 1 ? unit.slice(0, -1) : unit
+        return `Every ${interval} ${unitLabel}`
+      case 'once':
+        return 'One-time'
+      default:
+        return undefined
     }
   }
 
@@ -504,6 +533,7 @@ export function MyTasksClient({ user, departments, routines }: MyTasksClientProp
         task={editingTask}
         departments={departments}
         routines={routines}
+        users={users}
         open={editModalOpen}
         onOpenChange={setEditModalOpen}
         onSave={handleTaskSave}
