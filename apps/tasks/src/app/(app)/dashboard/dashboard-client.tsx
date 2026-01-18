@@ -259,15 +259,15 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
       {/* Welcome */}
       <div>
         <h1 className="text-2xl font-bold">
-          <span className="text-gray-900">Hi </span>
+          <span className="text-foreground">Hi </span>
           <span className="text-blue-600">{user.name.split(' ')[0]}</span>
         </h1>
-        <p className="text-slate-500">Here&apos;s your team overview</p>
+        <p className="text-muted-foreground">Here&apos;s your team overview</p>
       </div>
 
       {/* Loading */}
       {isLoading && (
-        <div className="text-center py-12 text-slate-500">
+        <div className="text-center py-12 text-muted-foreground">
           Loading stats...
         </div>
       )}
@@ -286,29 +286,29 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                   ) : adminStats.weekComparison.trend === 'down' ? (
                     <TrendingDown className="w-4 h-4 text-red-500" />
                   ) : (
-                    <Minus className="w-4 h-4 text-gray-400" />
+                    <Minus className="w-4 h-4 text-muted-foreground" />
                   )}
-                  <h3 className="text-sm font-semibold text-slate-700">Week-over-Week</h3>
+                  <h3 className="text-sm font-semibold text-foreground">Week-over-Week</h3>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-gray-500">This Week</span>
+                    <span className="text-xs text-muted-foreground">This Week</span>
                     <span className="font-medium">{adminStats.weekComparison.thisWeek.rate}%</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-gray-500">Last Week</span>
-                    <span className="font-medium text-gray-500">{adminStats.weekComparison.lastWeek.rate}%</span>
+                    <span className="text-xs text-muted-foreground">Last Week</span>
+                    <span className="font-medium text-muted-foreground">{adminStats.weekComparison.lastWeek.rate}%</span>
                   </div>
                   <div className="pt-2 border-t">
                     <div className={`text-lg font-bold flex items-center gap-1 ${
                       adminStats.weekComparison.trend === 'up' ? 'text-green-600' :
-                      adminStats.weekComparison.trend === 'down' ? 'text-red-600' : 'text-gray-500'
+                      adminStats.weekComparison.trend === 'down' ? 'text-red-600' : 'text-muted-foreground'
                     }`}>
                       {adminStats.weekComparison.trend === 'up' && '+'}
                       {adminStats.weekComparison.trend === 'down' && '-'}
                       {adminStats.weekComparison.changePercent}%
-                      <span className="text-xs font-normal text-gray-500 ml-1">
+                      <span className="text-xs font-normal text-muted-foreground ml-1">
                         ({adminStats.weekComparison.thisWeek.completed}/{adminStats.weekComparison.thisWeek.total} tasks)
                       </span>
                     </div>
@@ -325,7 +325,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                     <div className="flex items-center justify-between mb-3 gap-3">
                       <div className="flex items-center gap-2 min-w-0">
                         <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-                        <h3 className="text-sm font-semibold text-slate-700 truncate">
+                        <h3 className="text-sm font-semibold text-foreground truncate">
                           {adminStats.missedTasksYesterday.length} missed yesterday
                         </h3>
                       </div>
@@ -339,11 +339,11 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                     <ul className="space-y-1">
                       {adminStats.missedTasksYesterday.slice(0, 3).map((task) => (
                         <li key={task.id} className="flex items-center text-xs min-w-0">
-                          <span className="font-medium text-slate-800 truncate">{task.taskName}</span>
+                          <span className="font-medium text-foreground truncate">{task.taskName}</span>
                         </li>
                       ))}
                       {adminStats.missedTasksYesterday.length > 3 && (
-                        <li className="text-xs text-slate-400">
+                        <li className="text-xs text-muted-foreground">
                           +{adminStats.missedTasksYesterday.length - 3} more
                         </li>
                       )}
@@ -354,7 +354,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                     <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center shrink-0">
                       <Check className="w-4 h-4 text-green-600" />
                     </div>
-                    <span className="text-sm font-medium text-slate-700">All tasks yesterday complete</span>
+                    <span className="text-sm font-medium text-foreground">All tasks yesterday complete</span>
                   </div>
                 )}
               </CardContent>
@@ -365,22 +365,22 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Trophy className="w-4 h-4 text-amber-500" />
-                  <h3 className="text-sm font-semibold text-slate-700">Top Staff (30 days)</h3>
+                  <h3 className="text-sm font-semibold text-foreground">Top Staff (30 days)</h3>
                 </div>
 
                 {adminStats.isOrgNew ? (
-                  <p className="text-xs text-slate-400 italic">
+                  <p className="text-xs text-muted-foreground italic">
                     Metrics appear after 7 days.
                   </p>
                 ) : adminStats.staffRankings.topPerformers.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic">No data.</p>
+                  <p className="text-xs text-muted-foreground italic">No data.</p>
                 ) : (
                   <ul className="space-y-1">
                     {adminStats.staffRankings.topPerformers.slice(0, 3).map((staff, index) => (
                       <li key={staff.userId} className="flex items-center justify-between text-xs">
                         <span className="flex items-center gap-1">
-                          <span className="text-slate-400">{index + 1}.</span>
-                          <span className="font-medium text-slate-800">{staff.userName}</span>
+                          <span className="text-muted-foreground">{index + 1}.</span>
+                          <span className="font-medium text-foreground">{staff.userName}</span>
                         </span>
                         <span className="text-green-600 font-medium">{staff.performanceScore}%</span>
                       </li>
@@ -398,19 +398,19 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Building2 className="w-4 h-4 text-blue-500" />
-                  <h3 className="text-sm font-semibold text-slate-700">Department Performance (30 days)</h3>
+                  <h3 className="text-sm font-semibold text-foreground">Department Performance (30 days)</h3>
                 </div>
 
                 {adminStats.departmentPerformance.length === 0 ? (
-                  <p className="text-sm text-slate-400 italic">No department data.</p>
+                  <p className="text-sm text-muted-foreground italic">No department data.</p>
                 ) : (
                   <ul className="space-y-2">
                     {adminStats.departmentPerformance.map((dept) => (
                       <li key={dept.departmentId} className="flex items-center justify-between text-sm">
-                        <span className="font-medium text-slate-700 truncate">{dept.departmentName}</span>
+                        <span className="font-medium text-foreground truncate">{dept.departmentName}</span>
                         <span className={`font-medium ${getRateColor(dept.completionRate)}`}>
                           {dept.completionRate}%
-                          <span className="text-xs text-gray-400 ml-1">
+                          <span className="text-xs text-muted-foreground ml-1">
                             ({dept.completedTasks}/{dept.totalTasks})
                           </span>
                         </span>
@@ -426,18 +426,18 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <XCircle className="w-4 h-4 text-red-500" />
-                  <h3 className="text-sm font-semibold text-slate-700">Most Missed Tasks (30 days)</h3>
+                  <h3 className="text-sm font-semibold text-foreground">Most Missed Tasks (30 days)</h3>
                 </div>
 
                 {adminStats.mostMissedTasks.length === 0 ? (
-                  <p className="text-sm text-slate-400 italic">No missed tasks.</p>
+                  <p className="text-sm text-muted-foreground italic">No missed tasks.</p>
                 ) : (
                   <ul className="space-y-2">
                     {adminStats.mostMissedTasks.slice(0, 5).map((task) => (
                       <li key={task.taskId} className="flex items-center justify-between text-sm">
                         <div className="min-w-0">
-                          <span className="font-medium text-slate-700 truncate block">{task.taskName}</span>
-                          <span className="text-xs text-gray-400">{task.routineName}</span>
+                          <span className="font-medium text-foreground truncate block">{task.taskName}</span>
+                          <span className="text-xs text-muted-foreground">{task.routineName}</span>
                         </div>
                         <Badge variant="destructive" className="shrink-0 ml-2">
                           {task.missCount}x
@@ -457,26 +457,26 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Users className="w-4 h-4 text-purple-500" />
-                  <h3 className="text-sm font-semibold text-slate-700">Staff Workload (30 days)</h3>
+                  <h3 className="text-sm font-semibold text-foreground">Staff Workload (30 days)</h3>
                 </div>
 
                 {adminStats.staffWorkload.length === 0 ? (
-                  <p className="text-sm text-slate-400 italic">No workload data.</p>
+                  <p className="text-sm text-muted-foreground italic">No workload data.</p>
                 ) : (
                   <ul className="space-y-3">
                     {adminStats.staffWorkload.slice(0, 5).map((staff) => (
                       <li key={staff.userId}>
                         <div className="flex items-center justify-between text-sm mb-1">
-                          <span className="font-medium text-slate-700 truncate">{staff.userName}</span>
-                          <span className="text-xs text-gray-500">{staff.totalAssigned} tasks</span>
+                          <span className="font-medium text-foreground truncate">{staff.userName}</span>
+                          <span className="text-xs text-muted-foreground">{staff.totalAssigned} tasks</span>
                         </div>
-                        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
                           <div
                             className="h-full bg-blue-500 rounded-full"
                             style={{ width: `${(staff.totalAssigned / maxWorkload) * 100}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-xs text-gray-400 mt-0.5">
+                        <div className="flex justify-between text-xs text-muted-foreground mt-0.5">
                           <span>{staff.completed} done</span>
                           <span>{staff.pending} pending</span>
                         </div>
@@ -492,18 +492,18 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Calendar className="w-4 h-4 text-teal-500" />
-                  <h3 className="text-sm font-semibold text-slate-700">Activity (Last 7 Days)</h3>
+                  <h3 className="text-sm font-semibold text-foreground">Activity (Last 7 Days)</h3>
                 </div>
 
                 {adminStats.activityByDay.length === 0 ? (
-                  <p className="text-sm text-slate-400 italic">No activity data.</p>
+                  <p className="text-sm text-muted-foreground italic">No activity data.</p>
                 ) : (
                   <div className="grid grid-cols-7 gap-1">
                     {adminStats.activityByDay.map((day) => (
                       <div key={day.date} className="text-center">
-                        <div className="text-xs font-medium text-gray-500 mb-1">{day.dayName}</div>
+                        <div className="text-xs font-medium text-muted-foreground mb-1">{day.dayName}</div>
                         <div className={`text-xs p-2 rounded ${
-                          day.totalTasks === 0 ? 'bg-gray-100 text-gray-400' :
+                          day.totalTasks === 0 ? 'bg-muted text-muted-foreground' :
                           day.completionRate >= 80 ? 'bg-green-100 text-green-700' :
                           day.completionRate >= 60 ? 'bg-amber-100 text-amber-700' :
                           'bg-red-100 text-red-700'
@@ -527,7 +527,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
       {/* Task Distribution Section */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">Task Distribution</h2>
+          <h2 className="text-lg font-semibold text-foreground">Task Distribution</h2>
 
           <div className="flex flex-wrap gap-2">
             <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
@@ -562,7 +562,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5">
+            <div className="flex items-center gap-1 bg-muted rounded-lg p-0.5">
               <Button
                 variant={viewMode === 'weekly' ? 'default' : 'ghost'}
                 size="sm"
@@ -596,14 +596,14 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             </div>
           </div>
 
-          <span className="text-sm font-medium text-gray-600">
+          <span className="text-sm font-medium text-muted-foreground">
             {getDateRangeLabel()}
           </span>
         </div>
 
         {isWorkloadLoading && (
           <Card>
-            <CardContent className="py-12 text-center text-slate-500">
+            <CardContent className="py-12 text-center text-muted-foreground">
               Loading distribution...
             </CardContent>
           </Card>
@@ -614,28 +614,28 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <Card>
                 <CardContent className="pt-3 pb-3">
-                  <div className="text-xl font-bold text-gray-900">{weeklyData.totalTasks}</div>
-                  <div className="text-xs text-gray-500">Total Tasks</div>
+                  <div className="text-xl font-bold text-foreground">{weeklyData.totalTasks}</div>
+                  <div className="text-xs text-muted-foreground">Total Tasks</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="pt-3 pb-3">
-                  <div className="text-xl font-bold text-gray-900">{weeklyData.averageTasksPerDay}</div>
-                  <div className="text-xs text-gray-500">Avg per Day</div>
+                  <div className="text-xl font-bold text-foreground">{weeklyData.averageTasksPerDay}</div>
+                  <div className="text-xs text-muted-foreground">Avg per Day</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="pt-3 pb-3">
-                  <div className="text-xl font-bold text-gray-900">{weeklyData.overloadThreshold}</div>
-                  <div className="text-xs text-gray-500">Overload Threshold</div>
+                  <div className="text-xl font-bold text-foreground">{weeklyData.overloadThreshold}</div>
+                  <div className="text-xs text-muted-foreground">Overload Threshold</div>
                 </CardContent>
               </Card>
               <Card className={weeklyData.overloadedDays > 0 ? 'border-red-200 bg-red-50' : ''}>
                 <CardContent className="pt-3 pb-3">
-                  <div className={`text-xl font-bold ${weeklyData.overloadedDays > 0 ? 'text-red-600' : 'text-gray-900'}`}>
+                  <div className={`text-xl font-bold ${weeklyData.overloadedDays > 0 ? 'text-red-600' : 'text-foreground'}`}>
                     {weeklyData.overloadedDays}
                   </div>
-                  <div className="text-xs text-gray-500">Overloaded Days</div>
+                  <div className="text-xs text-muted-foreground">Overloaded Days</div>
                 </CardContent>
               </Card>
             </div>
@@ -665,7 +665,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                         <AlertTriangle className="w-3.5 h-3.5 text-amber-600 mt-0.5 shrink-0" />
                         <div>
                           <span className="font-medium">{suggestion.taskName}</span>
-                          <p className="text-xs text-gray-600">{suggestion.reason}</p>
+                          <p className="text-xs text-muted-foreground">{suggestion.reason}</p>
                         </div>
                       </li>
                     ))}
@@ -681,20 +681,20 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
             <div className="grid grid-cols-3 gap-3">
               <Card>
                 <CardContent className="pt-3 pb-3">
-                  <div className="text-xl font-bold text-gray-900">{monthlyData.totalTasks}</div>
-                  <div className="text-xs text-gray-500">Total Tasks</div>
+                  <div className="text-xl font-bold text-foreground">{monthlyData.totalTasks}</div>
+                  <div className="text-xs text-muted-foreground">Total Tasks</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="pt-3 pb-3">
-                  <div className="text-xl font-bold text-gray-900">{monthlyData.averageTasksPerDay}</div>
-                  <div className="text-xs text-gray-500">Avg per Day</div>
+                  <div className="text-xl font-bold text-foreground">{monthlyData.averageTasksPerDay}</div>
+                  <div className="text-xs text-muted-foreground">Avg per Day</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="pt-3 pb-3">
-                  <div className="text-xl font-bold text-gray-900">{monthlyData.overloadThreshold}</div>
-                  <div className="text-xs text-gray-500">Overload Threshold</div>
+                  <div className="text-xl font-bold text-foreground">{monthlyData.overloadThreshold}</div>
+                  <div className="text-xs text-muted-foreground">Overload Threshold</div>
                 </CardContent>
               </Card>
             </div>
@@ -728,28 +728,28 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
           {selectedDay && (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-gray-100 rounded-lg p-2">
+                <div className="bg-muted rounded-lg p-2">
                   <div className="text-lg font-bold">{selectedDay.totalTasks}</div>
-                  <div className="text-xs text-gray-500">Total</div>
+                  <div className="text-xs text-muted-foreground">Total</div>
                 </div>
                 <div className="bg-green-100 rounded-lg p-2">
                   <div className="text-lg font-bold text-green-700">{selectedDay.completedTasks}</div>
-                  <div className="text-xs text-gray-500">Completed</div>
+                  <div className="text-xs text-muted-foreground">Completed</div>
                 </div>
                 <div className="bg-blue-100 rounded-lg p-2">
                   <div className="text-lg font-bold text-blue-700">{selectedDay.pendingTasks}</div>
-                  <div className="text-xs text-gray-500">Pending</div>
+                  <div className="text-xs text-muted-foreground">Pending</div>
                 </div>
               </div>
 
               {selectedDay.tasks.length > 0 ? (
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm text-gray-500">Tasks</h4>
+                  <h4 className="font-medium text-sm text-muted-foreground">Tasks</h4>
                   <ul className="space-y-2">
                     {selectedDay.tasks.map(task => (
                       <li
                         key={task.instanceId}
-                        className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                        className="flex items-center justify-between p-3 bg-muted rounded-lg"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {task.status === 'completed' ? (
@@ -761,7 +761,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                           )}
                           <div className="min-w-0">
                             <div className="font-medium text-sm truncate">{task.name}</div>
-                            <div className="text-xs text-gray-500 truncate">
+                            <div className="text-xs text-muted-foreground truncate">
                               {task.assignedTo} - {task.routineName}
                             </div>
                           </div>
@@ -776,7 +776,7 @@ export function DashboardClient({ user, departments, routines }: DashboardClient
                   </ul>
                 </div>
               ) : (
-                <p className="text-center text-gray-500 py-4">No tasks scheduled for this day</p>
+                <p className="text-center text-muted-foreground py-4">No tasks scheduled for this day</p>
               )}
             </div>
           )}

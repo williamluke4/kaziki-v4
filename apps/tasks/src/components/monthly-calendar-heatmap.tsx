@@ -47,7 +47,7 @@ export function MonthlyCalendarHeatmap({
   // Get color based on task count and overload status
   const getCellColor = (day: DayDistribution, inCurrentMonth: boolean) => {
     if (!inCurrentMonth) {
-      return 'bg-gray-50 text-gray-400'
+      return 'bg-muted/50 text-muted-foreground'
     }
 
     if (day.isOverloaded) {
@@ -57,11 +57,11 @@ export function MonthlyCalendarHeatmap({
     const intensity = getHeatmapIntensity(day.totalTasks, maxTaskCount)
 
     const colors = [
-      'bg-white text-gray-700',           // 0 tasks
-      'bg-blue-100 text-blue-800',        // low
-      'bg-blue-200 text-blue-900',        // medium-low
-      'bg-blue-300 text-blue-900',        // medium-high
-      'bg-blue-400 text-white',           // high
+      'bg-card text-foreground',                    // 0 tasks
+      'bg-blue-500/20 text-foreground',             // low
+      'bg-blue-500/40 text-foreground',             // medium-low
+      'bg-blue-500/60 text-foreground',             // medium-high
+      'bg-blue-500 text-white',                     // high
     ]
 
     return colors[intensity] || colors[0]
@@ -74,7 +74,7 @@ export function MonthlyCalendarHeatmap({
         {WEEKDAY_LABELS.map(label => (
           <div
             key={label}
-            className="text-center text-xs font-medium text-gray-500 py-1"
+            className="text-center text-xs font-medium text-muted-foreground py-1"
           >
             {label}
           </div>
@@ -118,17 +118,17 @@ export function MonthlyCalendarHeatmap({
       </div>
 
       {/* Legend */}
-      <div className="mt-4 flex items-center justify-center gap-4 text-xs text-gray-600">
+      <div className="mt-4 flex items-center justify-center gap-4 text-xs text-muted-foreground">
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded bg-white border border-gray-200"></div>
+          <div className="w-4 h-4 rounded bg-card border"></div>
           <span>0 tasks</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded bg-blue-200"></div>
+          <div className="w-4 h-4 rounded bg-blue-500/40"></div>
           <span>Low</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded bg-blue-400"></div>
+          <div className="w-4 h-4 rounded bg-blue-500"></div>
           <span>High</span>
         </div>
         <div className="flex items-center gap-1">

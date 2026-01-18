@@ -733,7 +733,7 @@ export default function TasksPage() {
   }
 
   if (isLoading) {
-    return <div className="text-center py-12 text-slate-500">Loading...</div>
+    return <div className="text-center py-12 text-muted-foreground">Loading...</div>
   }
 
   const renderTaskCard = (task: Task) => {
@@ -775,8 +775,8 @@ export default function TasksPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">Manage Tasks</h1>
-          <p className="text-slate-500">Create and manage recurring tasks</p>
+          <h1 className="text-xl font-semibold text-foreground">Manage Tasks</h1>
+          <p className="text-muted-foreground">Create and manage recurring tasks</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {/* Impersonation dropdown - only for admins */}
@@ -1055,7 +1055,7 @@ export default function TasksPage() {
 
               {/* Optional fields section */}
               <div className="space-y-3 pt-2 border-t">
-                <p className="text-sm font-medium text-slate-600">Optional:</p>
+                <p className="text-sm font-medium text-muted-foreground">Optional:</p>
 
                 {/* Label toggle - only available for department assignments */}
                 {assignedToType === 'department' && (
@@ -1118,7 +1118,7 @@ export default function TasksPage() {
                               <button
                                 type="button"
                                 onClick={() => removeTime(index)}
-                                className="text-slate-400 hover:text-slate-600 p-1"
+                                className="text-muted-foreground hover:text-muted-foreground p-1"
                               >
                                 <X className="w-4 h-4" />
                               </button>
@@ -1224,7 +1224,7 @@ export default function TasksPage() {
             }}>
               Active Routines Only
             </DropdownMenuItem>
-            <div className="h-px bg-slate-200 my-1" />
+            <div className="h-px bg-border my-1" />
             {routines.map(r => (
               <DropdownMenuItem key={r.id} onClick={() => {
                 setRoutineFilter(r.id)
@@ -1232,11 +1232,11 @@ export default function TasksPage() {
               }}>
                 <span className="flex items-center gap-2">
                   {r.name}
-                  {!r.isActive && <span className="text-xs text-slate-400">(inactive)</span>}
+                  {!r.isActive && <span className="text-xs text-muted-foreground">(inactive)</span>}
                 </span>
               </DropdownMenuItem>
             ))}
-            <div className="h-px bg-slate-200 my-1" />
+            <div className="h-px bg-border my-1" />
             <DropdownMenuItem onClick={() => router.push('/routines')}>
               <Plus className="w-4 h-4 mr-2" />
               Manage routines
@@ -1274,7 +1274,7 @@ export default function TasksPage() {
                 {d.name}
               </DropdownMenuItem>
             ))}
-            <div className="h-px bg-slate-200 my-1" />
+            <div className="h-px bg-border my-1" />
             <DropdownMenuItem onClick={() => router.push('/departments')}>
               <Plus className="w-4 h-4 mr-2" />
               Manage departments
@@ -1307,7 +1307,7 @@ export default function TasksPage() {
                   {l.name}
                 </DropdownMenuItem>
               ))}
-              <div className="h-px bg-slate-200 my-1" />
+              <div className="h-px bg-border my-1" />
               <DropdownMenuItem onClick={() => router.push('/departments')}>
                 <Plus className="w-4 h-4 mr-2" />
                 Manage labels
@@ -1340,7 +1340,7 @@ export default function TasksPage() {
                 {u.name}
               </DropdownMenuItem>
             ))}
-            <div className="h-px bg-slate-200 my-1" />
+            <div className="h-px bg-border my-1" />
             <DropdownMenuItem onClick={() => router.push('/team')}>
               <Plus className="w-4 h-4 mr-2" />
               Manage team
@@ -1352,7 +1352,7 @@ export default function TasksPage() {
         {hasFilters && (
           <button
             onClick={clearFilters}
-            className="text-sm text-slate-500 hover:text-slate-700 underline"
+            className="text-sm text-muted-foreground hover:text-foreground underline"
           >
             Clear all
           </button>
@@ -1364,7 +1364,7 @@ export default function TasksPage() {
       {(routines.length === 0 || departments.length === 0) && (
         <Card>
           <CardContent className="py-8 text-center">
-            <p className="text-slate-500 mb-4">
+            <p className="text-muted-foreground mb-4">
               {routines.length === 0
                 ? 'Create a routine first before adding tasks.'
                 : 'Create a department first to assign tasks to.'}
@@ -1383,16 +1383,16 @@ export default function TasksPage() {
           <CardContent className="py-12 text-center">
             {viewingAsUserId ? (
               <>
-                <p className="text-slate-500 mb-2">
+                <p className="text-muted-foreground mb-2">
                   No tasks visible for {viewingAsUser?.name}.
                 </p>
-                <p className="text-slate-400 text-sm">
+                <p className="text-muted-foreground text-sm">
                   If you&apos;re expecting to see tasks here, the routine they belong to may not be active.
                 </p>
               </>
             ) : (
               <>
-                <p className="text-slate-500 mb-4">
+                <p className="text-muted-foreground mb-4">
                   {hasFilters
                     ? 'No tasks match your filters.'
                     : 'No tasks yet. Add your first task to get started.'
@@ -1443,7 +1443,7 @@ export default function TasksPage() {
 
       {/* Batch edit floating action bar */}
       {batchEditMode && selectedTaskIds.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white border rounded-lg shadow-lg p-4 flex items-center gap-4 z-50">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-card border rounded-lg shadow-lg p-4 flex items-center gap-4 z-50">
           <span className="text-sm font-medium">{selectedTaskIds.length} selected</span>
           <Button onClick={() => setBatchEditModalOpen(true)}>
             Edit Selected
@@ -1487,11 +1487,11 @@ export default function TasksPage() {
             <DialogTitle>Toggle Routines</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Turn routines on or off. Tasks from inactive routines won&apos;t appear on the dashboard.
             </p>
             {routines.length === 0 ? (
-              <p className="text-sm text-slate-500">No routines yet.</p>
+              <p className="text-sm text-muted-foreground">No routines yet.</p>
             ) : (
               <div className="space-y-3">
                 {routines.map(routine => (

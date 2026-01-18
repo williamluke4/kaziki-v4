@@ -158,9 +158,9 @@ export function CalendarGrid({
   const today = new Date()
 
   return (
-    <div className="bg-white rounded-lg border border-slate-200">
+    <div className="bg-card rounded-lg border">
       {/* Header with navigation */}
-      <div className="flex items-center justify-between p-4 border-b border-slate-200">
+      <div className="flex items-center justify-between p-4 border-b">
         <Button
           variant="ghost"
           size="sm"
@@ -168,7 +168,7 @@ export function CalendarGrid({
         >
           <ChevronLeft className="h-5 w-5" />
         </Button>
-        <h2 className="text-lg font-semibold text-slate-900">
+        <h2 className="text-lg font-semibold text-foreground">
           {format(currentMonth, 'MMMM yyyy')}
         </h2>
         <Button
@@ -181,11 +181,11 @@ export function CalendarGrid({
       </div>
 
       {/* Day headers - Mon to Sun */}
-      <div className="grid grid-cols-7 border-b border-slate-200">
+      <div className="grid grid-cols-7 border-b">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
           <div
             key={day}
-            className="p-2 text-center text-sm font-medium text-slate-500 bg-slate-50"
+            className="p-2 text-center text-sm font-medium text-muted-foreground bg-muted"
           >
             {day}
           </div>
@@ -193,7 +193,7 @@ export function CalendarGrid({
       </div>
 
       {/* Calendar grid */}
-      <div className="divide-y divide-slate-200">
+      <div className="divide-y divide-border">
         {weeks.map((week, weekIdx) => {
           const eventPositions = getEventPositionsForWeek(week)
           const maxRows = eventPositions.length > 0 ? Math.max(...eventPositions.map(p => p.row)) + 1 : 0
@@ -201,7 +201,7 @@ export function CalendarGrid({
           return (
             <div key={weekIdx} className="relative">
               {/* Day cells */}
-              <div className="grid grid-cols-7 divide-x divide-slate-200">
+              <div className="grid grid-cols-7 divide-x divide-border">
                 {week.map((day, dayIdx) => {
                   const isCurrentMonth = isSameMonth(day, currentMonth)
                   const isToday = isSameDay(day, today)
@@ -209,8 +209,8 @@ export function CalendarGrid({
                   return (
                     <div
                       key={dayIdx}
-                      className={`min-h-[100px] p-1 cursor-pointer transition-colors hover:bg-slate-50 ${
-                        !isCurrentMonth ? 'bg-slate-50/50' : ''
+                      className={`min-h-[100px] p-1 cursor-pointer transition-colors hover:bg-muted ${
+                        !isCurrentMonth ? 'bg-muted/50' : ''
                       }`}
                       style={{ paddingBottom: `${Math.max(maxRows * 24 + 8, 8)}px` }}
                       onClick={() => onDayClick?.(day)}
@@ -220,10 +220,10 @@ export function CalendarGrid({
                         <span
                           className={`text-sm w-7 h-7 flex items-center justify-center rounded-full ${
                             isToday
-                              ? 'bg-blue-500 text-white font-semibold'
+                              ? 'bg-primary text-primary-foreground font-semibold'
                               : isCurrentMonth
-                              ? 'text-slate-900'
-                              : 'text-slate-400'
+                              ? 'text-foreground'
+                              : 'text-muted-foreground'
                           }`}
                         >
                           {format(day, 'd')}
@@ -265,7 +265,7 @@ export function CalendarGrid({
 
       {/* Legend - show event types used this month */}
       {events.length > 0 && (
-        <div className="p-3 border-t border-slate-200 bg-slate-50">
+        <div className="p-3 border-t bg-muted">
           <div className="flex flex-wrap gap-4">
             {Array.from(new Set(events.map(e => e.eventType.id))).map(typeId => {
               const eventType = events.find(e => e.eventType.id === typeId)?.eventType
@@ -276,7 +276,7 @@ export function CalendarGrid({
                     className="w-3 h-3 rounded-full"
                     style={{ backgroundColor: eventType.color }}
                   />
-                  <span className="text-slate-600">{eventType.name}</span>
+                  <span className="text-muted-foreground">{eventType.name}</span>
                 </div>
               )
             })}

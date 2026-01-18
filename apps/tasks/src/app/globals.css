@@ -40,24 +40,24 @@
   }
   .dark {
     /* Deep Ocean Blue Dark Theme */
-    --background: 222 47% 8%;
-    --foreground: 210 40% 96%;
+    --background: 222 47% 7%;
+    --foreground: 0 0% 98%;
     --card: 222 47% 11%;
-    --card-foreground: 210 40% 96%;
+    --card-foreground: 0 0% 98%;
     --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 96%;
+    --popover-foreground: 0 0% 98%;
     --primary: 210 100% 60%;
     --primary-foreground: 222 47% 8%;
-    --secondary: 222 47% 15%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 222 47% 15%;
-    --muted-foreground: 215 20% 55%;
+    --secondary: 222 47% 14%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 222 47% 14%;
+    --muted-foreground: 215 20% 65%;
     --accent: 217 91% 60%;
-    --accent-foreground: 210 40% 98%;
+    --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 50%;
     --destructive-foreground: 0 0% 98%;
-    --border: 222 47% 18%;
-    --input: 222 47% 18%;
+    --border: 222 47% 20%;
+    --input: 222 47% 14%;
     --ring: 210 100% 60%;
     --chart-1: 210 100% 60%;
     --chart-2: 180 70% 45%;

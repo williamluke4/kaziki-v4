@@ -363,15 +363,15 @@ export function MyTasksClient({ user, departments, routines, users }: MyTasksCli
       {/* Welcome */}
       <div>
         <h1 className="text-2xl font-bold">
-          <span className="text-gray-900">Hi </span>
+          <span className="text-foreground">Hi </span>
           <span className="text-blue-600">{user.name.split(' ')[0]}</span>
         </h1>
-        <p className="text-slate-500">Here&apos;s what needs doing today</p>
+        <p className="text-muted-foreground">Here&apos;s what needs doing today</p>
       </div>
 
       {/* Loading */}
       {isLoading && (
-        <div className="text-center py-12 text-slate-500">
+        <div className="text-center py-12 text-muted-foreground">
           Loading tasks...
         </div>
       )}
@@ -380,9 +380,9 @@ export function MyTasksClient({ user, departments, routines, users }: MyTasksCli
       {!isLoading && actualOverdue.length === 0 && pendingToday.length === 0 && completedToday.length === 0 && (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-slate-500 mb-4">No personal tasks yet.</p>
+            <p className="text-muted-foreground mb-4">No personal tasks yet.</p>
             {(user.role === 'admin' || user.permissions.canManageTasks) && (
-              <p className="text-slate-400 text-sm mb-4">
+              <p className="text-muted-foreground text-sm mb-4">
                 Visit the <Link href="/tasks" className="text-blue-600 hover:underline">Manage Tasks</Link> area to see tasks for your whole organization or create a personal task.
               </p>
             )}
@@ -439,7 +439,7 @@ export function MyTasksClient({ user, departments, routines, users }: MyTasksCli
       {/* Today - Pending */}
       {pendingToday.length > 0 && (
         <div>
-          <h2 className="text-sm font-medium text-slate-600 mb-3">
+          <h2 className="text-sm font-medium text-muted-foreground mb-3">
             TODAY ({pendingToday.length})
           </h2>
           <div className="space-y-1">
@@ -484,7 +484,7 @@ export function MyTasksClient({ user, departments, routines, users }: MyTasksCli
       {/* Today - Completed */}
       {completedToday.length > 0 && (
         <div>
-          <h2 className="text-sm font-medium text-slate-400 mb-3">
+          <h2 className="text-sm font-medium text-muted-foreground mb-3">
             COMPLETED TODAY ({completedToday.length})
           </h2>
           <div className="space-y-1">
@@ -573,7 +573,7 @@ export function MyTasksClient({ user, departments, routines, users }: MyTasksCli
       {/* Loading indicator for task fetch */}
       {isLoadingTask && (
         <div className="fixed inset-0 bg-black/20 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-4 flex items-center gap-2">
+          <div className="bg-card rounded-lg p-4 flex items-center gap-2">
             <Loader2 className="w-5 h-5 animate-spin" />
             <span>Loading task...</span>
           </div>
