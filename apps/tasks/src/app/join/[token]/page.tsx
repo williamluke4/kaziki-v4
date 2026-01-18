@@ -1,38 +1,41 @@
 'use client'
 
-import { useEffect, use } from 'react'
-import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
+import { useRouter, useParams } from 'next/navigation'
 
-export default function JoinPage({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = use(params)
+export default function JoinPage() {
+  const params = useParams<{ token: string }>()
+  const token = params?.token ?? ''
   const router = useRouter()
 
   useEffect(() => {
-    setupDevice()
-  }, [token])
+    if (!token) {
+      router.push('/login')
+      return
+    }
 
-  const setupDevice = async () => {
-    try {
-      const response = await fetch(`/api/org/by-token/${token}`)
-      const data = await response.json()
+    const setupDevice = async () => {
+      try {
+        const response = await fetch(`/api/org/by-token/${token}`)
+        const data = await response.json()
 
-      if (data.success) {
-        // Store org in localStorage
-        localStorage.setItem('kaziki-device', JSON.stringify({
-          organisationId: data.data.id,
-          organisationName: data.data.name,
-          recentUsers: []
-        }))
-
-        // Redirect to login
+        if (data.success) {
+          // Store org in localStorage
+          localStorage.setItem('kaziki-device', JSON.stringify({
+            organisationId: data.data.id,
+            organisationName: data.data.name,
+            recentUsers: []
+          }))
+        }
+        // Always redirect to login after setup attempt
         router.push('/login')
-      } else {
+      } catch {
         router.push('/login')
       }
-    } catch {
-      router.push('/login')
     }
-  }
+
+    setupDevice()
+  }, [token, router])
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50">
